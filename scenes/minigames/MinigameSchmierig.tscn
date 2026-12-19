@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/MinigameSchmierig.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
@@ -8,8 +8,9 @@
 [ext_resource type="PackedScene" uid="uid://b2x7m8p9q4k1s" path="res://scenes/ui/SecondaryButton.tscn" id="6_sec_btn"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="7_back"]
 [ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="8_panel_side"]
-[ext_resource type="Material" uid="uid://d3m8y1q6b5k4s" path="res://resources/blur_image_material.tres" id="9_blur_mat"]
+[ext_resource type="Material" path="res://resources/blur_image_material.tres" id="9_blur_mat"]
 [ext_resource type="PackedScene" uid="uid://c6v2n7m9q1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="10_winner_overlay"]
+[ext_resource type="Texture2D" uid="uid://d2vywnupu1vk5" path="res://assets/minigames/schmierig/schmierig_thumbnail.jpg" id="11_bg_thumb"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
 bg_color = Color(0.06, 0.08, 0.12, 0.95)
@@ -29,6 +30,23 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_image_frame"]
+bg_color = Color(0.08, 0.09, 0.14, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.72, 0.32, 0.88)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+anti_aliasing = false
 
 [node name="MinigameSchmierig" type="Control"]
 layout_mode = 3
@@ -55,6 +73,31 @@ scale = Vector2(4, 4)
 tile_set = ExtResource("3_tileset")
 format = 2
 script = ExtResource("4_bg")
+
+[node name="gameplay_bg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("11_bg_thumb")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="gameplay_dim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.03, 0.02, 0.42)
 
 [node name="IntroContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -107,8 +150,8 @@ Sobald du glaubst, das Motiv zu erkennen, drücke sofort den Buzzer auf deinem S
 3. Sichtschutz beim Überlegen:
 Sobald gebuzzert wurde, wird das Bild sofort wieder unscharf maskiert, damit niemand beim Überlegen weiterschauen kann. Nenne deine Antwort laut dem Spielleiter!
 
-4. Ein Versuch pro Team:
-Antwortet das Team richtig, erhält es einen Punkt. Antwortet das Team falsch, wird der Buzzer des gesamten Teams für dieses Bild gesperrt. Die anderen Teams dürfen weiterraten.
+4. Sperre und erneute Freigabe:
+Antwortet das Team richtig, erhält es einen Punkt. Antwortet das Team falsch, wird sein Buzzer zunächst gesperrt und die anderen Teams dürfen weiterraten. Lagen alle Teams einmal falsch, werden sämtliche Buzzer wieder aktiviert und alle dürfen erneut raten!
 
 5. Spielziel:
 Das erste Team, das 3 Punkte erreicht, gewinnt das Minispiel!"
@@ -147,53 +190,52 @@ alignment = 1
 
 [node name="CenterBoard" type="VBoxContainer" parent="GameplayContainer"]
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = 5
 anchor_left = 0.5
-anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -492.0
-offset_top = -324.0
-offset_right = 492.0
-offset_bottom = 324.0
+offset_left = -592.0
+offset_top = 131.0
+offset_right = 592.0
+offset_bottom = 885.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 8
-alignment = 1
+theme_override_constants/separation = 6
 
 [node name="RoundLabel" type="Label" parent="GameplayContainer/CenterBoard"]
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
 theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 22
 text = "Runde 1"
 horizontal_alignment = 1
 
 [node name="SolutionLabel" type="Label" parent="GameplayContainer/CenterBoard"]
-visible = false
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
+theme_override_colors/font_color = Color(0.75, 0.82, 0.95, 0.85)
 theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
 theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 32
-text = "LÖSUNG: Super Mario Pilz"
+theme_override_font_sizes/font_size = 26
+text = "Wer erkennt das Motiv?"
 horizontal_alignment = 1
 
 [node name="ImageFrame" type="PanelContainer" parent="GameplayContainer/CenterBoard"]
-custom_minimum_size = Vector2(984, 564)
+clip_contents = true
+custom_minimum_size = Vector2(1184, 666)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/panel = ExtResource("8_panel_side")
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_image_frame")
 
 [node name="ImageRect" type="TextureRect" parent="GameplayContainer/CenterBoard/ImageFrame"]
 material = ExtResource("9_blur_mat")
-custom_minimum_size = Vector2(960, 540)
+custom_minimum_size = Vector2(1178, 660)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
 
 [node name="BuzzedShieldOverlay" type="ColorRect" parent="GameplayContainer/CenterBoard/ImageFrame"]
 visible = false
@@ -231,8 +273,36 @@ theme_override_font_sizes/font_size = 20
 text = "Sichtschutz aktiv während der Antwort"
 horizontal_alignment = 1
 
+[node name="CountdownOverlay" type="Control" parent="GameplayContainer/CenterBoard/ImageFrame"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CountdownLabel" type="Label" parent="GameplayContainer/CenterBoard/ImageFrame/CountdownOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -90.0
+offset_right = 220.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.98)
+theme_override_constants/outline_size = 18
+theme_override_font_sizes/font_size = 132
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="UnblurProgressBar" type="ProgressBar" parent="GameplayContainer/CenterBoard"]
-custom_minimum_size = Vector2(984, 14)
+custom_minimum_size = Vector2(1184, 12)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
@@ -240,7 +310,7 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_progress_fill")
 show_percentage = false
 
 [node name="BottomPanel" type="PanelContainer" parent="GameplayContainer"]
-custom_minimum_size = Vector2(1040, 110)
+custom_minimum_size = Vector2(1040, 116)
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -248,7 +318,7 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -520.0
-offset_top = -128.0
+offset_top = -134.0
 offset_right = 520.0
 offset_bottom = -18.0
 grow_horizontal = 2
@@ -269,7 +339,7 @@ alignment = 1
 
 [node name="UnblurControls" type="VBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="UnblurStatusLabel" type="Label" parent="GameplayContainer/BottomPanel/Margin/VBox/UnblurControls"]
@@ -339,7 +409,6 @@ custom_minimum_size = Vector2(170, 36)
 layout_mode = 2
 theme_type_variation = &"SmallButton"
 theme_override_colors/font_color = Color(0.45, 0.95, 0.55, 1)
-theme_override_font_sizes/font_size = 16
 text = "Richtig (+1 Punkt)"
 
 [node name="BtnWrong" type="Button" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons"]
@@ -347,20 +416,18 @@ custom_minimum_size = Vector2(190, 36)
 layout_mode = 2
 theme_type_variation = &"SmallButton"
 theme_override_colors/font_color = Color(1.0, 0.55, 0.55, 1)
-theme_override_font_sizes/font_size = 16
 text = "Falsch (Buzzer sperren)"
 
 [node name="BtnCloseRoundBuzzed" type="Button" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons"]
 custom_minimum_size = Vector2(160, 36)
 layout_mode = 2
 theme_type_variation = &"SmallButton"
-theme_override_font_sizes/font_size = 16
 text = "Runde schließen"
 
 [node name="ResolvedControls" type="VBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="ResolvedSummaryLabel" type="Label" parent="GameplayContainer/BottomPanel/Margin/VBox/ResolvedControls"]
@@ -383,10 +450,6 @@ text = "NÄCHSTES BILD"
 
 [node name="PixelBackButton" parent="." instance=ExtResource("7_back")]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 14.0
-offset_right = 78.0
-offset_bottom = 78.0
 auto_return_to_main_board = true
 
 [node name="MinigameWinnerOverlay" parent="." instance=ExtResource("10_winner_overlay")]

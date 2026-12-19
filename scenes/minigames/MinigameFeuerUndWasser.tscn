@@ -1,0 +1,203 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameFeuerUndWasser.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="3_tileset"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="4_bg"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="5_btn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="6_back"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7naq1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="7_winner_overlay"]
+[ext_resource type="Texture2D" path="res://assets/minigames/feuer_und_wasser/feuer_und_wasser_bg.jpg" id="8_gameplay_bg"]
+
+[node name="MinigameFeuerUndWasser" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.121569, 0.12549, 0.180392, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("3_tileset")
+format = 2
+script = ExtResource("4_bg")
+
+[node name="gameplay_bg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_gameplay_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="gameplay_dim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.03, 0.02, 0.42)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Feuer & Wasser"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+clip_contents = true
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Das Element-Duo:
+Jedes Team steuert gemeinsam die Elemente Feuer und Wasser durch drei Tempelkammern (Einfach, Mittel, Schwer).
+
+2. Elemente und Gefahren:
+Feuer übersteht rote Lava problemlos, erlischt aber in blauem Wasser. Wasser läuft sicher durch blaues Wasser, verbrennt jedoch in roter Lava. Grüner Sumpf ist für beide tödlich!
+
+3. Zusammen arbeiten:
+Haltet Bodenplatten gedrückt, legt Hebel um, schiebt Holzkisten und fahrt gegenseitig Aufzüge, damit beide Charaktere nach oben gelangen.
+
+4. Steuerung am Smartphone:
+Links und rechts lauft ihr über die Richtungstasten, rechts springt ihr. Alle Teams sind gleichzeitig live auf dem Hauptbildschirm zu sehen!
+
+5. Ziel und Sieg:
+Sammelt in jedem Level zuerst alle Kristalle ein, um die verschlossenen Türen zu öffnen! Steht danach gleichzeitig vor eurer passenden Element-Tür, um weiterzukommen. Welches Team zuerst alle 3 Level schafft, gewinnt!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GameMargin" type="MarginContainer" parent="GameplayContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 18
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer/GameMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TeamGrid" type="GridContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="CountdownLabel" type="Label" parent="GameplayContainer"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -90.0
+offset_right = 220.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.98)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 124
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PixelBackButton" parent="." instance=ExtResource("6_back")]
+layout_mode = 0
+auto_return_to_main_board = true
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("7_winner_overlay")]
+visible = false
+layout_mode = 1

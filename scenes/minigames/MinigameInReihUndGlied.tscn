@@ -1,0 +1,353 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameInReihUndGlied.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="2_btn"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="3_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="4_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="5_back"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="6_bg"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="7_panel_side"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7naq1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="8_winner_overlay"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pixel/arrow_left.svg" id="9_arrow_left"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/pixel/arrow_right.svg" id="10_arrow_right"]
+
+[node name="MinigameInReihUndGlied" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("4_tileset")
+format = 2
+script = ExtResource("6_bg")
+
+[node name="GameplayBg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GameplayDim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.07, 0.45)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "In Reih und Glied"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Das Thema der Runde:
+Pro Runde gehören genau 17 Dinge zu einer Sortierreihe (zum Beispiel Gewicht, Bildschirmzeit oder Spotify Hörer). Die mittlere Karte (Platz 9) liegt bereits mit ihrem exakten Wert als Orientierung im Strahl.
+
+2. Freie Wahl und Einordnen:
+Die Teams sind reihum am Zug. Das aktive Team wählt eines der bis zu 16 übrigen Dinge unter dem Strahl frei aus und bestimmt, an welche Stelle im Strahl es gehört. Der Game Master klickt das Ding an und wählt das passende Plus oder zieht es direkt in den Strahl.
+
+3. Verdeckte Werte bis zum Schluss:
+Bei neu eingeordneten Dingen bleibt der genaue Wert während der laufenden Runde geheim! Erst wenn die Runde entschieden ist oder alle 17 Dinge gespielt wurden, werden sämtliche Werte aufgedeckt.
+
+4. Zwei Leben pro Runde:
+Jedes Team startet jede Runde mit 2 Leben. Bei einer falschen Einordnung verliert das Team 1 Leben und das Ding bleibt in der Auswahl, sodass andere Teams es später noch einordnen können. Ob richtig oder falsch: Danach ist immer das nächste noch aktive Team dran.
+
+5. Rundenpunkt und Gesamtsieg:
+• Überlebt am Ende nur ein Team, erhält dieses Team +1 Gesamtpunkt!
+• Werden alle Dinge durchgespielt und mehrere Teams überleben, gewinnt das Team mit den meisten verbliebenen Leben (bei Gleichstand erhalten alle führenden Teams +1 Punkt).
+• Wer zuerst 2 Gesamtpunkte erreicht, gewinnt! Kommen mehrere Teams gleichzeitig auf 2 Punkte, entscheidet ein Deathmatch."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainMargin" type="MarginContainer" parent="GameplayContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 14
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer/MainMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TopHeader" type="VBoxContainer" parent="GameplayContainer/MainMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/MainMargin/MainVBox/TopHeader"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="TopSpacer" type="Control" parent="GameplayContainer/MainMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="TimelinePanel" type="PanelContainer" parent="GameplayContainer/MainMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 270)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeaderRow" type="HBoxContainer" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="LowEndLabel" type="Label" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.45, 0.88, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "LINKS: WENIG"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="CategoryTitleLabel" type="Label" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 24
+text = "RUNDE 1: Kategorie"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightHeaderBox" type="HBoxContainer" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="HighEndLabel" type="Label" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox/HeaderRow/RightHeaderBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "RECHTS: VIEL"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="FeedbackLabel" type="Label" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "Wähle unten ein Ding und ordne es im Strahl ein."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ScrollRow" type="HBoxContainer" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BtnScrollLeft" type="Button" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox/ScrollRow"]
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(30, 76)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallButton"
+icon = ExtResource("9_arrow_left")
+icon_alignment = 1
+expand_icon = true
+
+[node name="TimelineScroll" type="ScrollContainer" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox/ScrollRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 2
+vertical_scroll_mode = 0
+
+[node name="TimelineTrack" type="HBoxContainer" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox/ScrollRow/TimelineScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="BtnScrollRight" type="Button" parent="GameplayContainer/MainMargin/MainVBox/TimelinePanel/VBox/ScrollRow"]
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(30, 76)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallButton"
+icon = ExtResource("10_arrow_right")
+icon_alignment = 1
+expand_icon = true
+
+[node name="PoolPanel" type="PanelContainer" parent="GameplayContainer/MainMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 404)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainMargin/MainVBox/PoolPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PoolHeaderLabel" type="Label" parent="GameplayContainer/MainMargin/MainVBox/PoolPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 0.92)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "Noch nicht eingeordnete Dinge (16 übrig): Anklicken oder in den Strahl ziehen"
+horizontal_alignment = 1
+
+[node name="PoolCenter" type="CenterContainer" parent="GameplayContainer/MainMargin/MainVBox/PoolPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PoolGrid" type="GridContainer" parent="GameplayContainer/MainMargin/MainVBox/PoolPanel/VBox/PoolCenter"]
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 12
+columns = 8
+
+[node name="RevealInfoBox" type="CenterContainer" parent="GameplayContainer/MainMargin/MainVBox/PoolPanel/VBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RevealInfoLabel" type="Label" parent="GameplayContainer/MainMargin/MainVBox/PoolPanel/VBox/RevealInfoBox"]
+custom_minimum_size = Vector2(1200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Alle 17 Dinge und ihre Werte sind oben im Strahl aufgedeckt!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnContinue" type="Button" parent="GameplayContainer/MainMargin/MainVBox/PoolPanel/VBox"]
+visible = false
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallPrimaryButton"
+text = "NÄCHSTE RUNDE"
+
+[node name="BottomSpacer" type="Control" parent="GameplayContainer/MainMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.5
+mouse_filter = 2
+
+[node name="TeamsContainer" type="HBoxContainer" parent="GameplayContainer/MainMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 162)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
+layout_mode = 0
+auto_return_to_main_board = true
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("8_winner_overlay")]
+visible = false
+layout_mode = 1

@@ -74,7 +74,7 @@ autowrap_mode = 2
 [node name="StatusLabel" type="Label" parent="CenterContainer/VBox"]
 layout_mode = 2
 theme_type_variation = &"Highlight"
-text = "Warte auf Spieler..."
+text = "Warte auf Spielende..."
 horizontal_alignment = 1
 
 [node name="PlayersList" type="GridContainer" parent="CenterContainer/VBox"]

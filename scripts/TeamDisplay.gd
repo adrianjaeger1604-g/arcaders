@@ -3,6 +3,8 @@ extends Control
 @onready var team_grid = $CenterContainer/VBoxContainer/TeamGrid
 @onready var start_btn = $CenterContainer/VBoxContainer/StartPhase2Button
 
+const MAX_TEAMS_PER_ROW: int = 3
+
 var team_colors = [
 	Color(0.95, 0.35, 0.35, 1), # Rot
 	Color(0.35, 0.65, 1.0, 1), # Blau
@@ -33,10 +35,18 @@ func _build_teams():
 	for child in team_grid.get_children():
 		child.queue_free()
 	
-	for team in computed_teams:
-		_create_team_ui(team["name"], team["players"], team["color"])
+	var current_row: HBoxContainer = null
+	for i in range(computed_teams.size()):
+		if i % MAX_TEAMS_PER_ROW == 0:
+			current_row = HBoxContainer.new()
+			current_row.alignment = BoxContainer.ALIGNMENT_CENTER
+			current_row.add_theme_constant_override("separation", 30)
+			team_grid.add_child(current_row)
+		var team = computed_teams[i]
+		var panel = _create_team_ui(team["name"], team["players"], team["color"])
+		current_row.add_child(panel)
 
-func _create_team_ui(team_name: String, players: Array, bg_color: Color):
+func _create_team_ui(team_name: String, players: Array, bg_color: Color) -> PanelContainer:
 	var panel = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(400, 150)
 	
@@ -134,7 +144,7 @@ func _create_team_ui(team_name: String, players: Array, bg_color: Color):
 		
 	vbox.add_child(players_hbox)
 	panel.add_child(vbox)
-	team_grid.add_child(panel)
+	return panel
 
 func _on_start_pressed():
 	print("Starte Phase 2!")

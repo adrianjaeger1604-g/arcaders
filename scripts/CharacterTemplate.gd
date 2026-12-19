@@ -222,6 +222,8 @@ func enter_pipe(target_depth_y: float = 180.0, speed: float = 120.0, wait_for_fl
 			global_position.x = pipe.global_position.x
 		
 	velocity = Vector2.ZERO
+	if has_node("CollisionShape2D"):
+		$CollisionShape2D.set_deferred("disabled", true)
 	
 	# Namenslabel über dem Kopf sanft ausblenden
 	for child in get_children():

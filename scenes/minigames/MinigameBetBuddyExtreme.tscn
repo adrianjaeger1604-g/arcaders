@@ -162,7 +162,7 @@ theme_override_constants/separation = 16
 
 [node name="ScoreContainer" type="HBoxContainer" parent="GameMargin/GameContainer"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="MiddleSection" type="VBoxContainer" parent="GameMargin/GameContainer"]
@@ -198,8 +198,8 @@ text = "Warte auf die geheimen Wetten aller Spieler..."
 horizontal_alignment = 1
 
 [node name="ScrollContainer" type="ScrollContainer" parent="GameMargin/GameContainer/MiddleSection"]
-clip_contents = false
-custom_minimum_size = Vector2(1350, 210)
+clip_contents = true
+custom_minimum_size = Vector2(1350, 204)
 layout_mode = 2
 size_flags_horizontal = 4
 horizontal_scroll_mode = 0
@@ -208,7 +208,9 @@ vertical_scroll_mode = 1
 [node name="CenterBox" type="MarginContainer" parent="GameMargin/GameContainer/MiddleSection/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 8
 
 [node name="AnswersList" type="GridContainer" parent="GameMargin/GameContainer/MiddleSection/ScrollContainer/CenterBox"]
@@ -217,7 +219,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 0
 theme_override_constants/h_separation = 20
 theme_override_constants/v_separation = 16
-columns = 4
+columns = 5
 
 [node name="TieNotice" type="HBoxContainer" parent="GameMargin/GameContainer/MiddleSection"]
 visible = false
@@ -325,7 +327,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"SmallPrimaryButton"
-theme_override_font_sizes/font_size = 16
 text = "Treffer (-1)  [Leertaste]"
 
 [node name="BtnUndoPlus" type="Button" parent="GameMargin/GameContainer/ActionArea/ChallengeBox/VBox/CounterAndTimerBox/CounterCard/VBox/Buttons"]
@@ -334,7 +335,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"SmallButton"
-theme_override_font_sizes/font_size = 16
 text = "+1 Korrektur"
 
 [node name="TimerCard" type="PanelContainer" parent="GameMargin/GameContainer/ActionArea/ChallengeBox/VBox/CounterAndTimerBox"]
@@ -392,7 +392,6 @@ layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
 theme_type_variation = &"SmallButton"
-theme_override_font_sizes/font_size = 16
 text = "Timer Pausieren"
 
 [node name="HSeparator" type="HSeparator" parent="GameMargin/GameContainer/ActionArea/ChallengeBox/VBox"]
@@ -455,10 +454,6 @@ text = "NÄCHSTE RUNDE STARTEN"
 
 [node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 14.0
-offset_right = 78.0
-offset_bottom = 78.0
 
 [node name="MinigameWinnerOverlay" parent="." instance=ExtResource("12_winner_overlay")]
 visible = false

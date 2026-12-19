@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 103" width="180" height="103" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(0, -5)">
+    <polygon points="90,0 180,110 0,110" fill="#0c101a"/>
+    <polygon points="90,5 124,108 6,108" fill="#e5b968"/>
+    <polygon points="90,5 174,108 124,108" fill="#b8883b"/>
+    <line x1="65" y1="36" x2="148" y2="36" stroke="#996d29" stroke-width="2" opacity="0.5"/>
+    <line x1="48" y1="58" x2="156" y2="58" stroke="#996d29" stroke-width="2" opacity="0.5"/>
+    <line x1="32" y1="80" x2="165" y2="80" stroke="#996d29" stroke-width="2" opacity="0.5"/>
+  </g></svg>

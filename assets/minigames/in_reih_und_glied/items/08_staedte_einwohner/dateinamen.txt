@@ -1,0 +1,21 @@
+Kategorie: Einwohnerzahl bekannter Städte
+Erlaubte Formate: .png, .jpg, .jpeg, .webp
+Alphabetische Liste der 17 Dateinamen (ohne Dateiendung):
+
+barcelona (Barcelona)
+berlin (Berlin)
+dresden (Dresden)
+frankfurt_am_main (Frankfurt am Main)
+koeln (Köln)
+london (London)
+monaco (Monaco)
+muenchen (München)
+new_york_city (New York City)
+rom (Rom)
+rothenburg_ob_der_tauber (Rothenburg ob der Tauber)
+shanghai (Shanghai)
+tokio (Tokio (Präfektur))
+trier (Trier)
+vaduz (Vaduz (Liechtenstein))
+wien (Wien)
+zuerich (Zürich)

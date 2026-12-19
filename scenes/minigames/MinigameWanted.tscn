@@ -1,0 +1,275 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameWanted.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="3_tileset"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="4_bg"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="5_btn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="6_back"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7m9q1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="7_winner_overlay"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="8_panel_side"]
+
+[node name="MinigameWanted" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.121569, 0.12549, 0.180392, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("3_tileset")
+format = 2
+script = ExtResource("4_bg")
+
+[node name="gameplay_bg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="gameplay_dim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.05, 0.09, 0.42)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Wanted"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+clip_contents = true
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Der Steckbrief:
+Vor jeder Suchrunde wird kurz angezeigt, welcher Pixel-Charakter diesmal gesucht wird (zum Beispiel Marius).
+
+2. Synchrones Gewusel:
+Danach fliegen viele verschiedene Charaktere synchron über den TV-Bildschirm und genau gleich über jedes Smartphone.
+
+3. Genau hinsehen und antippen:
+Die gesuchte Person taucht im gesamten Schwarm genau einmal auf. Tippe sie zuerst auf deinem Smartphone an!
+
+4. Strafe bei Fehlklick:
+Wer eine falsche Person antippt, wird persönlich für 5 Sekunden gesperrt. Alle anderen dürfen weitersuchen.
+
+5. Punktesystem:
+Der erste Treffer holt +1 Punkt für das eigene Team. Wer zuerst 3 Punkte sammelt, gewinnt!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GameMargin" type="MarginContainer" parent="GameplayContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 24
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer/GameMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TopFlexSpacer" type="Control" parent="GameplayContainer/GameMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="TargetBanner" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="TargetMiniIcon" type="TextureRect" parent="GameplayContainer/GameMargin/MainVBox/TargetBanner"]
+texture_filter = 1
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/TargetBanner"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 38
+text = "GESUCHT: Marius"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ArenaCenter" type="CenterContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="ArenaPanel" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox/ArenaCenter"]
+custom_minimum_size = Vector2(680, 680)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("8_panel_side")
+
+[node name="ArenaHolder" type="Control" parent="GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel"]
+clip_contents = true
+custom_minimum_size = Vector2(648, 648)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PosterOverlay" type="CenterContainer" parent="GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PosterVBox" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/PosterOverlay"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="PosterTitle" type="Label" parent="GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/PosterOverlay/PosterVBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+text = "GESUCHT!"
+horizontal_alignment = 1
+
+[node name="PosterSprite" type="TextureRect" parent="GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/PosterOverlay/PosterVBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(240, 240)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PosterNameLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/PosterOverlay/PosterVBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 52
+text = "Marius"
+horizontal_alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 120
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomFlexSpacer" type="Control" parent="GameplayContainer/GameMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("7_winner_overlay")]
+visible = false
+layout_mode = 1
+
+[node name="PixelBackButton" parent="." instance=ExtResource("6_back")]
+layout_mode = 0

@@ -51,11 +51,10 @@ theme_type_variation = &"H1"
 text = "Teams für Phase 2"
 horizontal_alignment = 1
 
-[node name="TeamGrid" type="GridContainer" parent="CenterContainer/VBoxContainer"]
+[node name="TeamGrid" type="VBoxContainer" parent="CenterContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/h_separation = 30
-theme_override_constants/v_separation = 30
-columns = 2
+theme_override_constants/separation = 30
+alignment = 1
 
 [node name="StartPhase2Button" parent="CenterContainer/VBoxContainer" instance=ExtResource("2_btn")]
 layout_mode = 2

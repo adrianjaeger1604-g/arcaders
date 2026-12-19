@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 104" width="200" height="104" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(0, -4)">
+    <rect x="0" y="0" width="200" height="96" rx="12" fill="#0c101a"/>
+    <circle cx="52" cy="94" r="16" fill="#0c101a"/>
+    <circle cx="148" cy="94" r="16" fill="#0c101a"/>
+    <rect x="4" y="4" width="192" height="88" rx="9" fill="#d93829"/>
+    <rect x="4" y="47" width="192" height="6" fill="#f5e6c8"/>
+    <rect x="14" y="12" width="32" height="26" rx="3" fill="#a8dcfa"/>
+    <rect x="52" y="12" width="32" height="26" rx="3" fill="#a8dcfa"/>
+    <rect x="90" y="12" width="32" height="26" rx="3" fill="#a8dcfa"/>
+    <rect x="128" y="12" width="32" height="26" rx="3" fill="#a8dcfa"/>
+    <rect x="166" y="12" width="24" height="26" rx="3" fill="#a8dcfa"/>
+    <rect x="14" y="57" width="30" height="22" rx="3" fill="#89c4eb"/>
+    <rect x="50" y="57" width="30" height="22" rx="3" fill="#89c4eb"/>
+    <rect x="86" y="57" width="30" height="22" rx="3" fill="#89c4eb"/>
+    <rect x="122" y="57" width="30" height="22" rx="3" fill="#89c4eb"/>
+    <rect x="162" y="57" width="28" height="32" rx="3" fill="#4f6678"/>
+    <circle cx="52" cy="94" r="14" fill="#3f4b5e"/>
+    <circle cx="52" cy="94" r="7" fill="#d5dce6"/>
+    <circle cx="52" cy="94" r="2.5" fill="#5e6a7d"/>
+    <circle cx="148" cy="94" r="14" fill="#3f4b5e"/>
+    <circle cx="148" cy="94" r="7" fill="#d5dce6"/>
+    <circle cx="148" cy="94" r="2.5" fill="#5e6a7d"/>
+  </g></svg>

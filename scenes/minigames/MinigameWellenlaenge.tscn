@@ -1,0 +1,241 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameWellenlaenge.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="2_btn"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="3_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="4_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="5_back"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="6_bg"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="7_panel_side"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7naq1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="8_winner_overlay"]
+
+[node name="MinigameWellenlaenge" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.121569, 0.12549, 0.180392, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("4_tileset")
+format = 2
+script = ExtResource("6_bg")
+
+[node name="GameplayBg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GameplayDim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.03, 0.06, 0.42)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Wellenlänge"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Gemeinsames Spektrum:
+In jeder Runde spielen alle Teams gleichzeitig auf demselben Spektrum mit derselben geheimen Zielzone!
+
+2. Geheime Hinweise senden:
+Pro Team sieht genau ein Mitglied (Sender) die Zielzone auf seinem Smartphone und schickt ein passendes Hinweiswort an sein Partnermitglied.
+
+3. Leiste einstellen:
+Sobald alle Teams ein Hinweiswort eingereicht haben, sehen die Partner gleichzeitig ihr Teamwort und stellen ihre Leiste geheim auf dem Smartphone ein.
+
+4. Auflösung in Teamfarben:
+Nach einem Klick auf AUFLÖSEN öffnen sich die Blende und alle Teamleisten in der jeweiligen Teamfarbe mitsamt ihren Hinweiswörtern auf dem Bildschirm!
+
+5. Punkte und Sieg:
+Goldene Mitte bringt +4 Punkte, Orange +3 Punkte und Cyan +2 Punkte. Gespielt werden 4 Runden (bei Gleichstand folgt ein Deathmatch)."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 12
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="StagePanel" type="PanelContainer" parent="GameplayContainer/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/StagePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="StageVBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/StagePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RoundHeader" type="HBoxContainer" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="RoundLabel" type="Label" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox/RoundHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "RUNDE 1 / 4"
+
+[node name="ActiveTeamLabel" type="Label" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox/RoundHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "PHASE 1: HINWEISE"
+
+[node name="ClueLabel" type="Label" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox/RoundHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
+theme_override_font_sizes/font_size = 22
+text = "Hinweise: 0 / 0"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="HSep" type="HSeparator" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox"]
+layout_mode = 2
+
+[node name="DialCanvas" type="Control" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="CardsContainer" type="HFlowContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 194)
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 10
+alignment = 1
+
+[node name="BottomPanel" type="PanelContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/BottomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Ein Sender pro Team wählt auf dem Smartphone ein Hinweiswort..."
+autowrap_mode = 3
+max_lines_visible = 2
+
+[node name="BtnContinue" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+custom_minimum_size = Vector2(240, 42)
+layout_mode = 2
+theme_type_variation = &"SmallPrimaryButton"
+text = "WEITER"
+
+[node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
+layout_mode = 0
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("8_winner_overlay")]
+visible = false

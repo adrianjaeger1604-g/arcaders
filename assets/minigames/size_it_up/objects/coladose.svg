@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 96" width="60" height="96" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(0, -2)">
+    <path fill="#0c101a" d="M8 0 L52 0 L54 7 L60 14 L60 88 L54 95 L51 100 L9 100 L6 95 L0 88 L0 14 L6 7 Z"/>
+    <rect x="4" y="14" width="52" height="72" fill="#d62828"/>
+    <polygon points="8,4 52,4 55,14 5,14" fill="#c7d0d9"/>
+    <polygon points="5,86 55,86 51,98 9,98" fill="#aeb8c2"/>
+    <rect x="10" y="2" width="40" height="4" fill="#eef2f6"/>
+    <path fill="#ffffff" d="M4 38 Q30 28 56 38 L56 48 Q30 38 4 48 Z"/>
+    <rect x="12" y="16" width="7" height="68" fill="#ff5a5a" opacity="0.45"/>
+  </g></svg>

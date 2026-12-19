@@ -1,12 +1,17 @@
 extends Control
 
 const MinigameResultHelper = preload("res://scripts/minigames/MinigameResultHelper.gd")
+const BlurImageShader = preload("res://shaders/blur_image.gdshader")
 
 const POINTS_TO_WIN: int = 3
-const UNBLUR_DURATION: float = 24.0
+const UNBLUR_DURATION: float = 36.0
+const COUNTDOWN_DURATION: float = 3.0
+
+var _blur_material: ShaderMaterial = null
 
 enum GamePhase {
 	INTRO,
+	COUNTDOWN,
 	UNBLURRING,
 	BUZZED,
 	RESOLVED,
@@ -18,40 +23,63 @@ var current_round: int = 1
 var current_blur_amount: float = 1.0
 var unblur_time_elapsed: float = 0.0
 var is_timer_running: bool = false
+var countdown_timer: float = COUNTDOWN_DURATION
+var countdown_text: String = "3"
+var _countdown_tween: Tween = null
 
-# Bild-Pool (Platzhalter, erweiterbar)
+# Bild-Pool
 var image_pool: Array = [
 	{
-		"title": "Super Mario Pilz",
-		"path": "res://assets/minigames/schmierig/placeholders/mushrooms.bmp"
+		"title": "Eiffelturm",
+		"path": "res://assets/minigames/schmierig/images/eiffelturm.jpg"
 	},
 	{
-		"title": "Super-Stern",
-		"path": "res://assets/minigames/schmierig/placeholders/star.bmp"
+		"title": "Weißes Haus",
+		"path": "res://assets/minigames/schmierig/images/weisses_haus.jpg"
 	},
 	{
-		"title": "Diamant",
-		"path": "res://assets/minigames/schmierig/placeholders/diamond.bmp"
+		"title": "Pinguin",
+		"path": "res://assets/minigames/schmierig/images/pinguin.jpg"
 	},
 	{
-		"title": "Herz",
-		"path": "res://assets/minigames/schmierig/placeholders/heart.bmp"
+		"title": "Orchidee",
+		"path": "res://assets/minigames/schmierig/images/orchidee.jpg"
 	},
 	{
-		"title": "Pokéball",
-		"path": "res://assets/minigames/schmierig/placeholders/pokeball.bmp"
+		"title": "Mango",
+		"path": "res://assets/minigames/schmierig/images/mango.jpg"
 	},
 	{
-		"title": "Mario Röhre",
-		"path": "res://assets/objects/pipes/spr_pipe_down.png"
+		"title": "Albert Einstein",
+		"path": "res://assets/minigames/schmierig/images/albert_einstein.jpg"
 	},
 	{
-		"title": "Wolke",
-		"path": "res://assets/objects/clouds/spr_cloud_big.png"
+		"title": "Baby Yoda",
+		"path": "res://assets/minigames/schmierig/images/baby_yoda.jpg"
 	},
 	{
-		"title": "Bäckerei",
-		"path": "res://assets/minigames/cookie_clickers/bakery_bg.jpg"
+		"title": "Hogwarts",
+		"path": "res://assets/minigames/schmierig/images/hogwarts.jpg"
+	},
+	{
+		"title": "Pac-Man",
+		"path": "res://assets/minigames/schmierig/images/pacman.jpg"
+	},
+	{
+		"title": "Monopoly",
+		"path": "res://assets/minigames/schmierig/images/monopoly.jpg"
+	},
+	{
+		"title": "Riesenrad",
+		"path": "res://assets/minigames/schmierig/images/riesenrad.jpg"
+	},
+	{
+		"title": "Schach",
+		"path": "res://assets/minigames/schmierig/images/schach.jpg"
+	},
+	{
+		"title": "Vereinigtes Königreich",
+		"path": "res://assets/minigames/schmierig/images/vereinigtes_königreich.jpg"
 	}
 ]
 var available_images: Array = []
@@ -68,6 +96,8 @@ var locked_teams_this_image: Array[String] = []
 # UI Referenzen
 @onready var pixel_back_btn = get_node_or_null("PixelBackButton")
 @onready var bg_tilemap = get_node_or_null("BackgroundTileMap")
+@onready var gameplay_bg = get_node_or_null("gameplay_bg")
+@onready var gameplay_dim = get_node_or_null("gameplay_dim")
 @onready var black_bg = $BlackBackground
 
 # Intro
@@ -87,6 +117,8 @@ var locked_teams_this_image: Array[String] = []
 @onready var image_frame = $GameplayContainer/CenterBoard/ImageFrame
 @onready var image_rect = $GameplayContainer/CenterBoard/ImageFrame/ImageRect
 @onready var buzzed_shield_overlay = $GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay
+@onready var countdown_overlay = get_node_or_null("GameplayContainer/CenterBoard/ImageFrame/CountdownOverlay")
+@onready var countdown_label = get_node_or_null("GameplayContainer/CenterBoard/ImageFrame/CountdownOverlay/CountdownLabel")
 @onready var unblur_progress_bar = $GameplayContainer/CenterBoard/UnblurProgressBar
 
 # Bottom Panel
@@ -105,13 +137,17 @@ var locked_teams_this_image: Array[String] = []
 
 @onready var resolved_controls = $GameplayContainer/BottomPanel/Margin/VBox/ResolvedControls
 @onready var resolved_summary_label = $GameplayContainer/BottomPanel/Margin/VBox/ResolvedControls/ResolvedSummaryLabel
-@onready var btn_next_round = $GameplayContainer/BottomPanel/Margin/VBox/ResolvedControls/BtnNextRound
+@onready var btn_next_round = get_node_or_null("GameplayContainer/BottomPanel/Margin/VBox/ResolvedControls/Center/BtnNextRound")
 
 # Winner Overlay
 @onready var winner_overlay = $MinigameWinnerOverlay
 
 func _ready():
 	AudioManager.play_random_quiz_music()
+	
+	# Stelle sicher, dass das Shader-Material frisch erzeugt und gebunden wird
+	_ensure_blur_material()
+	_set_shader_blur(1.0)
 	
 	NetworkManager.message_received.connect(_on_network_message)
 	NetworkManager.client_connected.connect(_on_client_connected)
@@ -125,10 +161,28 @@ func _ready():
 	current_phase = GamePhase.INTRO
 	if bg_tilemap:
 		bg_tilemap.visible = true
+	if gameplay_bg:
+		gameplay_bg.visible = false
+		if gameplay_bg.texture == null:
+			var tex = load("res://assets/minigames/schmierig/schmierig_thumbnail.jpg")
+			if not tex:
+				tex = load("res://assets/minigames/schmierig/schmierig_thumbnail.png")
+			if not tex:
+				var global_p = ProjectSettings.globalize_path("res://assets/minigames/schmierig/schmierig_thumbnail.jpg")
+				if FileAccess.file_exists(global_p):
+					var img = Image.load_from_file(global_p)
+					if img:
+						tex = ImageTexture.create_from_image(img)
+			if tex:
+				gameplay_bg.texture = tex
+	if gameplay_dim:
+		gameplay_dim.visible = false
 	intro_container.visible = true
 	gameplay_container.visible = false
 	if winner_overlay:
 		winner_overlay.visible = false
+	if countdown_overlay:
+		countdown_overlay.visible = false
 	if pixel_back_btn:
 		pixel_back_btn.visible = true
 		
@@ -141,6 +195,14 @@ func _ready():
 		"title": "Schmierig",
 		"message": "Erkläre die Regeln... Warten auf Start."
 	})
+
+func _exit_tree():
+	if _countdown_tween and _countdown_tween.is_valid():
+		_countdown_tween.kill()
+	if NetworkManager.message_received.is_connected(_on_network_message):
+		NetworkManager.message_received.disconnect(_on_network_message)
+	if NetworkManager.client_connected.is_connected(_on_client_connected):
+		NetworkManager.client_connected.disconnect(_on_client_connected)
 
 func _setup_intro_scroll():
 	var scroll_area = get_node_or_null("IntroContainer/VBox/ScrollArea")
@@ -244,44 +306,134 @@ func _connect_ui_signals():
 		btn_correct.pressed.connect(_on_eval_correct_pressed)
 	if btn_wrong:
 		btn_wrong.pressed.connect(_on_eval_wrong_pressed)
-	if btn_next_round:
+	if btn_next_round == null:
+		btn_next_round = find_child("BtnNextRound", true, false)
+	if btn_next_round and not btn_next_round.pressed.is_connected(_on_next_round_pressed):
 		btn_next_round.pressed.connect(_on_next_round_pressed)
 
 func _on_start_game_pressed():
 	if bg_tilemap:
 		bg_tilemap.visible = false
+	if gameplay_bg:
+		gameplay_bg.visible = true
+		if gameplay_bg.texture == null:
+			var tex = load("res://assets/minigames/schmierig/schmierig_thumbnail.jpg")
+			if not tex:
+				tex = load("res://assets/minigames/schmierig/schmierig_thumbnail.png")
+			if not tex:
+				var global_p = ProjectSettings.globalize_path("res://assets/minigames/schmierig/schmierig_thumbnail.jpg")
+				if FileAccess.file_exists(global_p):
+					var img = Image.load_from_file(global_p)
+					if img:
+						tex = ImageTexture.create_from_image(img)
+			if tex:
+				gameplay_bg.texture = tex
+	if gameplay_dim:
+		gameplay_dim.visible = true
 	intro_container.visible = false
 	gameplay_container.visible = true
 	current_round = 1
 	_start_new_round()
 
+func _hide_countdown_overlay():
+	if _countdown_tween and _countdown_tween.is_valid():
+		_countdown_tween.kill()
+	if countdown_overlay:
+		countdown_overlay.visible = false
+	if countdown_label:
+		countdown_label.modulate.a = 1.0
+
+func _animate_countdown_pop(txt: String, col: Color, auto_hide: bool = false):
+	if not countdown_overlay or not countdown_label:
+		return
+	countdown_overlay.visible = true
+	countdown_label.text = txt
+	countdown_label.add_theme_color_override("font_color", col)
+	countdown_label.visible = true
+	countdown_label.modulate.a = 1.0
+	countdown_label.scale = Vector2(1.45, 1.45)
+	countdown_label.pivot_offset = countdown_label.size * 0.5
+	if _countdown_tween and _countdown_tween.is_valid():
+		_countdown_tween.kill()
+	_countdown_tween = create_tween()
+	if auto_hide:
+		_countdown_tween.tween_property(countdown_label, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_countdown_tween.tween_property(countdown_label, "modulate:a", 0.0, 0.22)
+		_countdown_tween.tween_callback(func():
+			if is_instance_valid(countdown_overlay):
+				countdown_overlay.visible = false
+			if is_instance_valid(countdown_label):
+				countdown_label.modulate.a = 1.0
+		)
+	else:
+		_countdown_tween.tween_property(countdown_label, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
 func _start_new_round():
-	current_phase = GamePhase.UNBLURRING
+	if bg_tilemap:
+		bg_tilemap.visible = false
+	if gameplay_bg:
+		gameplay_bg.visible = true
+	if gameplay_dim:
+		gameplay_dim.visible = true
+	current_phase = GamePhase.COUNTDOWN
+	is_timer_running = false
+	countdown_timer = COUNTDOWN_DURATION
+	countdown_text = "3"
 	locked_teams_this_image.clear()
 	buzzed_player_id = -1
 	buzzed_team_name = ""
 	buzzed_player_name = ""
 	
 	round_label.text = "Runde %d" % current_round
-	solution_label.text = ""
-	solution_label.visible = false
+	solution_label.text = "Macht euch bereit!"
+	solution_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3, 1.0))
+	solution_label.visible = true
 	buzzed_shield_overlay.visible = false
 	
-	# Bild auswaehlen
+	# Bild vorladen, aber waehrend des Countdowns noch verborgen halten
 	_select_next_image()
-	
-	# Shader und Timer zuruecksetzen
 	current_blur_amount = 1.0
 	unblur_time_elapsed = 0.0
-	is_timer_running = true
 	_set_shader_blur(1.0)
+	image_rect.visible = false
 	unblur_progress_bar.value = 0.0
+	unblur_progress_bar.modulate = Color(1, 1, 1, 1.0)
+	unblur_progress_bar.visible = true
 	
 	# Bottom Panel umschalten
 	unblur_controls.visible = true
 	buzzed_controls.visible = false
 	resolved_controls.visible = false
+	unblur_status_label.text = "Runde %d startet gleich! Macht euch bereit!" % current_round
+	if btn_close_round_unblur:
+		btn_close_round_unblur.disabled = true
+	
+	AudioManager.play_sfx("countdown_321go")
+	_animate_countdown_pop("3", Color(1.0, 0.85, 0.25, 1.0))
+	
+	# Handys waehrend des Countdowns im Wartemodus halten
+	NetworkManager.broadcast({
+		"type": "state_change",
+		"state": "waiting",
+		"title": "Bereit machen!",
+		"message": "Countdown läuft! Gleich erscheint das Bild."
+	})
+
+func _begin_unblur_phase():
+	current_phase = GamePhase.UNBLURRING
+	current_blur_amount = 1.0
+	unblur_time_elapsed = 0.0
+	is_timer_running = true
+	_set_shader_blur(1.0)
+	image_rect.visible = true
+	
+	solution_label.text = "Wer erkennt das Motiv?"
+	solution_label.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95, 0.85))
 	unblur_status_label.text = "Buzzer aktiv! Wer erkennt das Motiv zuerst?"
+	if btn_close_round_unblur:
+		btn_close_round_unblur.disabled = false
+	
+	_animate_countdown_pop("GO!", Color(0.45, 1.0, 0.55, 1.0), true)
 	
 	# Handys fuer Buzzer freigeben
 	_broadcast_buzzer_state()
@@ -297,17 +449,53 @@ func _select_next_image():
 		var tex = load(img_path)
 		if tex:
 			image_rect.texture = tex
-	elif img_path.ends_with(".bmp") or img_path.ends_with(".png") or img_path.ends_with(".jpg"):
-		var img = Image.load_from_file(img_path)
+			_ensure_blur_material()
+			return
+			
+	var global_p = ProjectSettings.globalize_path(img_path)
+	if FileAccess.file_exists(img_path) or FileAccess.file_exists(global_p):
+		var img = Image.load_from_file(global_p)
 		if img:
 			var tex = ImageTexture.create_from_image(img)
 			image_rect.texture = tex
+			_ensure_blur_material()
+
+func _ensure_blur_material() -> ShaderMaterial:
+	if _blur_material == null:
+		_blur_material = ShaderMaterial.new()
+		var sh: Shader = BlurImageShader
+		if sh == null:
+			sh = load("res://shaders/blur_image.gdshader")
+		_blur_material.shader = sh
+		_blur_material.set_shader_parameter("distortion_intensity", 0.52)
+		_blur_material.set_shader_parameter("blur_amount", 1.0)
+	if image_rect and image_rect.material != _blur_material:
+		image_rect.material = _blur_material
+	return _blur_material
 
 func _set_shader_blur(amount: float):
-	if image_rect.material is ShaderMaterial:
-		image_rect.material.set_shader_parameter("blur_amount", clampf(amount, 0.0, 1.0))
+	if image_rect == null:
+		return
+	var mat = _ensure_blur_material()
+	if mat:
+		mat.set_shader_parameter("blur_amount", clampf(amount, 0.0, 1.0))
+		image_rect.queue_redraw()
 
 func _process(delta: float):
+	if current_phase == GamePhase.COUNTDOWN:
+		countdown_timer -= delta
+		var next_txt: String = "3"
+		if countdown_timer <= 1.0:
+			next_txt = "1"
+		elif countdown_timer <= 2.0:
+			next_txt = "2"
+		if next_txt != countdown_text and countdown_timer > 0.0:
+			countdown_text = next_txt
+			_animate_countdown_pop(countdown_text, Color(1.0, 0.85, 0.25, 1.0))
+		if countdown_timer <= 0.0:
+			_begin_unblur_phase()
+		return
+
 	if current_phase == GamePhase.UNBLURRING and is_timer_running:
 		unblur_time_elapsed += delta
 		var progress = clampf(unblur_time_elapsed / UNBLUR_DURATION, 0.0, 1.0)
@@ -333,6 +521,8 @@ func _on_network_message(player_id: int, data: Dictionary):
 			_handle_buzz(player_id, team)
 
 func _handle_buzz(player_id: int, team: Dictionary):
+	_hide_countdown_overlay()
+	image_rect.visible = true
 	current_phase = GamePhase.BUZZED
 	is_timer_running = false
 	buzzed_player_id = player_id
@@ -390,68 +580,59 @@ func _on_eval_correct_pressed():
 func _on_eval_wrong_pressed():
 	AudioManager.play_sfx("missed_punch")
 	
-	# Team fuer dieses Bild sperren
+	# Team zunaechst sperren
 	if not buzzed_team_name in locked_teams_this_image:
 		locked_teams_this_image.append(buzzed_team_name)
 		
-	# Handy des falschen Teams sperren
-	var team = _get_team_by_name(buzzed_team_name)
-	for p in team.get("players", []):
-		var pid = _get_player_id(p)
-		if pid != -1:
-			NetworkManager.send_to_player(pid, {
-				"type": "state_change",
-				"state": "inactive",
-				"title": "BUZZER GESPERRT",
-				"message": "Falsche Antwort! Dein Team ist fuer dieses Bild gesperrt."
-			})
-			
 	# Pruefen ob noch Teams uebrig sind
 	var remaining_teams = 0
 	for t in teams_cache:
 		if not t["name"] in locked_teams_this_image:
 			remaining_teams += 1
 			
+	buzzed_player_id = -1
+	buzzed_team_name = ""
+	buzzed_player_name = ""
+	current_phase = GamePhase.UNBLURRING
+	is_timer_running = true
+	buzzed_shield_overlay.visible = false
+	_set_shader_blur(current_blur_amount)
+	
+	unblur_controls.visible = true
+	buzzed_controls.visible = false
+	resolved_controls.visible = false
+	
 	if remaining_teams <= 0:
-		# Alle Teams haben falsch geantwortet -> Aufloesen!
-		_resolve_current_image("Alle Teams lagen falsch! Kein Team erhaelt einen Punkt.")
+		# Alle Teams lagen falsch: Sperre komplett aufheben, alle duerfen nochmal!
+		locked_teams_this_image.clear()
+		unblur_status_label.text = "Alle Teams lagen falsch! Alle Buzzer sind wieder aktiv!"
 	else:
-		# Weiter unblurren fuer die uebrigen Teams
-		buzzed_player_id = -1
-		buzzed_team_name = ""
-		buzzed_player_name = ""
-		current_phase = GamePhase.UNBLURRING
-		is_timer_running = true
-		buzzed_shield_overlay.visible = false
-		_set_shader_blur(current_blur_amount)
+		unblur_status_label.text = "Buzzer wieder aktiv für die übrigen Teams!"
 		
-		unblur_controls.visible = true
-		buzzed_controls.visible = false
-		resolved_controls.visible = false
-		unblur_status_label.text = "Buzzer wieder aktiv fuer die uebrigen Teams!"
-		
-		# Uebrige Handys entsperren
-		for pid in NetworkManager.player_sessions.keys():
-			var p_team = _get_team_for_player(pid)
-			if not p_team.get("name") in locked_teams_this_image:
-				NetworkManager.send_to_player(pid, {
-					"type": "buzzer_unlocked"
-				})
+	# Smartphones aktualisieren (entsperrt alle aktiven Teams inkl. Screen-Wechsel auf Buzzer)
+	_broadcast_buzzer_state()
 
 func _on_close_round_pressed():
+	if current_phase == GamePhase.COUNTDOWN:
+		return
 	_resolve_current_image("Runde geschlossen! Kein Team erhält einen Punkt.")
 
 func _resolve_current_image(summary_text: String):
+	_hide_countdown_overlay()
+	image_rect.visible = true
 	current_phase = GamePhase.RESOLVED
 	is_timer_running = false
 	buzzed_shield_overlay.visible = false
 	
 	# Bild vollstaendig scharf darstellen
 	_set_shader_blur(0.0)
+	unblur_progress_bar.value = 100.0
+	unblur_progress_bar.modulate = Color(1, 1, 1, 0.0)
 	
 	# Loesungstext ueber dem Bild anzeigen
 	var title = current_image_item.get("title", "")
 	solution_label.text = "LÖSUNG: %s" % title
+	solution_label.add_theme_color_override("font_color", Color(0.3, 1.0, 0.5, 1.0))
 	solution_label.visible = true
 	
 	# Handys informieren
@@ -481,7 +662,7 @@ func _broadcast_buzzer_state():
 				"type": "state_change",
 				"state": "inactive",
 				"title": "BUZZER GESPERRT",
-				"message": "Falsche Antwort! Dein Team ist fuer dieses Bild gesperrt."
+				"message": "Falsche Antwort! Dein Team ist gesperrt, bis alle anderen Teams geraten haben."
 			})
 		else:
 			NetworkManager.send_to_player(pid, {
@@ -502,6 +683,13 @@ func _on_client_connected(player_id: int, _player_name: String = ""):
 			"title": "Schmierig",
 			"message": "Erklaere die Regeln... Warten auf Start."
 		})
+	elif current_phase == GamePhase.COUNTDOWN:
+		NetworkManager.send_to_player(player_id, {
+			"type": "state_change",
+			"state": "waiting",
+			"title": "Bereit machen!",
+			"message": "Countdown läuft! Gleich erscheint das Bild."
+		})
 	elif current_phase == GamePhase.UNBLURRING:
 		var p_team = _get_team_for_player(player_id)
 		if p_team.get("name") in locked_teams_this_image:
@@ -509,7 +697,7 @@ func _on_client_connected(player_id: int, _player_name: String = ""):
 				"type": "state_change",
 				"state": "inactive",
 				"title": "BUZZER GESPERRT",
-				"message": "Falsche Antwort! Dein Team ist fuer dieses Bild gesperrt."
+				"message": "Falsche Antwort! Dein Team ist gesperrt, bis alle anderen Teams geraten haben."
 			})
 		else:
 			NetworkManager.send_to_player(player_id, {
@@ -528,6 +716,9 @@ func _on_client_connected(player_id: int, _player_name: String = ""):
 # ==============================================================================
 
 func _trigger_victory(winning_team: Dictionary):
+	_hide_countdown_overlay()
+	if image_rect:
+		image_rect.visible = true
 	current_phase = GamePhase.VICTORY
 	is_timer_running = false
 	

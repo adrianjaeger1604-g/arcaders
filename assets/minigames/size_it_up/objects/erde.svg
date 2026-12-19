@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94 94" width="94" height="94" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(-3, -3)">
+    <circle cx="50" cy="50" r="50" fill="#0c101a"/>
+    <circle cx="50" cy="50" r="47" fill="#2176d2"/>
+    <path fill="#45b653" d="M26 18 C36 14 48 16 52 24 C56 32 45 40 42 48 C40 54 49 62 46 72 C42 82 32 82 26 74 C22 65 26 54 20 44 C15 35 18 22 26 18 Z"/>
+    <path fill="#45b653" d="M62 24 C74 24 85 35 84 48 C83 58 72 66 64 60 C58 55 62 45 58 36 C55 30 57 24 62 24 Z"/>
+    <path fill="#ffffff" opacity="0.85" d="M35 8 C46 5 58 6 66 10 C57 12 43 12 35 8 Z"/>
+  </g></svg>

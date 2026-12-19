@@ -13,10 +13,13 @@ var music_muted: bool = false
 var sfx_muted: bool = false
 var current_music_offset: float = 0.0
 
+signal music_settings_changed(volume_db: float, muted: bool)
+
 func set_music_volume(vol: float):
 	volume_music = vol
 	if not music_muted and active_player != null:
 		active_player.volume_db = volume_music + current_music_offset
+	music_settings_changed.emit(volume_music, music_muted)
 
 func set_sfx_volume(vol: float):
 	volume_sfx = vol
@@ -28,6 +31,7 @@ func toggle_music_mute():
 			active_player.volume_db = -80.0
 		else:
 			active_player.volume_db = volume_music + current_music_offset
+	music_settings_changed.emit(volume_music, music_muted)
 
 func toggle_sfx_mute():
 	sfx_muted = not sfx_muted
@@ -38,7 +42,12 @@ func toggle_sfx_mute():
 	"cookie_clickers": -2.0,
 	"cookie_clicker": -2.0,
 	"ice_climbers": -2.0,
-	"ice_climber": -2.0
+	"ice_climber": -2.0,
+	"wanted": -2.0,
+	"feuer_und_wasser": -2.0,
+	"brainrod": -2.0,
+	"safari_zone": -2.0,
+	"terraforming_mars": -2.0
 }
 
 # Individuelle Lautstärke-Offsets für jeden Soundeffekt (damit alle Effekte gleich laut klingen)
@@ -157,6 +166,26 @@ func _ready():
 		tracks["coockie_clickers"] = cc_stream
 		tracks["minigame_cookie_clickers"] = cc_stream
 		tracks["minigame_tip_fast"] = cc_stream
+
+	var wanted_stream = _load_mp3_safe("res://assets/audio/music/wanted_music.mp3")
+	if wanted_stream != null:
+		tracks["wanted"] = wanted_stream
+
+	var fw_stream = _load_mp3_safe("res://assets/audio/music/feuer_und_wasser_music.mp3")
+	if fw_stream != null:
+		tracks["feuer_und_wasser"] = fw_stream
+
+	var brainrod_stream = _load_mp3_safe("res://assets/audio/music/brainrod_music.mp3")
+	if brainrod_stream != null:
+		tracks["brainrod"] = brainrod_stream
+
+	var safari_stream = _load_mp3_safe("res://assets/audio/music/safari_zone_music.mp3")
+	if safari_stream != null:
+		tracks["safari_zone"] = safari_stream
+
+	var tm_stream = _load_mp3_safe("res://assets/audio/music/terraforming_mars_music.mp3")
+	if tm_stream != null:
+		tracks["terraforming_mars"] = tm_stream
 	
 	# Fallback für SFX falls Ressourcen dynamisch geladen werden müssen
 	var extra_sfx = {
@@ -382,7 +411,7 @@ func play_random_mainboard_music(fade_duration: float = 0.5):
 
 func play_music(track_name: String, fade_duration: float = 0.5, start_from_sec: float = 0.0, volume_offset_db: float = 0.0):
 	# Quiz-Aliase automatisch an zufällige Quiz-Musik weiterleiten
-	if track_name in ["quiz", "quiz_music", "qualifikationsquiz", "hexagon", "bet_buddy", "bet_buddy_extreme", "schmierig"]:
+	if track_name in ["quiz", "quiz_music", "qualifikationsquiz", "hexagon", "bet_buddy", "bet_buddy_extreme", "schmierig", "anagramm", "size_it_up", "sudoku", "frage_kuerzen", "small_blind_big_brain", "in_reih_und_glied", "bombenentschaerfung", "wellenlaenge"]:
 		play_random_quiz_music(fade_duration)
 		return
 		

@@ -3,9 +3,11 @@ extends Control
 const MinigameResultHelper = preload("res://scripts/minigames/MinigameResultHelper.gd")
 const ParticipantCardScene = preload("res://scenes/minigames/QuizParticipantCard.tscn")
 
+@onready var main_vbox = $CenterContainer/VBox
 @onready var scroll_container = $CenterContainer/VBox/ScrollContainer
 @onready var players_list = $CenterContainer/VBox/ScrollContainer/CenterBox/PlayersList
-@onready var result_list = $CenterContainer/VBox/ResultList
+@onready var result_scroll = $CenterContainer/VBox/ResultScroll
+@onready var result_list = $CenterContainer/VBox/ResultScroll/ResultCenterBox/ResultList
 @onready var status_label = $CenterContainer/VBox/StatusLabel
 @onready var title_label = $CenterContainer/VBox/Title
 @onready var instruction_container = $CenterContainer/VBox/InstructionContainer
@@ -32,7 +34,10 @@ func _ready():
 	
 	status_label.text = "Erkläre die Regeln... Warten auf Start."
 	status_label.visible = false
+	scroll_container.clip_contents = true
 	scroll_container.visible = false
+	result_scroll.clip_contents = true
+	result_scroll.visible = false
 	result_list.visible = false
 	_connect_buttons_sfx(self)
 	
@@ -102,6 +107,8 @@ func _on_start_pressed():
 		pixel_back_btn.visible = true
 		
 	# UI-Wechsel auf In-Game Board
+	if main_vbox:
+		main_vbox.add_theme_constant_override("separation", 28)
 	title_label.text = "10 Sekunden Minispiel"
 	title_label.add_theme_font_size_override("font_size", 48)
 	instruction_container.visible = false
@@ -122,6 +129,7 @@ func _on_start_pressed():
 		child.queue_free()
 	participant_cards.clear()
 	player_times.clear()
+	result_scroll.visible = false
 	result_list.visible = false
 	
 	var all_players = _get_all_players()
@@ -195,18 +203,22 @@ func _on_close_pressed():
 	
 	# Wechsle von Teilnehmer-Karten zur animierten Balken-Ansicht (wie im Qualifikationsquiz / Leaderboard)
 	scroll_container.visible = false
-	result_list.visible = true
 	
 	for child in result_list.get_children():
 		child.queue_free()
 	
 	if player_times.is_empty():
+		result_scroll.visible = false
+		result_list.visible = false
 		status_label.text = "Niemand hat losgelassen!"
 		status_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
 		status_label.visible = true
 		status_label.modulate.a = 1.0
 		back_btn.visible = true
 		return
+		
+	result_scroll.visible = true
+	result_list.visible = true
 		
 	# Besten Spieler ermitteln (am nächsten an 10.0s)
 	var best_player_id = -1
@@ -235,6 +247,7 @@ func _on_close_pressed():
 	result_list.columns = 2 if is_two_cols else 1
 	result_list.add_theme_constant_override("v_separation", 16)
 	result_list.add_theme_constant_override("h_separation", 36 if is_two_cols else 20)
+	_update_result_scroll_height(all_players.size(), result_list.columns)
 	
 	# Tatsächliche Dauer für den Anstieg der Balken ermitteln (synchron zum besten/weitesten Balken)
 	var max_active_time = max(best_time, 0.0)
@@ -437,17 +450,31 @@ func _get_all_players() -> Array:
 func _update_scroll_container_height(count: int, columns: int):
 	if not scroll_container:
 		return
+	scroll_container.clip_contents = true
 	var cols = max(1, columns)
 	var rows = ceil(float(max(1, count)) / float(cols))
 	if rows <= 1:
 		scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll_container.custom_minimum_size.y = 220
+		scroll_container.custom_minimum_size.y = 204
 		scroll_container.scroll_vertical = 0
 	else:
-		scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-		var content_height = rows * 180 + max(0, rows - 1) * 16 + 32
-		var max_height = 420
+		var content_height = rows * 180 + max(0, rows - 1) * 16 + 16
+		var max_height = 412
+		scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if content_height > max_height else ScrollContainer.SCROLL_MODE_DISABLED
 		scroll_container.custom_minimum_size.y = min(content_height, max_height)
+		scroll_container.scroll_vertical = 0
+
+func _update_result_scroll_height(count: int, columns: int):
+	if not result_scroll:
+		return
+	result_scroll.clip_contents = true
+	var cols = max(1, columns)
+	var rows = ceil(float(max(1, count)) / float(cols))
+	var content_height = rows * 94 + max(0, rows - 1) * 16 + 32
+	var max_height = 540
+	result_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if content_height > max_height else ScrollContainer.SCROLL_MODE_DISABLED
+	result_scroll.custom_minimum_size.y = min(content_height, max_height)
+	result_scroll.scroll_vertical = 0
 
 func _get_player_id(player_dict: Dictionary) -> int:
 	if player_dict.has("id"):

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 114" width="160" height="114" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(0, -4)">
+    <path fill="#0c101a" d="M40 0 L92 0 C96 0 99 3 99 8 L99 38 L124 38 L124 12 L134 12 L134 38 L148 38 C154 38 156 42 156 48 L156 80 L28 80 L28 42 L35 6 C36 2 38 0 40 0 Z"/>
+    <circle cx="48" cy="84" r="36" fill="#0c101a"/>
+    <circle cx="132" cy="96" r="24" fill="#0c101a"/>
+    <rect x="42" y="4" width="53" height="58" rx="4" fill="#3a9d46"/>
+    <rect x="48" y="10" width="41" height="28" rx="2" fill="#a8dcfa"/>
+    <rect x="88" y="42" width="64" height="34" rx="5" fill="#46b554"/>
+    <rect x="126" y="15" width="6" height="27" fill="#4f5b6b"/>
+    <rect x="94" y="50" width="54" height="6" fill="#f4b942"/>
+    <circle cx="149" cy="48" r="4" fill="#ffe66d"/>
+    <circle cx="48" cy="84" r="34" fill="#3f4b5e"/>
+    <circle cx="48" cy="84" r="18" fill="#f4b942"/>
+    <circle cx="48" cy="84" r="6" fill="#5e6a7d"/>
+    <circle cx="132" cy="96" r="22" fill="#3f4b5e"/>
+    <circle cx="132" cy="96" r="11" fill="#f4b942"/>
+    <circle cx="132" cy="96" r="4" fill="#5e6a7d"/>
+  </g></svg>

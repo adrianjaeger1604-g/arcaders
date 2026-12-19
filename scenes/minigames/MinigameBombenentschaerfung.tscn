@@ -1,0 +1,234 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameBombenentschaerfung.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="2_btn"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="3_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="4_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="5_back"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="6_bg"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="7_panel_side"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7naq1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="8_winner_overlay"]
+
+[node name="MinigameBombenentschaerfung" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.121569, 0.12549, 0.180392, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("4_tileset")
+format = 2
+script = ExtResource("6_bg")
+
+[node name="GameplayBg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GameplayDim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.03, 0.05, 0.44)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Bombenentschärfung"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Zwei Rollen im Team:
+Eine Person pro Team ist Entschärfer und sieht auf dem Smartphone nur die echte Bombe (Seriennummer, Batterien, LED und Module). Alle anderen im Team sind Handbuch-Experten und sehen nur das Regelwerk!
+
+2. Nicht auf das andere Handy schauen:
+Beschreibt laut und genau, was ihr seht! Jedes Team hat eine eigene Bombe mit eigenen Werten. Löst alle 4 Module (Kabel, Not-Knopf, Symbole, Schalter) der Reihe nach.
+
+3. Drei Minuten und maximal 3 Fehler:
+Jeder Fehler löst ein rotes X aus. Nach 3 Fehlern oder Ablauf der 03:00 Minuten explodiert die Bombe!
+
+4. Alle Bomben live auf dem TV:
+Oben und in den Teamkästen seht ihr den Live-Fortschritt und die Fehler aller Bomben im direkten Duell.
+
+5. Gesamtwertung:
+Es gewinnt das Team mit den meisten gelösten Modulen! Bei Gleichstand zählen keine Explosion, weniger Fehler und zuletzt die schnellere Entschärfungszeit."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 12
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BombsGrid" type="GridContainer" parent="GameplayContainer/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="BottomPanel" type="PanelContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/BottomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Kommuniziert laut! Nicht auf das andere Smartphone schauen."
+autowrap_mode = 3
+max_lines_visible = 2
+
+[node name="TimerLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.03, 0.05, 0.96)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 44
+text = "03:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightActions" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="BtnPauseTimer" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox/RightActions"]
+custom_minimum_size = Vector2(126, 40)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SmallButton"
+text = "Pause"
+
+[node name="BtnFinishNow" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox/RightActions"]
+custom_minimum_size = Vector2(146, 40)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SmallPrimaryButton"
+text = "Beenden"
+
+[node name="CountdownLabel" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.03, 0.05, 0.98)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 160
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
+layout_mode = 0
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("8_winner_overlay")]
+visible = false

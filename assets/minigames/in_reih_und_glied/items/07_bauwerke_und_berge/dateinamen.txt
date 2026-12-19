@@ -1,0 +1,21 @@
+Kategorie: Höhe berühmter Bauwerke und Berge
+Erlaubte Formate: .png, .jpg, .jpeg, .webp
+Alphabetische Liste der 17 Dateinamen (ohne Dateiendung):
+
+berliner_fernsehturm (Berliner Fernsehturm)
+big_ben (Big Ben)
+brocken (Brocken (Harz))
+burj_khalifa (Burj Khalifa)
+eiffelturm (Eiffelturm)
+empire_state_building (Empire State Building)
+feldberg (Feldberg (Schwarzwald))
+freiheitsstatue_mit_sockel (Freiheitsstatue (mit Sockel))
+kilimandscharo (Kilimandscharo)
+koelner_dom (Kölner Dom)
+mont_blanc (Mont Blanc)
+mount_everest (Mount Everest)
+olympus_mons (Olympus Mons (Mars))
+one_world_trade_center (One World Trade Center)
+schiefer_turm_pisa (Schiefer Turm von Pisa)
+ulmer_muenster (Ulmer Münster)
+zugspitze (Zugspitze)

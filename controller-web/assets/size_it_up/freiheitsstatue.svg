@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 196" width="70" height="196" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(0, -2)">
+    <path fill="#0c101a" d="M15 0 L19 9 L23 5 L22 14 L25 22 L20 28 L20 46 L27 42 L31 35 L25 32 L32 31 L29 24 L35 28 L38 22 L40 28 L46 24 L43 31 L50 32 L44 35 L46 44 L51 54 L52 96 L49 126 L56 126 L56 154 L60 154 L60 200 L10 200 L10 154 L14 154 L14 126 L21 126 L23 64 L13 46 L11 28 L6 22 L9 14 L8 5 L12 9 Z"/>
+    <path fill="#5ea897" d="M28 45 L44 45 L48 56 L49 95 L45 126 L25 126 L27 64 L16 45 L14 31 L18 31 L20 48 Z"/>
+    <path fill="#7ec4b4" d="M35 28 C40 28 44 32 44 38 C44 43 40 46 35 46 C30 46 27 43 27 38 C27 32 30 28 35 28 Z"/>
+    <path fill="#f7b731" d="M15 2 C18 7 20 13 18 18 L12 18 C10 13 12 7 15 2 Z"/>
+    <rect x="10" y="18" width="10" height="8" rx="1" fill="#d19a2e"/>
+    <rect x="24" y="128" width="22" height="12" fill="#706c64"/>
+    <rect x="18" y="140" width="34" height="16" fill="#8c867c"/>
+    <rect x="14" y="156" width="42" height="42" fill="#a39c90"/>
+    <rect x="20" y="164" width="30" height="30" fill="#706c64"/>
+    <path fill="#458274" d="M31 54 L36 124 L29 124 Z"/>
+  </g></svg>

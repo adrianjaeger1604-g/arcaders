@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Arcaders Controller</title>
-    <link rel="stylesheet" href="style.css?v=38">
+    <link rel="stylesheet" href="style.css?v=105">
 </head>
 
 <body>
@@ -21,7 +21,7 @@
         </div>
         <div id="top-right-bar" class="header-right px-top-right-bar">
             <div id="user-badge" class="px-user-badge" style="display: none;">
-                <span class="px-user-icon">👤</span>
+                <span id="user-team-swatch" class="px-team-swatch" style="display: none;"></span>
                 <span id="user-badge-name"></span>
             </div>
             <div id="score-display" class="px-score-badge" style="display: none;">
@@ -39,6 +39,7 @@
         <h1>Wähle deinen Namen</h1>
         <input type="text" id="player-name" placeholder="Dein Name" maxlength="12">
         <button id="btn-join" class="btn primary">Beitreten</button>
+        <p id="join-status" style="margin-top: 12px; font-weight: bold; color: #ff9e80; display: none;"></p>
     </div>
 
     <div id="character-select-screen" class="screen">
@@ -86,13 +87,15 @@
         <div id="bet-buddy-input-section" class="bet-buddy-input-section">
             <div class="bet-stepper">
                 <button type="button" id="btn-bet-minus" class="bet-step-btn" aria-label="Minus"><span>−</span></button>
-                <input type="number" id="bet-buddy-input" class="bet-number-input" value="1" min="1" max="99" inputmode="numeric" />
+                <input type="number" id="bet-buddy-input" class="bet-number-input" value="1" min="1" max="99"
+                    inputmode="numeric" />
                 <button type="button" id="btn-bet-plus" class="bet-step-btn" aria-label="Plus"><span>+</span></button>
             </div>
             <button type="button" id="btn-submit-bet" class="btn primary bet-submit-btn">WETTE EINLOGGEN</button>
         </div>
         <div id="bet-buddy-submitted-box" class="bet-buddy-submitted-box" style="display:none;">
-            <div class="bet-buddy-check-icon"><img class="px-icon px-icon--l" src="assets/icons/check.svg" alt="Check"></div>
+            <div class="bet-buddy-check-icon"><img class="px-icon px-icon--l" src="assets/icons/check.svg" alt="Check">
+            </div>
             <div class="bet-buddy-locked-label">WETTE EINGELOGGT</div>
             <div id="bet-buddy-locked-value" class="bet-buddy-locked-value">1</div>
             <p class="bet-buddy-wait-text">Warte auf die anderen Teams... Bitte nicht vorsagen!</p>
@@ -116,7 +119,8 @@
         </div>
         <div id="btn-cookie-clickers-mash" class="mash-area cookie-mash-area">
             <div class="cookie-graphic-wrapper">
-                <img id="cookie-graphic" class="cookie-pixel-art" src="assets/icons/pixel_cookie.svg" alt="Pixel Cookie" draggable="false">
+                <img id="cookie-graphic" class="cookie-pixel-art" src="assets/icons/pixel_cookie.svg" alt="Pixel Cookie"
+                    draggable="false">
                 <div id="cookie-click-particles" class="cookie-particles"></div>
                 <div id="cookie-lock-badge" class="cookie-lock-badge hidden">
                     <span id="cookie-lock-icon" class="cookie-lock-icon">🔒</span>
@@ -157,21 +161,27 @@
                     <span class="fe-icon"><img class="px-icon px-icon--l" src="assets/icons/shield.svg" alt=""></span>
                     <div class="fe-role-info">
                         <strong>Tank</strong>
-                        <small><img class="px-icon px-icon--s" src="assets/icons/heart.svg" alt=""> 8 HP &nbsp;<img class="px-icon px-icon--s" src="assets/icons/sword.svg" alt=""> 2 DMG &nbsp;<img class="px-icon px-icon--s" src="assets/icons/boots.svg" alt=""> 2 Schritte</small>
+                        <small><img class="px-icon px-icon--s" src="assets/icons/heart.svg" alt=""> 8 HP &nbsp;<img
+                                class="px-icon px-icon--s" src="assets/icons/sword.svg" alt=""> 2 DMG &nbsp;<img
+                                class="px-icon px-icon--s" src="assets/icons/boots.svg" alt=""> 2 Schritte</small>
                     </div>
                 </button>
                 <button class="fe-role-btn" data-role="dps">
                     <span class="fe-icon"><img class="px-icon px-icon--l" src="assets/icons/sword.svg" alt=""></span>
                     <div class="fe-role-info">
                         <strong>Damage Dealer</strong>
-                        <small><img class="px-icon px-icon--s" src="assets/icons/heart.svg" alt=""> 5 HP &nbsp;<img class="px-icon px-icon--s" src="assets/icons/sword.svg" alt=""> 3 DMG &nbsp;<img class="px-icon px-icon--s" src="assets/icons/boots.svg" alt=""> 2 Schritte</small>
+                        <small><img class="px-icon px-icon--s" src="assets/icons/heart.svg" alt=""> 5 HP &nbsp;<img
+                                class="px-icon px-icon--s" src="assets/icons/sword.svg" alt=""> 3 DMG &nbsp;<img
+                                class="px-icon px-icon--s" src="assets/icons/boots.svg" alt=""> 2 Schritte</small>
                     </div>
                 </button>
                 <button class="fe-role-btn" data-role="utility">
                     <span class="fe-icon"><img class="px-icon px-icon--l" src="assets/icons/boots.svg" alt=""></span>
                     <div class="fe-role-info">
                         <strong>Utility</strong>
-                        <small><img class="px-icon px-icon--s" src="assets/icons/heart.svg" alt=""> 6 HP &nbsp;<img class="px-icon px-icon--s" src="assets/icons/sword.svg" alt=""> 2 DMG &nbsp;<img class="px-icon px-icon--s" src="assets/icons/boots.svg" alt=""> 3 Schritte</small>
+                        <small><img class="px-icon px-icon--s" src="assets/icons/heart.svg" alt=""> 6 HP &nbsp;<img
+                                class="px-icon px-icon--s" src="assets/icons/sword.svg" alt=""> 2 DMG &nbsp;<img
+                                class="px-icon px-icon--s" src="assets/icons/boots.svg" alt=""> 3 Schritte</small>
                     </div>
                 </button>
             </div>
@@ -192,47 +202,63 @@
         <!-- Interaktives Schlachtfeld-Fenster (Wischen zum Umsehen + Antippen zum Laufen) -->
         <div id="fe-map-viewport" class="fe-map-viewport">
             <div id="fe-zoom-grid" class="fe-zoom-grid"></div>
-            <button id="btn-fe-center-cam" class="fe-center-cam-btn" type="button" title="Auf Charakter zentrieren">ZENTRIEREN</button>
+            <button id="btn-fe-center-cam" class="fe-center-cam-btn" type="button"
+                title="Auf Charakter zentrieren">ZENTRIEREN</button>
         </div>
         <div class="fe-hint-text">Wische über die Karte zum Umsehen • Tippe Nachbarfeld zum Laufen</div>
 
         <!-- Schritt-Steuerung -->
         <div class="fe-controls-row">
             <div class="fe-dpad">
-                <button class="fe-step-btn" data-dir="up"><img class="px-icon px-icon--m" src="assets/icons/arrow_up.svg" alt="Up"></button>
+                <button class="fe-step-btn" data-dir="up"><img class="px-icon px-icon--m"
+                        src="assets/icons/arrow_up.svg" alt="Up"></button>
                 <div class="fe-dpad-mid">
-                    <button class="fe-step-btn" data-dir="left"><img class="px-icon px-icon--m" src="assets/icons/arrow_left.svg" alt="Left"></button>
-                    <button id="btn-fe-undo-step" class="fe-step-btn undo" title="Schritt zurück"><img class="px-icon px-icon--m" src="assets/icons/undo.svg" alt="Undo"></button>
-                    <button class="fe-step-btn" data-dir="right"><img class="px-icon px-icon--m" src="assets/icons/arrow_right.svg" alt="Right"></button>
+                    <button class="fe-step-btn" data-dir="left"><img class="px-icon px-icon--m"
+                            src="assets/icons/arrow_left.svg" alt="Left"></button>
+                    <button id="btn-fe-undo-step" class="fe-step-btn undo" title="Schritt zurück"><img
+                            class="px-icon px-icon--m" src="assets/icons/undo.svg" alt="Undo"></button>
+                    <button class="fe-step-btn" data-dir="right"><img class="px-icon px-icon--m"
+                            src="assets/icons/arrow_right.svg" alt="Right"></button>
                 </div>
-                <button class="fe-step-btn" data-dir="down"><img class="px-icon px-icon--m" src="assets/icons/arrow_down.svg" alt="Down"></button>
+                <button class="fe-step-btn" data-dir="down"><img class="px-icon px-icon--m"
+                        src="assets/icons/arrow_down.svg" alt="Down"></button>
             </div>
 
             <!-- Schlagrichtung -->
             <div class="fe-attack-box">
-                <div class="fe-mini-title"><img class="px-icon px-icon--s" src="assets/icons/sword.svg" alt=""> Schlagrichtung:</div>
+                <div class="fe-mini-title"><img class="px-icon px-icon--s" src="assets/icons/sword.svg" alt="">
+                    Schlagrichtung:</div>
                 <div class="fe-atk-grid" id="fe-atk-group">
-                    <button class="fe-atk-btn selected" data-atk="up"><img class="px-icon px-icon--s" src="assets/icons/arrow_up.svg" alt=""> Oben</button>
-                    <button class="fe-atk-btn" data-atk="left"><img class="px-icon px-icon--s" src="assets/icons/arrow_left.svg" alt=""> Links</button>
-                    <button class="fe-atk-btn" data-atk="right"><img class="px-icon px-icon--s" src="assets/icons/arrow_right.svg" alt=""> Rechts</button>
-                    <button class="fe-atk-btn" data-atk="down"><img class="px-icon px-icon--s" src="assets/icons/arrow_down.svg" alt=""> Unten</button>
+                    <button class="fe-atk-btn selected" data-atk="up"><img class="px-icon px-icon--s"
+                            src="assets/icons/arrow_up.svg" alt=""> Oben</button>
+                    <button class="fe-atk-btn" data-atk="left"><img class="px-icon px-icon--s"
+                            src="assets/icons/arrow_left.svg" alt=""> Links</button>
+                    <button class="fe-atk-btn" data-atk="right"><img class="px-icon px-icon--s"
+                            src="assets/icons/arrow_right.svg" alt=""> Rechts</button>
+                    <button class="fe-atk-btn" data-atk="down"><img class="px-icon px-icon--s"
+                            src="assets/icons/arrow_down.svg" alt=""> Unten</button>
                 </div>
             </div>
         </div>
 
         <!-- Optionales Typ-Wechsel-Menü falls Pfad auf Wechsel-Feld endet -->
         <div id="fe-swap-box" class="fe-swap-box" style="display: none;">
-            <div class="fe-special-title"><img class="px-icon px-icon--s" src="assets/icons/swap.svg" alt=""> Wechsel-Feld: Wähle deinen neuen Typ:</div>
+            <div class="fe-special-title"><img class="px-icon px-icon--s" src="assets/icons/swap.svg" alt="">
+                Wechsel-Feld: Wähle deinen neuen Typ:</div>
             <div class="fe-swap-row" id="fe-swap-group">
-                <button class="fe-swap-btn selected" data-swap-rps="scissors"><img class="px-icon px-icon--s" src="assets/icons/scissors.svg" alt=""> Schere</button>
-                <button class="fe-swap-btn" data-swap-rps="rock"><img class="px-icon px-icon--s" src="assets/icons/rock.svg" alt=""> Stein</button>
-                <button class="fe-swap-btn" data-swap-rps="paper"><img class="px-icon px-icon--s" src="assets/icons/paper.svg" alt=""> Papier</button>
+                <button class="fe-swap-btn selected" data-swap-rps="scissors"><img class="px-icon px-icon--s"
+                        src="assets/icons/scissors.svg" alt=""> Schere</button>
+                <button class="fe-swap-btn" data-swap-rps="rock"><img class="px-icon px-icon--s"
+                        src="assets/icons/rock.svg" alt=""> Stein</button>
+                <button class="fe-swap-btn" data-swap-rps="paper"><img class="px-icon px-icon--s"
+                        src="assets/icons/paper.svg" alt=""> Papier</button>
             </div>
         </div>
 
         <!-- Optionales Meteor-Ziel-Menü falls Pfad auf Meteor-Schrein endet -->
         <div id="fe-meteor-box" class="fe-meteor-box" style="display: none;">
-            <div class="fe-special-title"><img class="px-icon px-icon--s" src="assets/icons/meteor.svg" alt=""> Meteor-Schrein: Tippe Ziel für + Bereich an:</div>
+            <div class="fe-special-title"><img class="px-icon px-icon--s" src="assets/icons/meteor.svg" alt="">
+                Meteor-Schrein: Tippe Ziel für + Bereich an:</div>
             <div id="fe-meteor-grid" class="fe-meteor-grid"></div>
         </div>
 
@@ -248,10 +274,9 @@
         </div>
 
         <div class="ic-center-area">
-            <!-- Lock Badge während des Countdowns -->
+            <!-- Countdown Badge -->
             <div id="ic-lock-badge" class="ic-lock-badge hidden">
-                <span class="ic-lock-icon-wrap"><img id="ic-lock-icon" class="px-icon px-icon--m" src="assets/icons/lock.svg" alt="Status"></span>
-                <span id="ic-lock-text" class="ic-lock-text">READY</span>
+                <span id="ic-lock-text" class="ic-lock-text">3</span>
             </div>
 
             <div class="ic-tip-box" id="ic-tip-box">
@@ -263,7 +288,8 @@
         <div id="ic-gamepad-bottom" class="ic-gamepad-bottom">
             <!-- Pixel Horizontal Joystick (Links / Rechts) -->
             <div class="ic-control-group ic-joystick-group">
-                <div id="ic-joystick-track" class="ic-joystick-track" role="slider" aria-label="Laufen Joystick" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
+                <div id="ic-joystick-track" class="ic-joystick-track" role="slider" aria-label="Laufen Joystick"
+                    aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
                     <div class="ic-joystick-guide-arrow ic-guide-left">
                         <img class="px-icon px-icon--s" src="assets/icons/arrow_left.svg" alt="Links">
                     </div>
@@ -292,6 +318,516 @@
         </div>
     </div>
 
+    <!-- Size It Up Team Live-Scaling Controller -->
+    <div id="size-it-up-screen" class="screen siu-screen">
+        <div class="siu-header">
+            <div class="siu-tag">SIZE IT UP</div>
+            <div id="siu-metric-label" class="siu-metric-label">Verglichen wird: Höhe</div>
+            <div id="siu-sync-status" class="siu-sync-status">Skaliert gemeinsam im Team!</div>
+        </div>
+
+        <div id="siu-stage" class="siu-stage">
+            <div id="siu-floor" class="siu-floor"></div>
+            <div id="siu-obj-a" class="siu-obj siu-obj-a">
+                <img id="siu-img-a" class="siu-img" alt="Referenz" draggable="false" />
+                <div id="siu-name-a" class="siu-obj-name">Objekt A</div>
+            </div>
+            <div id="siu-obj-b" class="siu-obj siu-obj-b">
+                <img id="siu-img-b" class="siu-img" alt="Zielobjekt" draggable="false" />
+                <div id="siu-name-b" class="siu-obj-name siu-obj-name--target">Objekt B</div>
+            </div>
+        </div>
+
+        <div class="siu-controls">
+            <div class="siu-slider-row">
+                <button type="button" id="btn-siu-smaller" class="siu-nudge-btn" aria-label="Kleiner">−</button>
+                <input type="range" id="siu-slider" class="siu-slider" min="0" max="1000" value="500" />
+                <button type="button" id="btn-siu-bigger" class="siu-nudge-btn" aria-label="Größer">+</button>
+            </div>
+            <div class="siu-scale-hints">
+                <span>Kleiner</span>
+                <span>1:1</span>
+                <span>Größer</span>
+            </div>
+            <button type="button" id="btn-siu-submit" class="btn primary siu-submit-btn">ANTWORT EINLOGGEN</button>
+        </div>
+    </div>
+
+    <!-- Sudoku Team Echtzeit-Controller -->
+    <div id="sudoku-screen" class="screen sudoku-screen">
+        <div class="sudoku-header">
+            <div class="sudoku-title">SUDOKU</div>
+            <div id="sudoku-status" class="sudoku-status">Arbeitet gemeinsam im Team!</div>
+        </div>
+
+        <div class="sudoku-board-wrap">
+            <div id="sudoku-board" class="sudoku-board" role="grid" aria-label="Sudoku"></div>
+        </div>
+
+        <div class="sudoku-controls">
+            <div class="sudoku-toolbar">
+                <button type="button" id="btn-sudoku-notes" class="sudoku-tool-btn">NOTIZEN: AUS</button>
+                <div id="sudoku-remaining" class="sudoku-remaining">Freie Felder: 0</div>
+            </div>
+            <div class="sudoku-numpad">
+                <button type="button" class="sudoku-key" data-digit="1">1</button>
+                <button type="button" class="sudoku-key" data-digit="2">2</button>
+                <button type="button" class="sudoku-key" data-digit="3">3</button>
+                <button type="button" class="sudoku-key" data-digit="4">4</button>
+                <button type="button" class="sudoku-key" data-digit="5">5</button>
+                <button type="button" class="sudoku-key" data-digit="6">6</button>
+                <button type="button" class="sudoku-key" data-digit="7">7</button>
+                <button type="button" class="sudoku-key" data-digit="8">8</button>
+                <button type="button" class="sudoku-key" data-digit="9">9</button>
+                <button type="button" id="btn-sudoku-clear" class="sudoku-key sudoku-key--clear"
+                    aria-label="Löschen">X</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wanted (Find Luigi Prinzip) Controller -->
+    <div id="wanted-screen" class="screen wanted-screen">
+        <div class="wanted-header">
+            <div class="wanted-target-row">
+                <img id="wanted-mini-img" class="wanted-mini-img" alt="Gesucht" draggable="false" />
+                <div id="wanted-target-text" class="wanted-target-text">GESUCHT: ...</div>
+            </div>
+            <div id="wanted-status" class="wanted-status">Mache dich bereit!</div>
+        </div>
+
+        <div class="wanted-arena-wrap">
+            <canvas id="wanted-canvas" class="wanted-canvas"></canvas>
+
+            <div id="wanted-poster-overlay" class="wanted-poster-overlay" style="display: none;">
+                <div class="wanted-poster-title">GESUCHT!</div>
+                <img id="wanted-poster-img" class="wanted-poster-img" alt="Steckbrief" draggable="false" />
+                <div id="wanted-poster-name" class="wanted-poster-name">...</div>
+            </div>
+
+            <div id="wanted-countdown-overlay" class="wanted-countdown-overlay" style="display: none;">3</div>
+
+            <div id="wanted-lock-overlay" class="wanted-lock-overlay" style="display: none;">
+                <div class="wanted-lock-card">
+                    <div class="wanted-lock-title">FALSCH!</div>
+                    <div id="wanted-lock-sub" class="wanted-lock-sub">5 Sekunden gesperrt!</div>
+                    <div class="wanted-lock-bar-bg">
+                        <div id="wanted-lock-bar" class="wanted-lock-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="wanted-found-banner" class="wanted-found-banner" style="display: none;">
+                Gefunden!
+            </div>
+        </div>
+    </div>
+
+    <!-- Feuer & Wasser Hochformat Controller -->
+    <div id="feuer-wasser-screen" class="screen fw-screen">
+        <div id="fw-hud-bar" class="fw-hud-bar">
+            <div class="fw-hud-left">
+                <span id="fw-team-badge" class="fw-team-badge">Team 1</span>
+                <span id="fw-level-badge" class="fw-level-badge">LEVEL 1/3</span>
+            </div>
+            <div id="fw-role-badge" class="fw-role-badge fw-role-fire">
+                <img id="fw-role-icon" class="px-icon px-icon--s" src="assets/icons/fire.svg" alt="">
+                <span id="fw-role-label">FEUER</span>
+                <span id="fw-char-name" class="fw-char-name">Luca</span>
+            </div>
+            <div class="fw-hud-right">
+                <button type="button" id="btn-fw-swap" class="fw-hud-btn" style="display: none;">WECHSELN</button>
+                <button type="button" id="btn-fw-reset" class="fw-hud-btn fw-reset-btn" title="Level neu starten">
+                    <img class="px-icon px-icon--s" src="assets/icons/reload.svg" alt="Neu">
+                    <span>NEU</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="fw-stage-row" class="fw-stage-row">
+            <div id="fw-canvas-wrap" class="fw-canvas-wrap">
+                <canvas id="fw-canvas" class="fw-canvas"></canvas>
+                <div id="fw-countdown-overlay" class="fw-countdown-overlay" style="display: none;">3</div>
+                <div id="fw-banner-overlay" class="fw-banner-overlay" style="display: none;">LEVEL GESCHAFFT!</div>
+            </div>
+
+            <div id="fw-controls-row" class="fw-controls-row">
+                <div id="fw-left-rail" class="fw-left-rail">
+                    <div id="fw-dpad-zone" class="fw-dpad-zone">
+                        <button type="button" id="btn-fw-left" class="fw-dir-btn" aria-label="Links">
+                            <img class="px-icon px-icon--l" src="assets/icons/arrow_left.svg" alt="Links">
+                        </button>
+                        <button type="button" id="btn-fw-right" class="fw-dir-btn" aria-label="Rechts">
+                            <img class="px-icon px-icon--l" src="assets/icons/arrow_right.svg" alt="Rechts">
+                        </button>
+                    </div>
+                    <div class="fw-rail-label">LAUFEN</div>
+                </div>
+
+                <div id="fw-right-rail" class="fw-right-rail">
+                    <button type="button" id="btn-fw-jump" class="fw-jump-btn" aria-label="Springen">
+                        <img class="px-icon px-icon--l" src="assets/icons/arrow_up.svg" alt="Sprung">
+                        <span>SPRINGEN</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Frage kürzen Controller -->
+    <div id="frage-kuerzen-screen" class="screen fk-screen">
+        <div class="fk-header">
+            <div id="fk-tag" class="fk-tag">FRAGE KÜRZEN</div>
+            <div id="fk-round-sub" class="fk-round-sub">Runde 1 / 6</div>
+            <div id="fk-role-sub" class="fk-role-sub">Wähle Wörter zum Streichen</div>
+        </div>
+
+        <div id="fk-countdown-view" class="fk-countdown-view" style="display: none;">
+            <div id="fk-countdown-role" class="fk-countdown-role">GLEICH GEHT ES LOS</div>
+            <div id="fk-countdown-num" class="fk-countdown-num">3</div>
+            <div class="fk-countdown-sub">Mach dich bereit!</div>
+        </div>
+
+        <div id="fk-cut-view" class="fk-phase-view" style="display: none;">
+            <div class="fk-instruction">Tippe Wörter an, um sie zu streichen:</div>
+            <div id="fk-word-grid" class="fk-word-grid"></div>
+            <div id="fk-cut-counter" class="fk-cut-counter">Gestrichen: 0 Wörter (+0 Punkte)</div>
+            <div id="fk-cut-hint" class="fk-cut-hint">Mindestens 1 Wort muss stehen bleiben.</div>
+            <button type="button" id="btn-fk-submit-cut" class="btn primary fk-submit-btn">FRAGE ABSENDEN</button>
+        </div>
+
+        <div id="fk-answer-view" class="fk-phase-view" style="display: none;">
+            <div id="fk-answer-meta" class="fk-answer-meta">Gekürzt von ...</div>
+            <div id="fk-shortened-box" class="fk-shortened-box">
+                <div id="fk-shortened-text" class="fk-shortened-text">...</div>
+            </div>
+            <input type="text" id="fk-answer-input" class="fk-answer-input" placeholder="Deine Antwort..."
+                maxlength="60" autocomplete="off">
+            <button type="button" id="btn-fk-submit-answer" class="btn primary fk-submit-btn">ANTWORT SENDEN</button>
+        </div>
+
+        <div id="fk-submitted-view" class="fk-submitted-view" style="display: none;">
+            <img class="px-icon px-icon--l" src="assets/icons/check.svg" alt="Check">
+            <div class="fk-submitted-title">EINGEREICHT!</div>
+            <div id="fk-submitted-text" class="fk-submitted-text">Warte auf die anderen Teams...</div>
+        </div>
+    </div>
+
+    <!-- Small Blind and Big Brain Controller -->
+    <div id="small-blind-screen" class="screen sbbb-screen">
+        <div class="sbbb-header">
+            <div class="sbbb-tag">SETZEN UND SCHÄTZEN</div>
+            <div id="sbbb-round-badge" class="sbbb-round-badge">Frage 1 / 7</div>
+        </div>
+
+        <div class="sbbb-stats-row">
+            <div class="sbbb-stat-pill">
+                <span class="sbbb-stat-lbl">CHIPS</span>
+                <span id="sbbb-chips-val" class="sbbb-stat-val sbbb-gold">10</span>
+            </div>
+            <div class="sbbb-stat-pill">
+                <span class="sbbb-stat-lbl">POT</span>
+                <span id="sbbb-pot-val" class="sbbb-stat-val">0</span>
+            </div>
+            <div class="sbbb-stat-pill">
+                <span class="sbbb-stat-lbl">EINSATZ</span>
+                <span id="sbbb-bet-val" class="sbbb-stat-val sbbb-cyan">0 / 0</span>
+            </div>
+        </div>
+
+        <div id="sbbb-my-estimate-box" class="sbbb-my-estimate-box" style="display: none;">
+            <div class="sbbb-est-label">EURE SCHÄTZUNG</div>
+            <div id="sbbb-my-estimate-val" class="sbbb-est-value">0</div>
+            <div id="sbbb-my-estimate-by" class="sbbb-est-by"></div>
+        </div>
+
+        <div id="sbbb-hints-box" class="sbbb-hints-box" style="display: none;"></div>
+
+        <div id="sbbb-estimate-view" class="sbbb-phase-view" style="display: none;">
+            <div id="sbbb-question-text" class="sbbb-question-text">Schätzfrage...</div>
+            <div class="sbbb-input-row">
+                <input type="text" id="sbbb-estimate-input" class="sbbb-estimate-input" inputmode="decimal"
+                    placeholder="Zahl eingeben..." autocomplete="off">
+                <span id="sbbb-unit-label" class="sbbb-unit-label"></span>
+            </div>
+            <button type="button" id="btn-sbbb-submit-estimate" class="btn primary sbbb-main-btn">SCHÄTZUNG
+                ABGEBEN</button>
+        </div>
+
+        <div id="sbbb-bet-view" class="sbbb-phase-view" style="display: none;">
+            <div class="sbbb-turn-banner">IHR SEID AM ZUG!</div>
+            <div id="sbbb-turn-info" class="sbbb-turn-info">Bitte wählt eure Aktion.</div>
+            <button type="button" id="btn-sbbb-call" class="btn primary sbbb-main-btn">MITGEHEN</button>
+
+            <div id="sbbb-raise-box" class="sbbb-raise-box">
+                <div class="sbbb-raise-title">ERHÖHEN UM:</div>
+                <div class="sbbb-stepper-row">
+                    <button type="button" id="btn-sbbb-raise-minus" class="sbbb-step-btn"
+                        aria-label="Weniger">-</button>
+                    <div id="sbbb-raise-val" class="sbbb-raise-val">1</div>
+                    <button type="button" id="btn-sbbb-raise-plus" class="sbbb-step-btn" aria-label="Mehr">+</button>
+                </div>
+                <button type="button" id="btn-sbbb-raise" class="btn sbbb-raise-btn">ERHÖHEN (+1)</button>
+            </div>
+
+            <button type="button" id="btn-sbbb-fold" class="btn sbbb-fold-btn">Passen (Fold)</button>
+        </div>
+
+        <div id="sbbb-wait-view" class="sbbb-wait-view" style="display: none;">
+            <div id="sbbb-wait-title" class="sbbb-wait-title">Warten...</div>
+            <div id="sbbb-wait-msg" class="sbbb-wait-msg">Bitte schau auf den Hauptbildschirm.</div>
+        </div>
+    </div>
+
+    <!-- Safari-Zone Controller -->
+    <div id="safari-zone-screen" class="screen safari-screen">
+        <div class="safari-header">
+            <div class="safari-tag">SAFARI-ZONE</div>
+            <div id="safari-round-badge" class="safari-round-badge">0 Pkt | 0 Gef.</div>
+        </div>
+
+        <div class="safari-encounter-card">
+            <div class="safari-enc-top">
+                <span id="safari-rarity-badge" class="safari-rarity-badge">SELTEN</span>
+                <span id="safari-points-badge" class="safari-points-badge">+3 Pkt</span>
+                <span id="safari-shiny-badge" class="safari-shiny-badge" style="display: none;">SHINY!</span>
+            </div>
+            <div id="safari-pokemon-name" class="safari-pokemon-name">Pikachu</div>
+            <div id="safari-pokemon-meta" class="safari-pokemon-meta">Basis-Fangchance: 46 %</div>
+            <div id="safari-escape-notice" class="safari-escape-notice" style="display: none;">Ausgebrochen! Weiter
+                werfen oder fliehen!</div>
+        </div>
+
+        <div id="safari-choice-view" class="safari-choice-view">
+            <div class="safari-balls-grid">
+                <button type="button" class="safari-ball-btn" data-safari-ball="pokeball">
+                    <img class="px-icon px-icon--m" src="assets/icons/pokeball.svg" alt="">
+                    <span class="safari-ball-name">Pokéball</span>
+                    <span class="safari-ball-meta"><span id="safari-cnt-pokeball">x7</span> | <span
+                            id="safari-pct-pokeball">46 %</span></span>
+                </button>
+                <button type="button" class="safari-ball-btn" data-safari-ball="superball">
+                    <img class="px-icon px-icon--m" src="assets/icons/superball.svg" alt="">
+                    <span class="safari-ball-name">Superball</span>
+                    <span class="safari-ball-meta"><span id="safari-cnt-superball">x3</span> | <span
+                            id="safari-pct-superball">66 %</span></span>
+                </button>
+                <button type="button" class="safari-ball-btn" data-safari-ball="hyperball">
+                    <img class="px-icon px-icon--m" src="assets/icons/hyperball.svg" alt="">
+                    <span class="safari-ball-name">Hyperball</span>
+                    <span class="safari-ball-meta"><span id="safari-cnt-hyperball">x2</span> | <span
+                            id="safari-pct-hyperball">84 %</span></span>
+                </button>
+                <button type="button" class="safari-ball-btn" data-safari-ball="meisterball">
+                    <img class="px-icon px-icon--m" src="assets/icons/meisterball.svg" alt="">
+                    <span class="safari-ball-name">Meisterball</span>
+                    <span class="safari-ball-meta"><span id="safari-cnt-meisterball">x1</span> | <span
+                            id="safari-pct-meisterball">100 %</span></span>
+                </button>
+            </div>
+            <button type="button" id="btn-safari-skip" class="btn secondary safari-skip-btn">FLIEHEN (NÄCHSTES
+                POKÉMON)</button>
+        </div>
+
+        <div id="safari-wait-view" class="safari-wait-view" style="display: none;">
+            <div id="safari-wait-title" class="safari-wait-title">Wackelt...</div>
+            <div id="safari-wait-msg" class="safari-wait-msg">Schau auf deinen Bildschirm!</div>
+        </div>
+    </div>
+
+    <!-- Terraforming Mars Controller -->
+    <div id="terraforming-mars-screen" class="screen tm-screen">
+        <div class="tm-header">
+            <div class="tm-tag">TERRAFORMING MARS</div>
+            <div class="mg-meta-row">
+                <div id="tm-gen-badge" class="tm-gen-badge">Gen 1</div>
+                <button type="button" id="btn-tm-catalog" class="tm-catalog-btn">KARTEN (32)</button>
+            </div>
+        </div>
+
+        <div class="tm-stats-row">
+            <div class="tm-stat-pill">
+                <img class="px-icon px-icon--s" src="assets/icons/mars_credits.svg" alt="MC">
+                <span id="tm-mc-val" class="tm-stat-val tm-gold">8</span>
+            </div>
+            <div class="tm-stat-pill">
+                <img class="px-icon px-icon--s" src="assets/icons/mars_income.svg" alt="Einkommen">
+                <span id="tm-inc-val" class="tm-stat-val">+6</span>
+            </div>
+            <div class="tm-stat-pill">
+                <img class="px-icon px-icon--s" src="assets/icons/mars_tr.svg" alt="TW">
+                <span id="tm-tw-val" class="tm-stat-val tm-cyan">1</span>
+            </div>
+            <div class="tm-stat-pill">
+                <img class="px-icon px-icon--s" src="assets/icons/star.svg" alt="Punkte">
+                <span id="tm-vp-val" class="tm-stat-val">1</span>
+            </div>
+        </div>
+
+        <div class="tm-globals-row">
+            <div class="tm-global-chip">
+                <img class="px-icon px-icon--s" src="assets/icons/mars_temp.svg" alt="">
+                <span id="tm-temp-val">-8 °C</span>
+            </div>
+            <div class="tm-global-chip">
+                <img class="px-icon px-icon--s" src="assets/icons/mars_oxygen.svg" alt="">
+                <span id="tm-oxy-val">0 / 8 %</span>
+            </div>
+            <div class="tm-global-chip">
+                <img class="px-icon px-icon--s" src="assets/icons/mars_ocean.svg" alt="">
+                <span id="tm-ocean-val">0 / 5</span>
+            </div>
+        </div>
+
+        <div id="tm-engines-bar" class="tm-engines-bar" style="display: none;"></div>
+
+        <div id="tm-plan-view" class="tm-plan-view">
+            <div id="tm-hand-info" class="tm-hand-info">Hand (4 Karten): Wähle 1 bis 4 bezahlbare Projekte oder Sparen /
+                Neue Hand.</div>
+            <div id="tm-cards-list" class="tm-cards-list"></div>
+            <div id="tm-actions-row" class="tm-actions-row"></div>
+
+            <div id="tm-map-wrap" class="tm-map-wrap" style="display: none;">
+                <div id="tm-map-hint" class="tm-map-hint">Tippe ein goldenes Feld an (cyan Rand = +2 MC Ozean-Gold):
+                </div>
+                <svg id="tm-hex-svg" class="tm-hex-svg" viewBox="0 0 320 300"></svg>
+            </div>
+
+            <button type="button" id="btn-tm-confirm" class="btn primary tm-confirm-btn" disabled>PROJEKT
+                EINLOGGEN</button>
+        </div>
+
+        <div id="tm-wait-view" class="tm-wait-view" style="display: none;">
+            <div id="tm-wait-title" class="tm-wait-title">Eingeloggt!</div>
+            <div id="tm-wait-msg" class="tm-wait-msg">Bitte schau auf den Hauptbildschirm.</div>
+            <div id="tm-recap-deltas" class="tm-recap-deltas" style="display: none;"></div>
+            <div id="tm-recap-list" class="tm-recap-list" style="display: none;"></div>
+        </div>
+
+        <div id="tm-catalog-modal" class="tm-catalog-modal" style="display: none;">
+            <div class="tm-catalog-dialog">
+                <div class="tm-catalog-head">
+                    <div class="tm-catalog-title">ALLE PROJEKTKARTEN (32)</div>
+                    <button type="button" id="btn-tm-catalog-close" class="btn secondary tm-catalog-close"
+                        title="Schließen" aria-label="Schließen">
+                        <img src="assets/icons/close.svg" alt="Schließen" class="tm-catalog-close-icon" />
+                    </button>
+                </div>
+                <div id="tm-catalog-filters" class="tm-catalog-filters"></div>
+                <div id="tm-catalog-list" class="tm-catalog-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rhythmus-Echo Controller -->
+    <div id="rhythmus-echo-screen" class="screen re-screen">
+        <div class="re-header">
+            <div class="re-tag">RHYTHMUS-ECHO</div>
+            <div class="mg-meta-row">
+                <div id="re-round-badge" class="re-round-badge">Runde 1 / 5</div>
+                <span class="mg-meta-sep">•</span>
+                <div id="re-mode-badge" class="re-mode-badge">SICHTBAR</div>
+            </div>
+        </div>
+
+        <div id="re-tap-view" class="re-tap-view">
+            <div id="re-pattern-info" class="re-pattern-info">Stadion-Klatsch (4 Schläge)</div>
+            <div id="re-dots" class="re-dots"></div>
+            <button type="button" id="re-pad-btn" class="re-pad-btn">
+                <img class="px-icon px-icon--l" src="assets/icons/drum_pad.svg" alt="">
+                <span class="re-pad-title">TIPPEN!</span>
+                <span id="re-pad-sub" class="re-pad-sub">0 / 4</span>
+            </button>
+            <button type="button" id="btn-re-reset" class="btn secondary re-reset-btn">NEU STARTEN</button>
+        </div>
+
+        <div id="re-wait-view" class="re-wait-view" style="display: none;">
+            <div id="re-wait-title" class="re-wait-title">Zuhören...</div>
+            <div id="re-wait-msg" class="re-wait-msg">Der Taktgeber spielt das Muster vor.</div>
+        </div>
+    </div>
+
+    <!-- Bombenentschärfung Controller -->
+    <div id="bomb-defusal-screen" class="screen bd-screen">
+        <div class="bd-header">
+            <div class="bd-tag">BOMBENENTSCHÄRFUNG</div>
+            <div class="mg-meta-row">
+                <div id="bd-role-badge" class="bd-role-badge">ENTSCHÄRFER</div>
+                <span class="mg-meta-sep">•</span>
+                <div id="bd-timer-badge" class="bd-timer-badge">03:00</div>
+                <span class="mg-meta-sep">•</span>
+                <div id="bd-strikes-badge" class="bd-strikes-badge">0 / 3 X</div>
+            </div>
+        </div>
+
+        <button type="button" id="btn-bd-solo-toggle" class="btn secondary bd-solo-btn" style="display: none;">WECHSEL
+            ZUM HANDBUCH</button>
+
+        <div id="bd-defuser-view" class="bd-defuser-view">
+            <div class="bd-specs-row">
+                <div class="bd-spec-pill"><span>SERIE</span><strong id="bd-serial">K4R7</strong></div>
+                <div class="bd-spec-pill"><span>BATTERIEN</span><strong id="bd-batteries">2</strong></div>
+                <div class="bd-spec-pill"><span>LED</span><strong id="bd-led">SIG</strong></div>
+            </div>
+            <div id="bd-mod-strip" class="bd-mod-strip"></div>
+            <div id="bd-module-box" class="bd-module-box"></div>
+            <div id="bd-last-msg" class="bd-last-msg">Kommuniziert laut im Team!</div>
+        </div>
+
+        <div id="bd-expert-view" class="bd-expert-view" style="display: none;">
+            <div class="bd-manual-tabs">
+                <button type="button" class="bd-tab-btn active" data-bd-tab="wires">Kabel</button>
+                <button type="button" class="bd-tab-btn" data-bd-tab="button">Knopf</button>
+                <button type="button" class="bd-tab-btn" data-bd-tab="symbols">Symbole</button>
+                <button type="button" class="bd-tab-btn" data-bd-tab="switches">Schalter</button>
+            </div>
+            <div id="bd-manual-content" class="bd-manual-content"></div>
+        </div>
+
+        <div id="bd-wait-view" class="bd-wait-view" style="display: none;">
+            <div id="bd-wait-title" class="bd-wait-title">Bereitmachen!</div>
+            <div id="bd-wait-msg" class="bd-wait-msg">Nicht auf das andere Smartphone schauen!</div>
+        </div>
+    </div>
+
+    <!-- Wellenlänge Controller -->
+    <div id="wellenlaenge-screen" class="screen wl-screen">
+        <div class="wl-header">
+            <div class="wl-tag">WELLENLÄNGE</div>
+            <div class="mg-meta-row">
+                <div id="wl-round-badge" class="wl-round-badge">Runde 1 / 4</div>
+                <span class="mg-meta-sep">•</span>
+                <div id="wl-role-badge" class="wl-role-badge">SENDER</div>
+            </div>
+        </div>
+
+        <div class="wl-spec-bar">
+            <div id="wl-spec-left" class="wl-spec-side wl-left">Kalt</div>
+            <div class="wl-spec-vs">VS</div>
+            <div id="wl-spec-right" class="wl-spec-side wl-right">Heiß</div>
+        </div>
+        <div id="wl-clue-banner" class="wl-clue-banner">Hinweis: Warte auf Sender...</div>
+
+        <div id="wl-sender-view" class="wl-view" style="display: none;">
+            <svg id="wl-sender-svg" class="wl-mini-svg" viewBox="0 0 300 176"></svg>
+            <input type="text" id="wl-clue-input" class="wl-clue-input" maxlength="40"
+                placeholder="Hinweiswort für dein Team...">
+            <button type="button" id="btn-wl-send-clue" class="btn primary wl-main-btn" disabled>HINWEIS SENDEN</button>
+        </div>
+
+        <div id="wl-guesser-view" class="wl-view" style="display: none;">
+            <svg id="wl-guesser-svg" class="wl-mini-svg" viewBox="0 0 300 176"></svg>
+            <div id="wl-slider-val" class="wl-slider-val">Leiste: 5</div>
+            <input type="range" id="wl-slider" class="wl-slider" min="0" max="10" step="1" value="5">
+            <div class="wl-scale-nums"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+            <button type="button" id="btn-wl-lock-guess" class="btn primary wl-main-btn">LEISTE EINLOGGEN</button>
+        </div>
+
+        <div id="wl-wait-view" class="wl-wait-view" style="display: none;">
+            <div id="wl-wait-title" class="wl-wait-title">Warten...</div>
+            <div id="wl-wait-msg" class="wl-wait-msg">Bitte schau auf den Hauptbildschirm.</div>
+        </div>
+    </div>
+
     <div id="waiting-screen" class="screen">
         <h1 id="waiting-title">Warten...</h1>
         <p id="waiting-message">Bitte schau auf den Hauptbildschirm.</p>
@@ -302,7 +838,7 @@
 
     <audio id="audio-jump" src="assets/jump.mp3" preload="auto"></audio>
 
-    <script src="app.js?v=39"></script>
+    <script src="app.js?v=105"></script>
 </body>
 
 </html>

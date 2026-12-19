@@ -1,0 +1,502 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameSizeItUp.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="3_tileset"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="4_bg"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="5_btn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="6_back"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7m9q1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="7_winner_overlay"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="8_panel_side"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_metric_badge"]
+bg_color = Color(0.04, 0.05, 0.08, 0.72)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.78, 1, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_preview_inner"]
+bg_color = Color(0.04, 0.06, 0.11, 0.65)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+anti_aliasing = false
+
+[node name="MinigameSizeItUp" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.121569, 0.12549, 0.180392, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("3_tileset")
+format = 2
+script = ExtResource("4_bg")
+
+[node name="gameplay_bg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="gameplay_dim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.05, 0.09, 0.42)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Size It Up"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+clip_contents = true
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Das Spielprinzip:
+In jeder Runde werden zwei Objekte, Tiere oder Bauwerke gegenübergestellt. Ihr schätzt rein nach Augenmaß, wie groß das rechte Zielobjekt im Vergleich zum linken Referenzobjekt ist!
+
+2. Gemeinsam am Smartphone skalieren:
+Auf euren Handys schiebt ihr gemeinsam im Team das Größenverhältnis über den Regler passend zurecht. Bewegungen werden live im Team synchronisiert, bis ein Teammitglied auf „ANTWORT EINLOGGEN“ tippt!
+
+3. Die Auflösung nebeneinander:
+Erst bei der Auflösung erscheinen die echten Maße und die wahre Größe neben den Schätzungen aller Teams im direkten Vergleich!
+
+4. Präzisionspunkte:
+Pro Runde gibt es je nach Genauigkeit 0 bis 100 Punkte (eine Abweichung unter 4 Prozent bringt volle 100 Punkte). Doppelte und halbe Größe werden dabei symmetrisch gleich streng bewertet.
+
+5. Runden und Deathmatch:
+Es werden 5 Runden gespielt. Bei Gleichstand auf Platz 1 nach 5 Runden entscheidet ein Deathmatch zwischen den führenden Teams!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GameMargin" type="MarginContainer" parent="GameplayContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 18
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer/GameMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TopSpacer" type="Control" parent="GameplayContainer/GameMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="HeaderBox" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="RoundLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/HeaderBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Runde 1 / 5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/HeaderBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 28
+text = "Wie groß ist Objekt B im Vergleich zu Objekt A?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="GuessingStage" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PreviewRow" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="CardA" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow"]
+custom_minimum_size = Vector2(440, 340)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("8_panel_side")
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardA"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RoleLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardA/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 17
+text = "REFERENZ"
+horizontal_alignment = 1
+
+[node name="ImagePanel" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardA/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_preview_inner")
+
+[node name="ImageA" type="TextureRect" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardA/VBox/ImagePanel"]
+custom_minimum_size = Vector2(280, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameA" type="Label" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardA/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "Objekt A"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CenterVsBox" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="VsLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CenterVsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+text = "VS"
+horizontal_alignment = 1
+
+[node name="MetricBadge" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CenterVsBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_metric_badge")
+
+[node name="MetricLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CenterVsBox/MetricBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Verglichen wird:
+Höhe"
+horizontal_alignment = 1
+
+[node name="CardB" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow"]
+custom_minimum_size = Vector2(440, 340)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("8_panel_side")
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardB"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RoleLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardB/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 17
+text = "SKALIEREN"
+horizontal_alignment = 1
+
+[node name="ImagePanel" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardB/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_preview_inner")
+
+[node name="ImageB" type="TextureRect" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardB/VBox/ImagePanel"]
+custom_minimum_size = Vector2(280, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameB" type="Label" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/PreviewRow/CardB/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "Objekt B"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+text = "Eingereichte Teams: 0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ParticipantsScroll" type="ScrollContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage"]
+clip_contents = true
+custom_minimum_size = Vector2(1720, 200)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="CenterBox" type="MarginContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/ParticipantsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 4
+
+[node name="AnswersList" type="GridContainer" parent="GameplayContainer/GameMargin/MainVBox/GuessingStage/ParticipantsScroll/CenterBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 14
+columns = 6
+
+[node name="RevealStage" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="TruthPanel" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox/RevealStage"]
+custom_minimum_size = Vector2(580, 590)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("8_panel_side")
+
+[node name="TruthVBox" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox/RevealStage/TruthPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TruthTitle" type="Label" parent="GameplayContainer/GameMargin/MainVBox/RevealStage/TruthPanel/TruthVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "DIE WAHRHEIT"
+horizontal_alignment = 1
+
+[node name="TruthCanvasHolder" type="Control" parent="GameplayContainer/GameMargin/MainVBox/RevealStage/TruthPanel/TruthVBox"]
+clip_contents = true
+custom_minimum_size = Vector2(540, 420)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="TruthFactsLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/RevealStage/TruthPanel/TruthVBox"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+text = "Maße werden geladen..."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="TeamAnswersScroll" type="ScrollContainer" parent="GameplayContainer/GameMargin/MainVBox/RevealStage"]
+clip_contents = true
+custom_minimum_size = Vector2(0, 590)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="TeamAnswersMargin" type="MarginContainer" parent="GameplayContainer/GameMargin/MainVBox/RevealStage/TeamAnswersScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 4
+
+[node name="TeamAnswersGrid" type="GridContainer" parent="GameplayContainer/GameMargin/MainVBox/RevealStage/TeamAnswersScroll/TeamAnswersMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="ActionBox" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+alignment = 1
+
+[node name="CloseRoundButton" parent="GameplayContainer/GameMargin/MainVBox/ActionBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(320, 54)
+layout_mode = 2
+text = "RUNDE SCHLIESSEN"
+
+[node name="NextRoundButton" parent="GameplayContainer/GameMargin/MainVBox/ActionBox" instance=ExtResource("5_btn")]
+visible = false
+custom_minimum_size = Vector2(320, 54)
+layout_mode = 2
+text = "WEITER"
+
+[node name="BottomSpacer" type="Control" parent="GameplayContainer/GameMargin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("7_winner_overlay")]
+visible = false
+layout_mode = 1
+
+[node name="PixelBackButton" parent="." instance=ExtResource("6_back")]
+layout_mode = 0

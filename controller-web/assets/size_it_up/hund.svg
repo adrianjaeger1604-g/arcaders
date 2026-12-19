@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 93" width="130" height="93" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(0, -5)">
+    <path fill="#0c101a" d="M98 0 L106 13 L112 18 L128 24 C131 28 128 36 120 37 L108 38 L102 58 L102 96 C102 99 99 100 96 100 L88 100 C85 100 84 98 84 95 L84 66 L44 66 L44 95 C44 98 42 100 39 100 L31 100 C28 100 26 98 26 95 L26 62 C14 58 4 48 0 34 C6 33 14 36 22 42 C34 38 56 36 78 36 L88 14 L92 0 Z"/>
+    <path fill="#b87638" d="M97 5 L103 16 L110 21 L124 26 C125 30 122 33 117 34 L105 34 L98 56 L98 98 L88 98 L88 62 L40 62 L40 98 L30 98 L30 58 C18 54 9 46 4 38 C11 38 19 42 27 46 C42 40 64 40 82 40 L92 16 Z"/>
+    <path fill="#3a2818" d="M40 40 C55 39 70 40 80 43 L74 58 C58 58 46 56 38 52 Z"/>
+    <circle cx="109" cy="24" r="2.2" fill="#0c101a"/>
+    <circle cx="124" cy="28" r="2.5" fill="#0c101a"/>
+    <rect x="85" y="34" width="16" height="5" rx="2" fill="#d93829"/>
+  </g></svg>

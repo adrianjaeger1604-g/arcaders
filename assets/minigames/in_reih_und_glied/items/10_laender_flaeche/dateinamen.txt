@@ -1,0 +1,21 @@
+Kategorie: Fläche von Ländern
+Erlaubte Formate: .png, .jpg, .jpeg, .webp
+Alphabetische Liste der 17 Dateinamen (ohne Dateiendung):
+
+australien (Australien)
+deutschland (Deutschland)
+frankreich (Frankreich (Europa))
+grossbritannien (Großbritannien (UK))
+indien (Indien)
+island (Island)
+liechtenstein (Liechtenstein)
+luxemburg (Luxemburg)
+malta (Malta)
+monaco (Monaco)
+oesterreich (Österreich)
+russland (Russland)
+san_marino (San Marino)
+schweiz (Schweiz)
+spanien (Spanien)
+usa (USA)
+vatikanstadt (Vatikanstadt)

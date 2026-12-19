@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 175" width="70" height="175" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(0, -3)">
+    <path fill="#0c101a" d="M35 0 C45 0 52 8 52 19 C52 27 48 33 43 36 L55 41 C61 44 64 51 64 60 L64 102 C64 107 58 110 54 108 L51 106 L51 174 C51 178 48 180 44 180 L38 180 L35 124 L32 180 L26 180 C22 180 19 178 19 174 L19 106 L16 108 C12 110 6 107 6 102 L6 60 C6 51 9 44 15 41 L27 36 C22 33 18 27 18 19 C18 8 25 0 35 0 Z"/>
+    <circle cx="35" cy="19" r="14" fill="#f3c6a5"/>
+    <path fill="#3d2b1f" d="M21 17 C21 8 28 3 35 3 C43 3 49 9 49 17 C45 13 38 11 31 12 C25 13 22 15 21 17 Z"/>
+    <path fill="#3a7bd5" d="M18 44 L52 44 L59 54 L59 98 L51 98 L51 62 L48 102 L22 102 L19 62 L19 98 L11 98 L11 54 Z"/>
+    <rect x="11" y="96" width="8" height="9" rx="3" fill="#f3c6a5"/>
+    <rect x="51" y="96" width="8" height="9" rx="3" fill="#f3c6a5"/>
+    <path fill="#2c3e50" d="M22 102 L48 102 L48 175 L38 175 L35 120 L32 175 L22 175 Z"/>
+    <rect x="21" y="172" width="12" height="6" rx="2" fill="#e6ecf5"/>
+    <rect x="37" y="172" width="12" height="6" rx="2" fill="#e6ecf5"/>
+  </g></svg>

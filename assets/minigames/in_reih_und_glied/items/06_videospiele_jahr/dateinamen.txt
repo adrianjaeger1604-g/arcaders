@@ -1,0 +1,21 @@
+Kategorie: Erscheinungsjahr berühmter Videospiele
+Erlaubte Formate: .png, .jpg, .jpeg, .webp
+Alphabetische Liste der 17 Dateinamen (ohne Dateiendung):
+
+among_us (Among Us)
+elden_ring (Elden Ring)
+fortnite (Fortnite Battle Royale)
+gta_3 (Grand Theft Auto III)
+gta_5 (GTA V)
+legend_of_zelda (The Legend of Zelda)
+minecraft (Minecraft)
+pac_man (Pac Man)
+pokemon_rot_gruen (Pokémon Rot & Grün)
+pong (Pong)
+sonic (Sonic the Hedgehog)
+space_invaders (Space Invaders)
+super_mario_bros (Super Mario Bros.)
+super_mario_kart (Super Mario Kart)
+tetris (Tetris)
+the_witcher_3 (The Witcher 3)
+world_of_warcraft (World of Warcraft)

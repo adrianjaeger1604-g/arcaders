@@ -1,0 +1,285 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameBrainrod.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="3_tileset"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="4_bg"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="5_btn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="6_back"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7m9q1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="7_winner_overlay"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_image_frame"]
+bg_color = Color(0.08, 0.09, 0.14, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.72, 0.32, 0.92)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+anti_aliasing = false
+
+[node name="MinigameBrainrod" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("3_tileset")
+format = 2
+script = ExtResource("4_bg")
+
+[node name="gameplay_bg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="gameplay_dim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.03, 0.05, 0.45)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Brainrod"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Das Spielprinzip:
+In jeder Runde erscheint ein neuer Brainrod Charakter auf dem Bildschirm. Alle Spieler geben auf ihrem Smartphone einen Tipp ab, wie dieser Charakter heißt!
+
+2. Geheime Eingabe:
+Jeder Spieler tippt seinen eigenen Namensvorschlag ein. Bis zur Auflösung ist auf dem Bildschirm nur sichtbar, wer bereits eine Antwort eingereicht hat.
+
+3. Auflösung und Punktvergabe:
+Sobald die Runde geschlossen wird, erscheinen der echte Name des Brainrod Charakters sowie alle Spielerantworten. Der Spielleiter vergibt manuell einen Punkt an das Team mit dem ähnlichsten Namen. Ist ein Tipp ein absoluter Volltreffer, können auch mehrere Teams einen Punkt erhalten!
+
+4. Runden und Deathmatch:
+Es werden 5 Runden gespielt. Herrscht danach Gleichstand auf Platz 1, folgt ein spannendes Deathmatch zwischen den führenden Teams, bis ein Sieger feststeht.
+
+5. Punkteübersicht:
+Ähnlichster Name oder Volltreffer: +1 Punkt für das Team"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GameMargin" type="MarginContainer" parent="GameplayContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 20
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer/GameMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="HeaderBox" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="RoundLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/HeaderBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Runde 1 / 5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/HeaderBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 30
+text = "Wie heißt dieser Brainrod Charakter?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CharacterImageFrame" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+clip_contents = true
+custom_minimum_size = Vector2(436, 436)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_image_frame")
+
+[node name="ImageRect" type="TextureRect" parent="GameplayContainer/GameMargin/MainVBox/CharacterImageFrame"]
+custom_minimum_size = Vector2(430, 430)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox"]
+visible = false
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ParticipantsScroll" type="ScrollContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(1720, 200)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="CenterBox" type="MarginContainer" parent="GameplayContainer/GameMargin/MainVBox/ParticipantsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="AnswersList" type="GridContainer" parent="GameplayContainer/GameMargin/MainVBox/ParticipantsScroll/CenterBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 14
+columns = 4
+
+[node name="ActionSpacer" type="Control" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ActionBox" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+alignment = 1
+
+[node name="CloseRoundButton" parent="GameplayContainer/GameMargin/MainVBox/ActionBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(320, 54)
+layout_mode = 2
+text = "RUNDE SCHLIESSEN"
+
+[node name="NextRoundButton" parent="GameplayContainer/GameMargin/MainVBox/ActionBox" instance=ExtResource("5_btn")]
+visible = false
+custom_minimum_size = Vector2(320, 54)
+layout_mode = 2
+text = "WEITER"
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("7_winner_overlay")]
+visible = false
+layout_mode = 1
+
+[node name="PixelBackButton" parent="." instance=ExtResource("6_back")]
+layout_mode = 0

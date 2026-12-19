@@ -1304,7 +1304,7 @@ func _build_board_visuals():
 	fx_layer.name = "FXLayer"
 	fx_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fx_layer.z_index = 20
+	fx_layer.z_index = 15
 	board_camera_root.add_child(fx_layer)
 	
 	_refresh_board_visuals()

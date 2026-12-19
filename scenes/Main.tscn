@@ -7,6 +7,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="bg_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="5_back"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="6_panel_side"]
 
 [node name="Main" type="Control" unique_id=735895453]
 layout_mode = 3
@@ -74,19 +75,47 @@ theme_type_variation = &"H3"
 text = "Beigetretene:"
 horizontal_alignment = 1
 
-[node name="PlayerListContainer" type="HFlowContainer" parent="CenterContainer/VBoxContainer" unique_id=1401211466]
-custom_minimum_size = Vector2(800, 0)
+[node name="PlayersPanel" type="PanelContainer" parent="CenterContainer/VBoxContainer"]
+custom_minimum_size = Vector2(880, 0)
 layout_mode = 2
-theme_override_constants/h_separation = 28
-theme_override_constants/v_separation = 16
-alignment = 1
+size_flags_horizontal = 4
+theme_override_styles/panel = ExtResource("6_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/VBoxContainer/PlayersPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 14
+
+[node name="PlayersScroll" type="ScrollContainer" parent="CenterContainer/VBoxContainer/PlayersPanel/Margin"]
+clip_contents = true
+custom_minimum_size = Vector2(836, 236)
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="ListMargin" type="MarginContainer" parent="CenterContainer/VBoxContainer/PlayersPanel/Margin/PlayersScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 12
+
+[node name="PlayerListContainer" type="GridContainer" parent="CenterContainer/VBoxContainer/PlayersPanel/Margin/PlayersScroll/ListMargin" unique_id=1401211466]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 10
+columns = 2
 
 [node name="Spacer" type="Control" parent="CenterContainer/VBoxContainer" unique_id=1723306521]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
 [node name="GameButton" parent="CenterContainer/VBoxContainer" unique_id=2004210722 instance=ExtResource("2_button")]
+custom_minimum_size = Vector2(580, 80)
 layout_mode = 2
+size_flags_horizontal = 4
 text = "SPIEL STARTEN"
 
 [node name="PixelBackButton" parent="." instance=ExtResource("5_back")]

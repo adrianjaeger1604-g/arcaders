@@ -1,0 +1,10 @@
+Kahlung mit Luca: Video Ordner
+
+Lege hier einfach deine .mp4 Kochvideos im Querformat ab.
+
+1. Dateiname als Loesung:
+Der Dateiname (ohne Dateiendung) wird beim Aufloesen einer Runde automatisch als Name des Gerichts angezeigt.
+Beispiel: "Ratatouille.mp4" oder "Spaghetti_Carbonara.mp4" wird zu "Ratatouille" bzw. "Spaghetti Carbonara".
+
+2. Automatische Vorbereitung im Hintergrund:
+Es ist kein manuelles Konvertieren noetig. Beim ersten Abspielen bereitet das Spiel neue .mp4 Dateien automatisch im Hintergrund im internen Cache vor (vorausgesetzt ffmpeg ist installiert) und startet sie ab der naechsten Runde sofort ohne Wartezeit.

@@ -18,7 +18,7 @@ var _is_cancelling: bool = false
 
 func _ready():
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	pivot_offset = size / 2.0 if size != Vector2.ZERO else Vector2(40, 40)
+	pivot_offset = size / 2.0 if size != Vector2.ZERO else Vector2(32, 32)
 	resized.connect(_on_resized)
 	
 	pressed.connect(_on_pressed)

@@ -176,9 +176,10 @@ theme_override_constants/separation = 20
 alignment = 1
 
 [node name="LeftPanel" type="PanelContainer" parent="BattleContainer/MainHBox"]
-custom_minimum_size = Vector2(430, 0)
+z_index = 22
+custom_minimum_size = Vector2(430, 960)
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_SidePanel")
 
 [node name="Margin" type="MarginContainer" parent="BattleContainer/MainHBox/LeftPanel"]
@@ -231,9 +232,10 @@ layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_BoardFrame")
 
 [node name="RightPanel" type="PanelContainer" parent="BattleContainer/MainHBox"]
-custom_minimum_size = Vector2(520, 0)
+z_index = 22
+custom_minimum_size = Vector2(520, 960)
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_vertical = 8
 theme_override_styles/panel = SubResource("StyleBoxFlat_SidePanel")
 
 [node name="Margin" type="MarginContainer" parent="BattleContainer/MainHBox/RightPanel"]
@@ -308,6 +310,7 @@ theme_override_font_sizes/font_size = 32
 text = "WEITER"
 
 [node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
+z_index = 25
 layout_mode = 0
 
 [node name="MinigameWinnerOverlay" parent="." instance=ExtResource("6_winner_overlay")]

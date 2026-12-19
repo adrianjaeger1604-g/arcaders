@@ -1,0 +1,21 @@
+Kategorie: Höchstgeschwindigkeit von Tieren und Fahrzeugen
+Erlaubte Formate: .png, .jpg, .jpeg, .webp
+Alphabetische Liste der 17 Dateinamen (ohne Dateiendung):
+
+afrikanischer_strauss (Afrikanischer Strauß)
+bugatti_chiron (Bugatti Chiron Super Sport)
+concorde (Concorde (Überschall))
+erde_um_die_sonne (Erde um die Sonne)
+fahrrad_gemuetlich (Fahrrad (gemütlich))
+faultier (Faultier)
+formel_1_rennwagen (Formel 1 Rennwagen)
+gepard (Gepard)
+gewehrkugel (Gewehrkugel)
+ice_3 (ICE 3 (Regelbetrieb))
+iss_raumstation (ISS Raumstation)
+mensch_gehtempo (Mensch (Gehtempo))
+mensch_sprint (Mensch (Sprint Weltrekord))
+passagierflugzeug (Passagierflugzeug (Reiseflug))
+schallgeschwindigkeit (Schallgeschwindigkeit (Luft))
+wanderfalke (Wanderfalke (Sturzflug))
+weinbergschnecke (Weinbergschnecke)

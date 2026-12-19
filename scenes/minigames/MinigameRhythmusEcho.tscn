@@ -1,0 +1,272 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameRhythmusEcho.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="2_btn"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="3_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="4_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="5_back"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="6_bg"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="7_panel_side"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7naq1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="8_winner_overlay"]
+
+[node name="MinigameRhythmusEcho" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.121569, 0.12549, 0.180392, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("4_tileset")
+format = 2
+script = ExtResource("6_bg")
+
+[node name="GameplayBg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GameplayDim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.03, 0.07, 0.44)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Rhythmus-Echo"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Zuhören nach Einzähler:
+In jeder von 5 Runden zählt ein Taktgeber laut ein (1, 2, 3, 4), danach spielt der Bildschirm ein kurzes Beat-Muster mit 4 bis 8 Schlägen vor.
+
+2. Sichtbar vs. Blind-Modus:
+In den ersten 2 Runden leuchten die Schläge zur Hilfe noch mit. Ab Runde 3 herrscht reiner Blind-Modus: Ihr hört den Rhythmus ohne visuelle Hilfe!
+
+3. Gleichzeitig auf dem Handy nachtippen:
+Nach dem Muster wird das große Drum-Pad auf allen Smartphones freigeschaltet. Jede Person im Team darf den Rhythmus eintippen, am Ende zählt das beste Ergebnis eures Teams!
+
+4. Millisekunden-Auswertung und Vergleich:
+Jeder Zeitabstand zwischen den Schlägen wird mit dem Original verglichen. Auf dem TV seht ihr alle Rhythmen direkt übereinander und könnt euch jede Version anhören!
+
+5. Punkte und Gleichstand:
+Das Team mit der kleinsten durchschnittlichen Abweichung holt +1 Punkt pro Runde. Nach 5 Runden gewinnt die höchste Punktzahl (bei Gleichstand folgt ein blindes Deathmatch)."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 14
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="StagePanel" type="PanelContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 420)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/StagePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="StageVBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/StagePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RoundHeader" type="HBoxContainer" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="RoundLabel" type="Label" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox/RoundHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "RUNDE 1 / 5"
+
+[node name="ModeBadge" type="Label" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox/RoundHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "SICHTBAR"
+
+[node name="PatternLabel" type="Label" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox/RoundHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Stadion-Klatsch (4 Schläge)"
+horizontal_alignment = 2
+
+[node name="HSep" type="HSeparator" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox"]
+layout_mode = 2
+
+[node name="RhythmCanvas" type="Control" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ReplayBar" type="HBoxContainer" parent="GameplayContainer/MainVBox/StagePanel/Margin/StageVBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="CardsContainer" type="HFlowContainer" parent="GameplayContainer/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 6
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
+alignment = 1
+
+[node name="BottomPanel" type="PanelContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/BottomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 21
+text = "Hört genau hin!"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+max_lines_visible = 1
+
+[node name="TimerLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_font_sizes/font_size = 44
+text = "35 s"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightActions" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="BtnReplayPattern" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox/RightActions"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "Nochmal hören"
+
+[node name="BtnContinue" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox/RightActions"]
+custom_minimum_size = Vector2(210, 42)
+layout_mode = 2
+theme_type_variation = &"SmallPrimaryButton"
+text = "AUFLÖSEN"
+
+[node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
+layout_mode = 0
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("8_winner_overlay")]
+visible = false

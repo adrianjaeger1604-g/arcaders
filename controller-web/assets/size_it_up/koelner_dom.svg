@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 151" width="110" height="151" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(0, -7)">
+    <path fill="#0c101a" d="M30 0 L41 36 L44 72 L66 72 L69 36 L80 0 L91 36 L96 86 L110 102 L110 160 L0 160 L0 102 L14 86 L19 36 Z"/>
+    <path fill="#7a7e85" d="M30 7 L38 38 L41 76 L69 76 L72 38 L80 7 L88 38 L92 88 L106 104 L106 158 L4 158 L4 104 L18 88 L22 38 Z"/>
+    <polygon points="30,7 38,38 22,38" fill="#4f545c"/>
+    <polygon points="80,7 88,38 72,38" fill="#4f545c"/>
+    <rect x="25" y="42" width="10" height="22" rx="5" fill="#232830"/>
+    <rect x="75" y="42" width="10" height="22" rx="5" fill="#232830"/>
+    <rect x="23" y="74" width="14" height="34" rx="7" fill="#232830"/>
+    <rect x="73" y="74" width="14" height="34" rx="7" fill="#232830"/>
+    <path fill="#232830" d="M55 86 C62 86 66 94 66 106 L66 158 L44 158 L44 106 C44 94 48 86 55 86 Z"/>
+    <circle cx="55" cy="108" r="7" fill="#e5b84b"/>
+    <rect x="44" y="122" width="22" height="36" fill="#171b22"/>
+  </g></svg>

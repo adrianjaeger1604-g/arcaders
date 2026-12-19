@@ -184,6 +184,8 @@ func _ready():
 	
 	# Initialer Zustand: Erklärseite
 	current_phase = Phase.INTRO
+	if scroll_container:
+		scroll_container.clip_contents = true
 	intro_container.visible = true
 	game_margin.visible = false
 	game_container.visible = false
@@ -394,12 +396,7 @@ func _setup_betting_participants():
 		
 	var all_players = _get_all_players()
 	var p_count = all_players.size()
-	if p_count <= 4:
-		answers_list.columns = max(1, p_count)
-	elif p_count <= 6:
-		answers_list.columns = 3
-	else:
-		answers_list.columns = 4
+	answers_list.columns = mini(5, maxi(1, p_count))
 		
 	_update_scroll_container_height(p_count, answers_list.columns)
 		
@@ -491,6 +488,7 @@ func _check_all_bets_in():
 func _update_scroll_container_height(count: int, columns: int):
 	if not scroll_container:
 		return
+	scroll_container.clip_contents = true
 	var cols = max(1, columns)
 	var rows = ceil(float(max(1, count)) / float(cols))
 	if rows <= 1:
@@ -498,10 +496,22 @@ func _update_scroll_container_height(count: int, columns: int):
 		scroll_container.custom_minimum_size.y = 204
 		scroll_container.scroll_vertical = 0
 	else:
-		scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-		var content_height = rows * 180 + max(0, rows - 1) * 16 + 24
-		var max_height = 420
+		var content_height = rows * 180 + max(0, rows - 1) * 16 + 16
+		var max_height = 400 if current_phase == Phase.COUNTDOWN else 610
+		scroll_container.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if content_height > max_height else ScrollContainer.SCROLL_MODE_DISABLED
 		scroll_container.custom_minimum_size.y = min(content_height, max_height)
+		scroll_container.scroll_vertical = 0
+
+func _focus_challenger_in_scroll():
+	if not scroll_container or not answers_list:
+		return
+	var card = participant_cards.get(chosen_player_id)
+	if card and is_instance_valid(card):
+		var idx = card.get_index()
+		var cols = max(1, answers_list.columns)
+		var row_idx = int(idx / cols)
+		var target_y = max(0, row_idx * (180 + 16))
+		scroll_container.set_deferred("scroll_vertical", target_y)
 
 # ==============================================================================
 # PHASE 2: WETTEN AUFDECKEN & HÖCHSTBIETENDER (INKL. GLEICHSTANDS-ROULETTE)
@@ -674,6 +684,8 @@ func _on_start_countdown_pressed():
 			card.set_custom_answer("Noch %d" % target_count, 3) # 3 = SELECTED (leuchtet in Teamfarbe)
 		else:
 			card.set_state(2) # 2 = REVEALED (normale schwarze Karte mit Teamrahmen)
+	_update_scroll_container_height(participant_cards.size(), answers_list.columns)
+	_focus_challenger_in_scroll()
 	
 	challenger_label.text = "%s (%s) muss %d Begriffe aufzählen!" % [chosen_player_name, chosen_team_name, target_count]
 	challenger_label.add_theme_color_override("font_color", chosen_team_color)
@@ -843,6 +855,7 @@ func _takeover_challenge(next_candidate: Dictionary, reason_msg: String):
 			card.set_custom_answer("Noch %d" % remaining_count, 3) # 3 = SELECTED
 		else:
 			card.set_state(2)
+	_focus_challenger_in_scroll()
 			
 	challenger_label.text = "%s (%s) übernimmt! Noch %d Begriffe aufzählen." % [chosen_player_name, chosen_team_name, remaining_count]
 	challenger_label.add_theme_color_override("font_color", chosen_team_color)
@@ -879,6 +892,7 @@ func _resolve_round(success: bool, reason_msg: String):
 	is_challenge_timer_running = false
 	challenge_box.visible = false
 	round_result_box.visible = true
+	_update_scroll_container_height(participant_cards.size(), answers_list.columns)
 	
 	if success:
 		in_game_scores[chosen_team_name] += 1
@@ -1012,56 +1026,52 @@ func _update_scoreboard_ui():
 		var t_name: String = team.get("name", "Team")
 		var score: int = in_game_scores.get(t_name, 0)
 		
-		# Badge Container mit Team-Rahmen (wie im Videospielquiz)
+		# Kompakter Badge Container exakt wie in Schmierig
 		var badge = PanelContainer.new()
-		var style = StyleBoxFlat.new()
-		style.bg_color = Color(0.08, 0.09, 0.14, 0.9)
-		style.border_color = t_color
-		style.set_border_width_all(2)
-		style.set_corner_radius_all(8)
-		style.content_margin_left = 18
-		style.content_margin_right = 18
-		style.content_margin_top = 8
-		style.content_margin_bottom = 8
-		badge.add_theme_stylebox_override("panel", style)
+		var badge_style = StyleBoxFlat.new()
+		badge_style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
+		badge_style.set_border_width_all(2)
+		badge_style.border_color = t_color
+		badge_style.set_corner_radius_all(8)
+		badge_style.content_margin_left = 12.0
+		badge_style.content_margin_right = 12.0
+		badge_style.content_margin_top = 6.0
+		badge_style.content_margin_bottom = 6.0
+		badge.add_theme_stylebox_override("panel", badge_style)
 		
 		var hbox = HBoxContainer.new()
-		hbox.add_theme_constant_override("separation", 10)
-		hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+		hbox.add_theme_constant_override("separation", 8)
 		
-		# Farbiger Indikator-Punkt in Teamfarbe
+		# Farbindikator
 		var dot = ColorRect.new()
 		dot.custom_minimum_size = Vector2(14, 14)
-		dot.color = t_color
 		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.color = t_color
 		hbox.add_child(dot)
 		
-		# Team-Name in Teamfarbe
+		# Teamname
 		var name_lbl = Label.new()
 		name_lbl.text = t_name
 		name_lbl.add_theme_color_override("font_color", t_color)
 		name_lbl.add_theme_font_size_override("font_size", 22)
-		name_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		name_lbl.add_theme_constant_override("outline_size", 4)
+		name_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.06, 0.96))
+		name_lbl.add_theme_constant_override("outline_size", 8)
 		hbox.add_child(name_lbl)
 		
-		# Eleganter vertikaler Trenner
-		var sep = ColorRect.new()
-		sep.custom_minimum_size = Vector2(2, 18)
-		sep.color = Color(1, 1, 1, 0.25)
-		sep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		# Separator
+		var sep = VSeparator.new()
 		hbox.add_child(sep)
 		
-		# Punktestand in hellem Weiß (oder Rot bei Minuspunkten)
+		# Punkteanzeige
 		var score_lbl = Label.new()
-		score_lbl.text = str(score) + " / " + str(TARGET_IN_GAME_POINTS) + " Pkt"
+		score_lbl.text = "%d / %d Pkt" % [score, TARGET_IN_GAME_POINTS]
 		if score < 0:
 			score_lbl.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
 		else:
 			score_lbl.add_theme_color_override("font_color", Color.WHITE)
-		score_lbl.add_theme_font_size_override("font_size", 24)
-		score_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		score_lbl.add_theme_constant_override("outline_size", 4)
+		score_lbl.add_theme_font_size_override("font_size", 22)
+		score_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.06, 0.96))
+		score_lbl.add_theme_constant_override("outline_size", 8)
 		hbox.add_child(score_lbl)
 		
 		badge.add_child(hbox)

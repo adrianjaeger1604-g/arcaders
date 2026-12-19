@@ -422,6 +422,7 @@ func load_game(filepath: String) -> bool:
 		"state": "waiting",
 		"game_session_id": NetworkManager.game_session_id
 	})
+	NetworkManager.sync_team_colors_to_players()
 	
 	emit_signal("game_loaded", filepath)
 	

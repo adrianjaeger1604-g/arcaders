@@ -5,9 +5,11 @@ extends CanvasLayer
 @onready var close_button = $SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CloseSettingsButton
 
 @onready var music_mute_btn = $SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MusicRow/MusicMuteButton
+@onready var music_mute_icon: TextureRect = $SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MusicRow/MusicMuteButton/IconRect
 @onready var music_slider = $SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MusicRow/MusicSlider
 
 @onready var sfx_mute_btn = $SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SFXRow/SFXMuteButton
+@onready var sfx_mute_icon: TextureRect = $SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SFXRow/SFXMuteButton/IconRect
 @onready var sfx_slider = $SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SFXRow/SFXSlider
 @onready var show_qr_button = $SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ShowQRButton
 @onready var manage_saves_button = get_node_or_null("SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ManageSavesButton")
@@ -220,14 +222,12 @@ var icon_speaker_muted = preload("res://assets/ui/icons/icon_speaker_muted.png")
 
 func _update_ui_state():
 	music_mute_btn.text = ""
-	music_mute_btn.icon = icon_speaker_muted if AudioManager.music_muted else icon_speaker_on
-	music_mute_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	music_mute_btn.expand_icon = true
+	music_mute_btn.icon = null
+	music_mute_icon.texture = icon_speaker_muted if AudioManager.music_muted else icon_speaker_on
 	
 	sfx_mute_btn.text = ""
-	sfx_mute_btn.icon = icon_speaker_muted if AudioManager.sfx_muted else icon_speaker_on
-	sfx_mute_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sfx_mute_btn.expand_icon = true
+	sfx_mute_btn.icon = null
+	sfx_mute_icon.texture = icon_speaker_muted if AudioManager.sfx_muted else icon_speaker_on
 	
 	music_slider.set_value_no_signal(AudioManager.volume_music)
 	sfx_slider.set_value_no_signal(AudioManager.volume_sfx)
@@ -241,7 +241,7 @@ func _on_close_qr_pressed():
 	qr_overlay.visible = false
 
 func _generate_qr_code():
-	var ip = NetworkManager.get_local_ip()
+	var ip = NetworkManager.get_local_ip(true)
 	qr_instruction_label.text = "Scanne den QR Code!\nLokale IP: " + ip
 	
 	if not NetworkManager.qr_code_ready.is_connected(_on_qr_ready):

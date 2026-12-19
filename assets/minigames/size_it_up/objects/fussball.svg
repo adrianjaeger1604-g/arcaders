@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94 94" width="94" height="94" preserveAspectRatio="xMidYMax meet" shape-rendering="geometricPrecision"><g transform="translate(-3, -3)">
+    <circle cx="50" cy="50" r="50" fill="#0c101a"/>
+    <circle cx="50" cy="50" r="47" fill="#f5f7fa"/>
+    <polygon points="50,31 68,44 61,65 39,65 32,44" fill="#1b2230"/>
+    <polygon points="50,3 64,14 57,22 43,22 36,14" fill="#1b2230"/>
+    <polygon points="10,33 21,28 24,42 15,52 6,46" fill="#1b2230"/>
+    <polygon points="90,33 94,46 85,52 76,42 79,28" fill="#1b2230"/>
+    <polygon points="22,86 18,72 30,68 38,79 34,93" fill="#1b2230"/>
+    <polygon points="78,86 66,93 62,79 70,68 82,72" fill="#1b2230"/>
+    <path stroke="#1b2230" stroke-width="3" fill="none" d="M50 31 L50 20 M32 44 L22 40 M68 44 L78 40 M39 65 L35 76 M61 65 L65 76"/>
+  </g></svg>

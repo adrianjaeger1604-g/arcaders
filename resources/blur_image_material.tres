@@ -1,8 +1,8 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://d3m8y1q6b5k4s"]
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
 
-[ext_resource type="Shader" path="res://shaders/blur_image.gdshader" id="1_blur"]
+[ext_resource type="Shader" uid="uid://b7l66svt3e10n" path="res://shaders/blur_image.gdshader" id="1_blur"]
 
 [resource]
 shader = ExtResource("1_blur")
 shader_parameter/blur_amount = 1.0
-shader_parameter/distortion_intensity = 0.9
+shader_parameter/distortion_intensity = 0.52

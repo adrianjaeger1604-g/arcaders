@@ -1,0 +1,21 @@
+Kategorie: Durchschnittliche Lebenserwartung von Tieren
+Erlaubte Formate: .png, .jpg, .jpeg, .webp
+Alphabetische Liste der 17 Dateinamen (ohne Dateiendung):
+
+afrikanischer_elefant (Afrikanischer Elefant)
+alligator (Alligator)
+blauwal (Blauwal)
+eintagsfliege (Eintagsfliege (erwachsen))
+fruchtfliege (Fruchtfliege)
+galapagos_riesenschildkroete (Galápagos Riesenschildkröte)
+goldhamster (Goldhamster)
+groenlandhai (Grönlandhai)
+groenlandwal (Grönlandwal)
+hauskatze (Hauskatze)
+hausmaus (Hausmaus (wild))
+hund (Hund (Mittelwert))
+islandmuschel (Islandmuschel (Ming))
+kaninchen (Kaninchen)
+koi_karpfen (Koi Karpfen (Rekord))
+pferd (Pferd)
+schimpanse (Schimpanse)

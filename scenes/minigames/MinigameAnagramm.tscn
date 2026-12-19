@@ -1,0 +1,500 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameAnagramm.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="3_tileset"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="4_bg"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="5_btn"]
+[ext_resource type="PackedScene" uid="uid://b2x7m8p9q4k1s" path="res://scenes/ui/SecondaryButton.tscn" id="6_sec_btn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="7_back"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="8_panel_side"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7m9q1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="9_winner_overlay"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_anagram_frame"]
+bg_color = Color(0.07, 0.08, 0.14, 0.94)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.92, 0.78, 0.32, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wrong_normal"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.85, 0.22, 0.22, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.45, 0.45, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wrong_hover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.32, 0.32, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.8, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wrong_pressed"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.65, 0.15, 0.15, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.3, 0.3, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wrong_focus"]
+
+[node name="MinigameAnagramm" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("3_tileset")
+format = 2
+script = ExtResource("4_bg")
+
+[node name="gameplay_bg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="gameplay_dim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.08, 0.25)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Anagramm"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Das Spielprinzip:
+Auf dem Bildschirm erscheint ein verdrehtes Wort (ein sogenanntes Anagramm). Sortiert die Buchstaben im Kopf neu und findet heraus, welches echte deutsche Wort sich dahinter verbirgt!
+
+2. Der Buzzer:
+Sobald du das Lösungswort erkannt hast, drücke sofort den Buzzer auf deinem Smartphone.
+
+3. Sichtschutz beim Antworten:
+In dem Moment, in dem jemand buzzert, wird das Anagramm sofort auf dem Bildschirm verdeckt, damit niemand während des Überlegens weiterpuzzeln kann. Nenne deine Lösung laut dem Spielleiter!
+
+4. Sperre und erneute Freigabe:
+Antwortet das Team richtig, erhält es einen Punkt. Antwortet das Team falsch, wird sein Buzzer zunächst gesperrt und die übrigen Teams dürfen weiterraten. Lagen alle Teams einmal falsch, werden alle Buzzer wieder freigeschaltet!
+
+5. Spielziel:
+Das erste Team, das 3 Punkte erreicht, gewinnt das Minispiel!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopHeader" type="VBoxContainer" parent="GameplayContainer"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 70.0
+grow_horizontal = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/TopHeader"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="CenterBoard" type="VBoxContainer" parent="GameplayContainer"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -592.0
+offset_top = 206.0
+offset_right = 592.0
+offset_bottom = 810.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="RoundLabel" type="Label" parent="GameplayContainer/CenterBoard"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "Runde 1"
+horizontal_alignment = 1
+
+[node name="SolutionLabel" type="Label" parent="GameplayContainer/CenterBoard"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 28
+text = "Welches Wort steckt in diesem Anagramm?"
+horizontal_alignment = 1
+
+[node name="AnagramFrame" type="PanelContainer" parent="GameplayContainer/CenterBoard"]
+clip_contents = true
+custom_minimum_size = Vector2(1184, 520)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_anagram_frame")
+
+[node name="Center" type="CenterContainer" parent="GameplayContainer/CenterBoard/AnagramFrame"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AnagramVBox" type="VBoxContainer" parent="GameplayContainer/CenterBoard/AnagramFrame/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="AnagramWordLabel" type="Label" parent="GameplayContainer/CenterBoard/AnagramFrame/Center/AnagramVBox"]
+custom_minimum_size = Vector2(1100, 120)
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.95, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.98)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 88
+text = "R I G A E R T"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="LetterCountLabel" type="Label" parent="GameplayContainer/CenterBoard/AnagramFrame/Center/AnagramVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.94, 0.88)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "7 Buchstaben"
+horizontal_alignment = 1
+
+[node name="BuzzedShieldOverlay" type="ColorRect" parent="GameplayContainer/CenterBoard/AnagramFrame"]
+visible = false
+layout_mode = 2
+color = Color(0.04, 0.05, 0.08, 0.98)
+
+[node name="Center" type="CenterContainer" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay/Center"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="CharIcon" type="TextureRect" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay/Center/VBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(144, 144)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerNameLabel" type="Label" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 64
+text = "Spielername"
+horizontal_alignment = 1
+
+[node name="TeamBadge" type="Label" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Team Rot"
+horizontal_alignment = 1
+
+[node name="PlayerSpacer" type="Control" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay/Center/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ShieldTitle" type="Label" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+text = "GEBUZZERT!"
+horizontal_alignment = 1
+
+[node name="ShieldDesc" type="Label" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.8, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "Anagramm verdeckt während der Antwort"
+horizontal_alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="GameplayContainer/CenterBoard/AnagramFrame"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.98)
+theme_override_constants/outline_size = 16
+theme_override_font_sizes/font_size = 136
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomPanel" type="PanelContainer" parent="GameplayContainer"]
+custom_minimum_size = Vector2(1040, 116)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -134.0
+offset_right = 520.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = ExtResource("8_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/BottomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/BottomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ActiveControls" type="VBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/BottomPanel/Margin/VBox/ActiveControls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+text = "Buzzer aktiv! Wer löst das Anagramm zuerst?"
+horizontal_alignment = 1
+
+[node name="Center" type="HBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox/ActiveControls"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnCloseRound" parent="GameplayContainer/BottomPanel/Margin/VBox/ActiveControls/Center" instance=ExtResource("6_sec_btn")]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Runde schließen"
+
+[node name="BuzzedControls" type="HBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="EvalButtons" type="HBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BtnCorrect" type="Button" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons"]
+custom_minimum_size = Vector2(230, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallPrimaryButton"
+theme_override_font_sizes/font_size = 20
+text = "Richtig (+1 Punkt)"
+
+[node name="BtnWrong" type="Button" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons"]
+custom_minimum_size = Vector2(260, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_wrong_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wrong_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_wrong_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_wrong_focus")
+text = "Falsch (Buzzer sperren)"
+
+[node name="BtnCloseRoundBuzzed" type="Button" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons"]
+custom_minimum_size = Vector2(200, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 18
+text = "Runde schließen"
+
+[node name="ResolvedControls" type="VBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ResolvedSummaryLabel" type="Label" parent="GameplayContainer/BottomPanel/Margin/VBox/ResolvedControls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+text = "Runde beendet!"
+horizontal_alignment = 1
+
+[node name="Center" type="HBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox/ResolvedControls"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnNextRound" parent="GameplayContainer/BottomPanel/Margin/VBox/ResolvedControls/Center" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Nächstes Wort"
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("9_winner_overlay")]
+visible = false
+layout_mode = 1
+
+[node name="PixelBackButton" parent="." instance=ExtResource("7_back")]
+layout_mode = 0

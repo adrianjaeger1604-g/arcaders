@@ -1,0 +1,447 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameTerraformingMars.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="2_btn"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="3_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="4_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="5_back"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="6_bg"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="7_panel_side"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7naq1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="8_winner_overlay"]
+[ext_resource type="Texture2D" path="res://assets/minigames/terraforming_mars/icons/mars_temp.svg" id="9_icon_temp"]
+[ext_resource type="Texture2D" path="res://assets/minigames/terraforming_mars/icons/mars_oxygen.svg" id="10_icon_oxy"]
+[ext_resource type="Texture2D" path="res://assets/minigames/terraforming_mars/icons/mars_ocean.svg" id="11_icon_ocean"]
+
+[node name="MinigameTerraformingMars" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.121569, 0.12549, 0.180392, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("4_tileset")
+format = 2
+script = ExtResource("6_bg")
+
+[node name="GameplayBg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GameplayDim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.03, 0.06, 0.44)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Terraforming Mars"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Mehrere Projektkarten und feste 4er-Hand:
+Ihr startet mit 6 MC und 4 geheimen Handkarten. In jeder Generation dürft ihr so viele bezahlbare Projektkarten gleichzeitig spielen, wie euer Budget reicht! Ungespielte Karten behaltet ihr und eure Hand wird danach wieder auf 4 Karten aufgefüllt. Alternativ könnt ihr Sparen (+3 MC) oder eine komplett neue Hand ziehen (+1 MC).
+
+2. Zugreihenfolge und Boni:
+In jeder Generation gibt es eine feste Zugreihenfolge (#1 bis #N), und der Startspieler (#1) wechselt jede Generation im Uhrzeigersinn. Bei der Auswertung führt zuerst Team #1 alle seine geplanten Karten nacheinander aus, danach Team #2 und so weiter, jeweils direkt animiert auf dem Mars! Ist ein Zielfeld schon belegt, behält das spätere Team MC und Karte. Neben gebauten Ozeanen gibt es +2 MC Ozean-Gold, dazu Mineralien (+2 MC), Einkommen (+1), Hitze (+2 °C) oder Bonuspunkte (+1 Pkt).
+
+3. Volle Parameter geben keinen TW:
+Temperatur (+2 °C pro Stufe), Sauerstoff (+1 %) und Ozeane liefern jeweils +1 TW. Ist eine Leiste bereits voll, gibt eine weitere Erhöhung keinen TW und damit auch keinen Punkt mehr! Langzeit-Engines und Spezialkarten bringen dafür bis zum Ende starke Zusatzpunkte.
+
+4. Meilensteine sichern:
+Wer in der Zugreihenfolge zuerst 3 Wälder (Gärtner), 2 Städte (Bürgermeister) oder das TW-Ziel (Terraformer) erreicht, holt jeweils +3 Zusatzpunkte!
+
+5. Wertung bei vollem Terraforming:
+Sind alle 3 globalen Leisten voll, endet die Partie. Es zählen TW, Wälder, Städte neben Wäldern, Langzeit-Engines, Wertungskarten und Meilensteine."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "KARTEN-ÜBERSICHT"
+
+[node name="CardCatalogContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 22
+
+[node name="Panel" type="PanelContainer" parent="CardCatalogContainer"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="CardCatalogContainer/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CardCatalogContainer/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CatalogTitle" type="Label" parent="CardCatalogContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 44
+text = "ALLE PROJEKTKARTEN (32)"
+horizontal_alignment = 1
+
+[node name="CatalogSubtitle" type="Label" parent="CardCatalogContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Startbudget: 6 MC | Feste 4er-Hand | Beliebig viele bezahlbare Karten pro Runde spielbar"
+horizontal_alignment = 1
+
+[node name="FilterBar" type="HBoxContainer" parent="CardCatalogContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CatalogScroll" type="ScrollContainer" parent="CardCatalogContainer/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="CatalogContent" type="VBoxContainer" parent="CardCatalogContainer/Panel/Margin/VBox/CatalogScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="BtnStartMatch" parent="CardCatalogContainer/Panel/Margin/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MARS BESIEDELN"
+
+[node name="GameplayContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 14
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ContentHBox" type="HBoxContainer" parent="GameplayContainer/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="LeftPanel" type="PanelContainer" parent="GameplayContainer/MainVBox/ContentHBox"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GenerationLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "GENERATION 1"
+horizontal_alignment = 1
+
+[node name="HSep1" type="HSeparator" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="TempBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TempRow" type="HBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/TempBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TempIcon" type="TextureRect" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/TempBox/TempRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("9_icon_temp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TempLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/TempBox/TempRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.62, 0.42, 1)
+theme_override_font_sizes/font_size = 18
+text = "Temperatur: -8 °C / +8 °C"
+
+[node name="TempBar" type="ProgressBar" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/TempBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+max_value = 8.0
+show_percentage = false
+
+[node name="OxyBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="OxyRow" type="HBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OxyBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="OxyIcon" type="TextureRect" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OxyBox/OxyRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("10_icon_oxy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OxyLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OxyBox/OxyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.96, 0.58, 1)
+theme_override_font_sizes/font_size = 18
+text = "Sauerstoff: 0 % / 8 %"
+
+[node name="OxyBar" type="ProgressBar" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OxyBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+max_value = 8.0
+show_percentage = false
+
+[node name="OceanBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="OceanRow" type="HBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OceanBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="OceanIcon" type="TextureRect" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OceanBox/OceanRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("11_icon_ocean")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OceanLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OceanBox/OceanRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.45, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Ozeane: 0 / 5"
+
+[node name="OceanBar" type="ProgressBar" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OceanBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+max_value = 5.0
+show_percentage = false
+
+[node name="HSep2" type="HSeparator" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="MilestonesTitle" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 19
+text = "MEILENSTEINE (+3 PKT)"
+horizontal_alignment = 1
+
+[node name="MilestonesBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="OceanBonusLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ozean-Nachbar: +2 MC"
+autowrap_mode = 3
+
+[node name="HSep3" type="HSeparator" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="LegendLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.84, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "Wertung: TW + Wälder + Städte + Engines + Meilensteine"
+autowrap_mode = 3
+
+[node name="MarsStagePanel" type="PanelContainer" parent="GameplayContainer/MainVBox/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="MarsBoardCanvas" type="Control" parent="GameplayContainer/MainVBox/ContentHBox/MarsStagePanel"]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RightPanel" type="PanelContainer" parent="GameplayContainer/MainVBox/ContentHBox"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/ContentHBox/RightPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/RightPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TeamsTitle" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/RightPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 20
+text = "KONZERNE"
+horizontal_alignment = 1
+
+[node name="TeamsScroll" type="ScrollContainer" parent="GameplayContainer/MainVBox/ContentHBox/RightPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TeamsList" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/RightPanel/Margin/VBox/TeamsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BottomPanel" type="PanelContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/BottomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 21
+text = "Alle Teams planen gleichzeitig auf dem Smartphone!"
+autowrap_mode = 3
+max_lines_visible = 2
+
+[node name="BtnContinue" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+custom_minimum_size = Vector2(240, 42)
+layout_mode = 2
+theme_type_variation = &"SmallPrimaryButton"
+text = "AUFLÖSEN"
+
+[node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
+layout_mode = 0
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("8_winner_overlay")]
+visible = false

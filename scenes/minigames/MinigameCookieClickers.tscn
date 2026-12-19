@@ -67,14 +67,15 @@ size_flags_horizontal = 4
 theme_type_variation = &"H3"
 theme_override_constants/line_spacing = 8
 text = "Wenn der Countdown abläuft, tippe so schnell du kannst auf den Cookie!
-Wer nach 15 Sekunden die meisten Klicks hat, gewinnt für sein Team!"
+Wer nach 15 Sekunden die meisten Klicks hat, gewinnt für sein Team!
+Bei Gleichstand auf Platz 1 entscheidet ein Deathmatch zwischen den führenden Teams!"
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="StatusLabel" type="Label" parent="CenterContainer/VBox"]
 layout_mode = 2
 theme_type_variation = &"Highlight"
-text = "Warte auf Spieler..."
+text = "Warte auf Spielende..."
 horizontal_alignment = 1
 
 [node name="PlayersList" type="GridContainer" parent="CenterContainer/VBox"]
@@ -102,6 +103,20 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 32
 text = "WEITER"
+
+[node name="ScoreContainer" type="HBoxContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 100.0
+offset_top = 18.0
+offset_right = -100.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
 
 [node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
 layout_mode = 0

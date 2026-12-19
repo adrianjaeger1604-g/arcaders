@@ -7,18 +7,25 @@ const MinigameResultHelper = preload("res://scripts/minigames/MinigameResultHelp
 @onready var start_btn = $CenterContainer/VBox/StartGameButton
 @onready var close_btn = $CenterContainer/VBox/CloseRoundButton
 @onready var back_btn = $CenterContainer/VBox/BackButton
+@onready var score_container = get_node_or_null("ScoreContainer")
 @onready var pixel_back_btn = get_node_or_null("PixelBackButton")
 @onready var bg_tilemap = get_node_or_null("BackgroundTileMap")
 
 var gameplay_bg: TextureRect = null
 var gameplay_dim: ColorRect = null
 
-var phase = "intro" # intro -> countdown -> play -> end
-var countdown_time = 3.0
-var play_time_left = 15.0
+var phase: String = "intro" # intro -> countdown -> play -> await_final -> end / deathmatch_ready
+var countdown_time: float = 3.0
+var play_time_left: float = 15.0
 
-var player_clicks = {} # Speichert: { player_id: int_click_count }
+var player_clicks: Dictionary = {} # Speichert: { player_id: int_click_count }
 var round_timer: Timer
+
+var is_deathmatch: bool = false
+var deathmatch_round: int = 0
+var deathmatch_teams: Array = []
+var deathmatch_player_ids: Array[int] = []
+var _result_tween: Tween = null
 
 @onready var max_expected_clicks = 120 # Grobe Schätzung für UI-Balkenskalierung
 
@@ -104,12 +111,23 @@ func _connect_buttons_sfx(node: Node):
 		_connect_buttons_sfx(child)
 
 func _on_start_pressed():
+	if phase != "intro" and phase != "deathmatch_ready":
+		return
 	AudioManager.play_music("cookie_clickers")
+	if _result_tween and _result_tween.is_valid():
+		_result_tween.kill()
+		_result_tween = null
 	if pixel_back_btn:
 		pixel_back_btn.visible = true
 	phase = "countdown"
 	countdown_time = 3.0
+	play_time_left = 15.0
 	start_btn.visible = false
+	back_btn.visible = false
+	players_list.visible = false
+	for child in players_list.get_children():
+		child.queue_free()
+
 	status_label.visible = true
 	status_label.text = "3"
 	status_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
@@ -132,22 +150,35 @@ func _on_start_pressed():
 	if gameplay_dim:
 		gameplay_dim.visible = true
 	
-	# Initialisiere alle verbundenen Spieler mit 0 Klicks
+	# Initialisiere teilnehmende Spieler mit 0 Klicks
 	player_clicks.clear()
-	for p_id in NetworkManager.player_sessions.keys():
+	for p_id in _get_eligible_player_ids():
 		player_clicks[p_id] = 0
 	
 	# Handys bereits auf den Keks-Bildschirm schalten, aber DEAKTIVIERT!
-	NetworkManager.broadcast({
+	_send_to_eligible({
 		"type": "state_change",
 		"state": "minigame_cookie_clickers",
 		"enabled": false,
-		"countdown_text": "3"
+		"countdown_text": "3",
+		"remaining_ms": int(round(maxf(0.0, countdown_time) * 1000.0))
 	})
+	if is_deathmatch:
+		_send_inactive_to_eliminated()
+		$CenterContainer/VBox/Title.text = "DEATHMATCH" if deathmatch_round <= 1 else ("DEATHMATCH: RUNDE %d" % deathmatch_round)
+		$CenterContainer/VBox/Title.visible = true
+		$CenterContainer/VBox/Title.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
+		$CenterContainer/VBox/Title.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.95))
+		$CenterContainer/VBox/Title.add_theme_constant_override("outline_size", 12)
+		_update_deathmatch_score_bar()
+	else:
+		$CenterContainer/VBox/Title.visible = false
+		if score_container:
+			score_container.visible = false
+
 	round_timer.start()
 
-	# Intro Explanation Screen Label & Title ausblenden
-	$CenterContainer/VBox/Title.visible = false
+	# Intro Explanation Screen Label ausblenden
 	var inst_box = get_node_or_null("CenterContainer/VBox/InstructionContainer")
 	if inst_box:
 		inst_box.visible = false
@@ -169,9 +200,10 @@ func _on_timer_tick():
 			
 		if new_text != "GO!" and new_text != status_label.text:
 			status_label.text = new_text
-			NetworkManager.broadcast({
+			_send_to_eligible({
 				"type": "cookie_clickers_countdown",
-				"countdown_text": new_text
+				"countdown_text": new_text,
+				"remaining_ms": int(round(maxf(0.0, countdown_time) * 1000.0))
 			})
 		elif new_text == "GO!" and phase == "countdown":
 			phase = "play"
@@ -180,8 +212,8 @@ func _on_timer_tick():
 			status_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.2))
 			status_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
 			
-			# Jetzt die Handys freischalten
-			NetworkManager.broadcast({
+			# Jetzt die teilnehmenden Handys freischalten
+			_send_to_eligible({
 				"type": "state_change",
 				"state": "minigame_cookie_clickers",
 				"enabled": true,
@@ -206,7 +238,7 @@ func _on_timer_tick():
 			status_label.text = "STOP!"
 			
 			# Sofort Handys sperren und zur finalen Klick-Übermittlung auffordern
-			NetworkManager.broadcast({
+			_send_to_eligible({
 				"type": "state_change",
 				"state": "minigame_cookie_clickers",
 				"enabled": false,
@@ -227,17 +259,20 @@ func _on_message_received(player_id, data):
 		"cookie_clickers_click", "tip_fast_click", "cookie_clicker_click", "coockie_clickers_click",
 		"cookie_clickers_clicks_batch", "tip_fast_clicks_batch", "cookie_clicker_clicks_batch", "coockie_clickers_clicks_batch"
 	]
-	if is_click_msg and (phase == "play" or phase == "await_final" or phase == "end"):
-		if not player_clicks.has(player_id):
-			player_clicks[player_id] = 0
+	if is_click_msg and (phase == "play" or phase == "await_final"):
+		var pid: int = int(player_id)
+		if not _is_player_eligible(pid):
+			return
+		if not player_clicks.has(pid):
+			player_clicks[pid] = 0
 			
 		if data.has("total_clicks"):
 			var tot = int(data.get("total_clicks", 0))
-			if tot > player_clicks[player_id]:
-				player_clicks[player_id] = tot
+			if tot > player_clicks[pid]:
+				player_clicks[pid] = tot
 		else:
 			var clicks_delta = int(data.get("clicks", 1))
-			player_clicks[player_id] += clicks_delta
+			player_clicks[pid] += clicks_delta
 
 func _update_player_ui(p_id, text_to_show):
 	var node_name = "Player_" + str(p_id)
@@ -260,12 +295,125 @@ func _get_player_id(player_dict: Dictionary) -> int:
 			return int(pid)
 	return -1
 
+func _get_team_for_player(p_id: int) -> Dictionary:
+	for team in NetworkManager.computed_teams:
+		for player in team.get("players", []):
+			if _get_player_id(player) == p_id:
+				return team
+	return {}
+
+func _is_player_eligible(p_id: int) -> bool:
+	if not is_deathmatch:
+		return true
+	return p_id in deathmatch_player_ids
+
+func _get_eligible_player_ids() -> Array[int]:
+	var ids: Array[int] = []
+	if not is_deathmatch:
+		for raw_pid in NetworkManager.player_sessions.keys():
+			ids.append(int(raw_pid))
+		return ids
+	for pid in deathmatch_player_ids:
+		if NetworkManager.player_sessions.has(pid):
+			ids.append(pid)
+	return ids
+
+func _send_to_eligible(payload: Dictionary):
+	if not is_deathmatch:
+		NetworkManager.broadcast(payload)
+		return
+	for pid in _get_eligible_player_ids():
+		NetworkManager.send_to_player(pid, payload)
+
+func _send_inactive_to_eliminated():
+	if not is_deathmatch:
+		return
+	for raw_pid in NetworkManager.player_sessions.keys():
+		var pid: int = int(raw_pid)
+		if not _is_player_eligible(pid):
+			NetworkManager.send_to_player(pid, {
+				"type": "state_change",
+				"state": "inactive",
+				"title": "DEATHMATCH",
+				"message": "Deathmatch! Nur die führenden Teams spielen um den Sieg."
+			})
+
+func _update_deathmatch_score_bar():
+	if not score_container:
+		return
+	for child in score_container.get_children():
+		child.queue_free()
+	if not is_deathmatch or NetworkManager.computed_teams.is_empty():
+		score_container.visible = false
+		return
+	score_container.visible = true
+
+	var dm_names: Array[String] = []
+	for t in deathmatch_teams:
+		dm_names.append(str(t.get("name", "")))
+
+	for team in NetworkManager.computed_teams:
+		var t_name: String = str(team.get("name", "Team"))
+		var t_col: Color = team.get("color", Color.WHITE)
+		var in_dm: bool = t_name in dm_names
+
+		var badge: PanelContainer = PanelContainer.new()
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
+		style.border_color = t_col
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(8)
+		style.content_margin_left = 14.0
+		style.content_margin_right = 14.0
+		style.content_margin_top = 6.0
+		style.content_margin_bottom = 6.0
+		badge.add_theme_stylebox_override("panel", style)
+
+		var hbox: HBoxContainer = HBoxContainer.new()
+		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hbox.add_theme_constant_override("separation", 8)
+		badge.add_child(hbox)
+
+		var dot: ColorRect = ColorRect.new()
+		dot.custom_minimum_size = Vector2(14, 14)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dot.color = t_col
+		hbox.add_child(dot)
+
+		var name_lbl: Label = Label.new()
+		name_lbl.text = t_name
+		name_lbl.add_theme_font_size_override("font_size", 18)
+		name_lbl.add_theme_color_override("font_color", t_col)
+		hbox.add_child(name_lbl)
+
+		var sep: Label = Label.new()
+		sep.text = "|"
+		sep.add_theme_font_size_override("font_size", 18)
+		sep.add_theme_color_override("font_color", Color(0.55, 0.6, 0.7))
+		hbox.add_child(sep)
+
+		var status_lbl: Label = Label.new()
+		status_lbl.text = "IM DEATHMATCH" if in_dm else "RAUS"
+		status_lbl.add_theme_font_size_override("font_size", 18)
+		status_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35) if in_dm else Color(0.75, 0.78, 0.85))
+		hbox.add_child(status_lbl)
+
+		if not in_dm:
+			badge.modulate = Color(0.4, 0.4, 0.4, 0.45)
+
+		score_container.add_child(badge)
+
 func _end_game():
-	$CenterContainer/VBox/Title.text = "Ergebnis"
+	$CenterContainer/VBox/Title.text = "Deathmatch Ergebnis" if is_deathmatch else "Ergebnis"
 	$CenterContainer/VBox/Title.visible = true
+	$CenterContainer/VBox/Title.remove_theme_color_override("font_color")
 	$CenterContainer/VBox/Title.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.95))
 	$CenterContainer/VBox/Title.add_theme_constant_override("outline_size", 12)
 	players_list.visible = true
+	if is_deathmatch:
+		_update_deathmatch_score_bar()
 	
 	var inst_box = get_node_or_null("CenterContainer/VBox/InstructionContainer")
 	if inst_box:
@@ -284,28 +432,30 @@ func _end_game():
 	status_label.add_theme_constant_override("shadow_offset_x", 0)
 	status_label.add_theme_constant_override("shadow_offset_y", 0)
 	close_btn.visible = false
-	back_btn.visible = true
-	
-	# Sage den Handys, dass sie warten sollen
-	NetworkManager.broadcast({
-		"type": "state_change",
-		"state": "waiting"
-	})
+	back_btn.visible = false
+	start_btn.visible = false
 	
 	if player_clicks.is_empty():
+		NetworkManager.broadcast({
+			"type": "state_change",
+			"state": "waiting"
+		})
 		status_label.text = "Niemand hat teilgenommen!"
 		status_label.modulate.a = 1.0
+		back_btn.visible = true
 		return
 		
-	# Finde den Gewinner (Meiste Klicks)
-	var best_player_id = -1
-	var best_clicks = -1
-	
+	# Finde alle Bestplatzierten (Meiste Klicks)
+	var best_clicks: int = -1
 	for p_id in player_clicks:
-		var clicks = player_clicks[p_id]
+		var clicks: int = int(player_clicks[p_id])
 		if clicks > best_clicks:
 			best_clicks = clicks
-			best_player_id = p_id
+			
+	var top_player_ids: Array[int] = []
+	for p_id in player_clicks:
+		if int(player_clicks[p_id]) == best_clicks:
+			top_player_ids.append(int(p_id))
 			
 	# Update max_expected für Balkenskalierung
 	max_expected_clicks = max(10, best_clicks)
@@ -317,7 +467,7 @@ func _end_game():
 	# Zeige animierte Balken (Wie im Leaderboard)
 	var sorted_players = []
 	for p_id in player_clicks:
-		sorted_players.append({"id": p_id, "clicks": player_clicks[p_id]})
+		sorted_players.append({"id": int(p_id), "clicks": int(player_clicks[p_id])})
 		
 	# Spieler in Join-Reihenfolge anzeigen (nicht nach Klicks sortieren,
 	# damit man nicht vorab sieht, wer gewonnen hat!)
@@ -328,30 +478,108 @@ func _end_game():
 	players_list.add_theme_constant_override("v_separation", 16)
 	players_list.add_theme_constant_override("h_separation", 36 if players_list.columns == 2 else 20)
 	
-	var max_expected_clicks = max(1, best_clicks)
+	var bar_max_clicks: int = max(1, best_clicks)
+	
+	# Führende Teams bestimmen
+	var tied_teams: Array = []
+	var tied_team_names: Array[String] = []
+	for pid in top_player_ids:
+		var t_dict: Dictionary = _get_team_for_player(pid)
+		if not t_dict.is_empty():
+			var t_name: String = str(t_dict.get("name", ""))
+			if not (t_name in tied_team_names):
+				tied_team_names.append(t_name)
+				tied_teams.append(t_dict)
+				
+	var is_tie: bool = false
+	if not NetworkManager.computed_teams.is_empty():
+		is_tie = tied_teams.size() > 1
+	else:
+		is_tie = top_player_ids.size() > 1
 		
 	# Aufsteigender Spannungs-Sound synchron zu den Balken
 	if best_clicks > 0:
 		AudioManager.play_rising_sfx(MinigameResultHelper.RISE_DURATION)
 	
-	var i = 0
+	var i: int = 0
 	for p_data in sorted_players:
-		_create_result_bar(p_data["id"], p_data["clicks"], i, best_player_id, max_expected_clicks)
+		var should_celebrate: bool = (not is_tie) and (int(p_data["id"]) in top_player_ids)
+		_create_result_bar(int(p_data["id"]), int(p_data["clicks"]), i, should_celebrate, bar_max_clicks)
 		i += 1
+		
+	var reveal_delay: float = (MinigameResultHelper.RISE_DURATION + 0.1) if best_clicks > 0 else 0.4
+	if _result_tween and _result_tween.is_valid():
+		_result_tween.kill()
+		
+	if is_tie:
+		# Gleichstand auf Platz 1: Deathmatch vorbereiten
+		phase = "deathmatch_ready"
+		is_deathmatch = true
+		deathmatch_round += 1
+		deathmatch_teams = tied_teams
+		deathmatch_player_ids.clear()
+		if not tied_teams.is_empty():
+			for t in tied_teams:
+				for p in t.get("players", []):
+					var member_id: int = _get_player_id(p)
+					if member_id != -1 and not (member_id in deathmatch_player_ids):
+						deathmatch_player_ids.append(member_id)
+		else:
+			for pid in top_player_ids:
+				deathmatch_player_ids.append(pid)
+				
+		# Handys im Status halten: Teilnehmer warten auf Start, Ausgeschiedene direkt sperren
+		_send_to_eligible({
+			"type": "state_change",
+			"state": "waiting",
+			"title": "DEATHMATCH",
+			"message": "Gleichstand! Gleich startet das Deathmatch."
+		})
+		_send_inactive_to_eliminated()
+		
+		var display_tied: Array[String] = []
+		if not tied_team_names.is_empty():
+			display_tied = tied_team_names
+		else:
+			for pid in top_player_ids:
+				if NetworkManager.player_sessions.has(pid):
+					display_tied.append(str(NetworkManager.player_sessions[pid].get("name", "Spieler")))
+				else:
+					display_tied.append("Spieler %d" % pid)
+					
+		status_label.text = "GLEICHSTAND! DEATHMATCH: %s (%d Klicks)" % [", ".join(display_tied), best_clicks]
+		status_label.add_theme_font_size_override("font_size", 34)
+		status_label.add_theme_color_override("font_color", Color(1.0, 0.38, 0.38))
+		status_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
+		status_label.add_theme_constant_override("outline_size", 10)
+		status_label.modulate = Color(1.0, 1.0, 1.0, 0.0)
+		start_btn.text = "DEATHMATCH STARTEN"
+		start_btn.visible = false
+		
+		_result_tween = create_tween()
+		_result_tween.tween_interval(reveal_delay)
+		_result_tween.tween_callback(func():
+			AudioManager.play_sfx("timer_tick")
+			_update_deathmatch_score_bar()
+			start_btn.visible = true
+		)
+		_result_tween.tween_property(status_label, "modulate:a", 1.0, 0.4)
+		return
+		
+	# Eindeutiges Gewinner-Team ermittelt
+	NetworkManager.broadcast({
+		"type": "state_change",
+		"state": "waiting"
+	})
 	
-	# Gewinner-Team bestimmen
-	var winning_team = null
-	for team in NetworkManager.computed_teams:
-		for player in team.get("players", []):
-			if _get_player_id(player) == best_player_id:
-				winning_team = team
-				break
-		if winning_team != null:
-			break
-			
+	var winning_team = tied_teams[0] if not tied_teams.is_empty() else null
 	if winning_team != null:
-		var p_name = NetworkManager.player_sessions[best_player_id]["name"]
-		status_label.text = "Gewinner: " + p_name + " (" + winning_team["name"] + ") mit " + str(best_clicks) + " Klicks!"
+		var winner_names: Array[String] = []
+		for pid in top_player_ids:
+			if NetworkManager.player_sessions.has(pid):
+				winner_names.append(str(NetworkManager.player_sessions[pid].get("name", "Spieler")))
+		var p_name_str: String = " & ".join(winner_names) if not winner_names.is_empty() else str(winning_team.get("name", "Team"))
+		status_label.text = "Gewinner: %s (%s) mit %d Klicks!" % [p_name_str, str(winning_team["name"]), best_clicks]
 		status_label.add_theme_font_size_override("font_size", 38)
 		status_label.add_theme_color_override("font_color", winning_team["color"])
 		status_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
@@ -366,16 +594,17 @@ func _end_game():
 		# Verstecke das Label initial, um es am Ende der Animation einzublenden (in reiner Teamfarbe ohne Farbstich)
 		status_label.modulate = Color(1.0, 1.0, 1.0, 0.0)
 		
-		var win_tween = create_tween()
-		win_tween.tween_interval(MinigameResultHelper.RISE_DURATION + 0.1)
-		win_tween.tween_callback(func(): 
+		_result_tween = create_tween()
+		_result_tween.tween_interval(reveal_delay)
+		_result_tween.tween_callback(func(): 
 			AudioManager.play_sfx("confetti-pop-sound-effect")
 			if winning_team.has("players"):
 				for p in winning_team["players"]:
 					if p.has("character"):
 						AudioManager.play_character_sfx(p["character"], "win")
+			back_btn.visible = true
 		)
-		win_tween.tween_property(status_label, "modulate:a", 1.0, 0.4)
+		_result_tween.tween_property(status_label, "modulate:a", 1.0, 0.4)
 		
 		# Punkt an das Team vergeben
 		if NetworkManager.current_minigame_index != -1:
@@ -396,10 +625,15 @@ func _end_game():
 					
 			print("Minigame " + str(NetworkManager.current_minigame_index) + " gewonnen von " + winning_team["name"] + " (+" + str(points) + " Punkte)")
 	else:
-		status_label.text = "Kein Gewinner-Team ermittelt?"
+		var solo_pid: int = top_player_ids[0] if not top_player_ids.is_empty() else -1
+		if solo_pid != -1 and NetworkManager.player_sessions.has(solo_pid):
+			status_label.text = "Gewinner: %s mit %d Klicks!" % [str(NetworkManager.player_sessions[solo_pid].get("name", "Spieler")), best_clicks]
+		else:
+			status_label.text = "Kein Gewinner-Team ermittelt?"
 		status_label.modulate.a = 1.0
+		back_btn.visible = true
 
-func _create_result_bar(p_id: int, clicks: int, index: int, best_id: int, max_expected_clicks: int):
+func _create_result_bar(p_id: int, clicks: int, index: int, should_celebrate: bool, max_val: int):
 	var p_name = NetworkManager.player_sessions[p_id]["name"] if NetworkManager.player_sessions.has(p_id) else "Unbekannt"
 	var team_color = MinigameResultHelper.get_player_team_color(p_id)
 	var is_two_cols = players_list.columns == 2
@@ -456,7 +690,7 @@ func _create_result_bar(p_id: int, clicks: int, index: int, best_id: int, max_ex
 	row.add_child(left_box)
 	
 	# Styled Progress Bar in Teamfarbe
-	var bar_data = MinigameResultHelper.create_styled_bar(max_expected_clicks, team_color, Vector2(bar_w, 40))
+	var bar_data = MinigameResultHelper.create_styled_bar(max_val, team_color, Vector2(bar_w, 40))
 	var bar = bar_data["bar"]
 	var score_label = bar_data["label"]
 	score_label.text = "0 Klicks"
@@ -472,7 +706,7 @@ func _create_result_bar(p_id: int, clicks: int, index: int, best_id: int, max_ex
 	players_list.add_child(row)
 	
 	# Balken-Animation (alle starten synchron und steigen gleich schnell)
-	var duration = MinigameResultHelper.RISE_DURATION * (float(clicks) / float(max_expected_clicks))
+	var duration = MinigameResultHelper.RISE_DURATION * (float(clicks) / float(max_val))
 	if clicks > 0:
 		var tween = create_tween().set_parallel(true)
 		tween.tween_property(bar, "value", float(clicks), duration).set_trans(Tween.TRANS_LINEAR)
@@ -486,7 +720,7 @@ func _create_result_bar(p_id: int, clicks: int, index: int, best_id: int, max_ex
 		pop.tween_property(bar, "scale", Vector2.ONE, 0.15)
 	
 	# Gewinner-Sprung (ohne Pokal!)
-	if p_id == best_id:
+	if should_celebrate:
 		var t = create_tween()
 		t.tween_interval(duration + 0.1)
 		t.tween_callback(func(): MinigameResultHelper.celebrate_winner(char_icon, character_name))
@@ -505,6 +739,14 @@ func _on_back_pressed():
 		tree.change_scene_to_file("res://scenes/MainBoard.tscn")
 
 func _on_client_reconnected(p_id: int, p_name: String):
+	if is_deathmatch and not _is_player_eligible(p_id):
+		NetworkManager.send_to_player(p_id, {
+			"type": "state_change",
+			"state": "inactive",
+			"title": "DEATHMATCH",
+			"message": "Deathmatch! Nur die führenden Teams spielen um den Sieg."
+		})
+		return
 	# Wenn ein Spieler während des Klickens wiederverbindet, schicken wir ihn direkt wieder auf den Klick-Bildschirm!
 	if phase == "play":
 		NetworkManager.send_to_player(p_id, {
@@ -519,7 +761,15 @@ func _on_client_reconnected(p_id: int, p_name: String):
 			"type": "state_change",
 			"state": "minigame_cookie_clickers",
 			"enabled": false,
-			"countdown_text": current_text
+			"countdown_text": current_text,
+			"remaining_ms": int(round(maxf(0.0, countdown_time) * 1000.0))
+		})
+	elif phase == "deathmatch_ready":
+		NetworkManager.send_to_player(p_id, {
+			"type": "state_change",
+			"state": "waiting",
+			"title": "DEATHMATCH",
+			"message": "Gleichstand! Gleich startet das Deathmatch."
 		})
 	else:
 		NetworkManager.send_to_player(p_id, {

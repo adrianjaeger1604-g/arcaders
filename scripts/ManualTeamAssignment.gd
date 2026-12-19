@@ -1,6 +1,6 @@
 extends Control
 
-@onready var teams_container: HFlowContainer = $CenterContainer/VBox/ScrollContainer/TeamsContainer
+@onready var teams_container: HFlowContainer = $CenterContainer/VBox/TeamsContainer
 @onready var confirm_button: Button = $CenterContainer/VBox/ConfirmButton
 @onready var status_label: Label = $CenterContainer/VBox/StatusLabel
 @onready var team_count_label: Label = $CenterContainer/VBox/ControlsBar/TeamCountLabel
@@ -33,13 +33,7 @@ func _ready():
 	
 	var bg_tilemap = get_node_or_null("BackgroundTileMap")
 	if bg_tilemap:
-		bg_tilemap.visible = false
-	var gameplay_bg = get_node_or_null("GameplayBG")
-	if gameplay_bg:
-		if not gameplay_bg.texture:
-			gameplay_bg.texture = load("res://assets/quiz/qualifikationsquiz_bg.jpg")
-		gameplay_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		gameplay_bg.visible = true
+		bg_tilemap.visible = true
 	
 	_load_players()
 	
@@ -373,14 +367,7 @@ func _update_selection_styles():
 		var is_sel = (selected_slot != null and selected_slot["team"] == node.team_idx and selected_slot["slot"] == node.slot_idx)
 		node.set_selected(is_sel)
 		
-	if selected_slot != null:
-		var sel_p = team_slots[selected_slot["team"]][selected_slot["slot"]]
-		var p_name = sel_p.get("name", "Spieler") if sel_p != null else "Spieler"
-		status_label.text = "'%s' ausgewählt: Klicke auf einen anderen Spieler zum Tauschen!" % p_name
-		status_label.modulate = Color(1.0, 0.9, 0.35, 1.0)
-		status_label.visible = true
-	else:
-		_validate_teams()
+	_validate_teams()
 
 func _create_team_card(t_idx: int, t_def: Dictionary) -> Control:
 	var panel = TeamDropCard.new()
@@ -559,6 +546,7 @@ func _on_confirm_pressed():
 		if not team_data["players"].is_empty():
 			NetworkManager.computed_teams.append(team_data)
 			
+	NetworkManager.sync_team_colors_to_players()
 	print("Manuelle Teamauswahl abgeschlossen. Erstellte Teams: ", NetworkManager.computed_teams.size())
 	print("Wechsle nun zum Qualifikationsquiz zur Punkte-Ermittlung...")
 	var tree = get_tree()

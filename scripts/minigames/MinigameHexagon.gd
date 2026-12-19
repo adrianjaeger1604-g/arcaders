@@ -35,6 +35,7 @@ const TRIPLETS = [
 
 enum GamePhase {
 	INTRO,
+	COUNTDOWN,
 	MEMORIZE,
 	QUIZ,
 	REVEAL,
@@ -53,6 +54,10 @@ var valid_triplets_for_target: Array = [] # Alle Triplets, die die Zielsumme erg
 var found_triplets: Array = [] # Gefundene Triplets: [{"triplet": [a,b,c], "team_name": "...", "color": Color, "letters": "...", "calc": "..."}]
 
 # Timer
+const COUNTDOWN_DURATION: float = 3.0
+var countdown_timer: float = COUNTDOWN_DURATION
+var countdown_text: String = "3"
+var _countdown_tween: Tween = null
 var memorize_time_left: float = 60.0
 var inactivity_time_left: float = 30.0
 var is_inactivity_timer_running: bool = false
@@ -93,6 +98,7 @@ var hovered_hex_idx: int = -1
 @onready var board_area = $BoardArea
 @onready var round_label = $BoardArea/RoundLabel
 @onready var board_canvas = $BoardArea/BoardContainer/HexCanvas
+@onready var countdown_label = get_node_or_null("BoardArea/CountdownLabel")
 
 # Rechte Spalte (Sidepanel)
 @onready var right_panel = $RightPanel
@@ -159,6 +165,8 @@ func _ready():
 	top_header.visible = false
 	if winner_overlay:
 		winner_overlay.visible = false
+	if countdown_label:
+		countdown_label.visible = false
 	if pixel_back_btn:
 		pixel_back_btn.visible = true
 	_setup_intro_scroll()
@@ -169,6 +177,14 @@ func _ready():
 		"state": "waiting",
 		"message": "Erkläre die Regeln... Warten auf Start."
 	})
+
+func _exit_tree():
+	if _countdown_tween and _countdown_tween.is_valid():
+		_countdown_tween.kill()
+	if NetworkManager.message_received.is_connected(_on_network_message):
+		NetworkManager.message_received.disconnect(_on_network_message)
+	if NetworkManager.client_connected.is_connected(_on_client_connected):
+		NetworkManager.client_connected.disconnect(_on_client_connected)
 
 func _setup_intro_scroll():
 	var scroll_area = get_node_or_null("IntroContainer/VBox/ScrollArea")
@@ -228,6 +244,20 @@ func _connect_buttons_sfx(node: Node):
 		_connect_buttons_sfx(child)
 
 func _process(delta):
+	if current_phase == GamePhase.COUNTDOWN:
+		countdown_timer -= delta
+		var next_txt: String = "3"
+		if countdown_timer <= 1.0:
+			next_txt = "1"
+		elif countdown_timer <= 2.0:
+			next_txt = "2"
+		if next_txt != countdown_text and countdown_timer > 0.0:
+			countdown_text = next_txt
+			_animate_countdown_pop(countdown_text, Color(1.0, 0.85, 0.25, 1.0))
+		if countdown_timer <= 0.0:
+			_begin_memorize_phase()
+		return
+
 	if current_phase == GamePhase.MEMORIZE:
 		var prev_sec = int(ceil(memorize_time_left))
 		memorize_time_left -= delta
@@ -325,9 +355,32 @@ func _on_start_game_pressed():
 	is_practice_round = true
 	_start_round(0)
 
+func _animate_countdown_pop(txt: String, col: Color, auto_hide: bool = false):
+	if not countdown_label:
+		return
+	countdown_label.text = txt
+	countdown_label.add_theme_color_override("font_color", col)
+	countdown_label.visible = true
+	countdown_label.modulate.a = 1.0
+	countdown_label.scale = Vector2(1.45, 1.45)
+	countdown_label.pivot_offset = countdown_label.size * 0.5
+	if _countdown_tween and _countdown_tween.is_valid():
+		_countdown_tween.kill()
+	_countdown_tween = create_tween()
+	if auto_hide:
+		_countdown_tween.tween_property(countdown_label, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_countdown_tween.tween_property(countdown_label, "modulate:a", 0.0, 0.22)
+		_countdown_tween.tween_callback(func():
+			if is_instance_valid(countdown_label):
+				countdown_label.visible = false
+				countdown_label.modulate.a = 1.0
+		)
+	else:
+		_countdown_tween.tween_property(countdown_label, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
 func _start_round(round_idx: int):
 	current_round = round_idx
-	current_phase = GamePhase.MEMORIZE
+	current_phase = GamePhase.COUNTDOWN
 	
 	if winner_overlay:
 		winner_overlay.visible = false
@@ -335,6 +388,7 @@ func _start_round(round_idx: int):
 	highlighted_solution_triplet.clear()
 	selected_hex_indices.clear()
 	found_triplets.clear()
+	hovered_hex_idx = -1
 	buzzed_player_id = -1
 	buzzer_active = false
 	is_inactivity_timer_running = false
@@ -344,6 +398,8 @@ func _start_round(round_idx: int):
 	
 	memorize_time_left = 60.0
 	inactivity_time_left = 30.0
+	countdown_timer = COUNTDOWN_DURATION
+	countdown_text = "3"
 	
 	if is_deathmatch:
 		if deathmatch_round <= 1:
@@ -357,7 +413,65 @@ func _start_round(round_idx: int):
 	else:
 		round_label.text = "Runde %d / %d" % [current_round, MAX_ROUNDS]
 		round_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
-		
+	
+	# Hexagon erst nach dem Countdown aufdecken
+	board_canvas.visible = false
+	timer_container.visible = false
+	if skip_timer_container:
+		skip_timer_container.visible = false
+	if btn_skip_timer:
+		btn_skip_timer.visible = false
+	
+	if right_panel:
+		right_panel.visible = false
+	target_sum_card.visible = false
+	buzzer_card.visible = false
+	gm_selection_card.visible = false
+	btn_end_round.visible = false
+	btn_next_round.visible = false
+	if bottom_bar:
+		bottom_bar.visible = true
+	if is_deathmatch:
+		feedback_label.text = "DEATHMATCH startet gleich! Macht euch bereit!"
+		feedback_label.modulate = Color(1.0, 0.35, 0.35)
+	elif is_practice_round:
+		feedback_label.text = "Testrunde startet gleich! Macht euch bereit!"
+		feedback_label.modulate = Color(1.0, 0.85, 0.3)
+	else:
+		feedback_label.text = "Runde %d startet gleich! Macht euch bereit!" % current_round
+		feedback_label.modulate = Color(1.0, 0.9, 0.5)
+	
+	_update_letter_slots_ui()
+	_update_team_scores_ui()
+	
+	AudioManager.play_sfx("countdown_321go")
+	_animate_countdown_pop("3", Color(1.0, 0.85, 0.25, 1.0))
+	
+	# Handys über den Countdown informieren (nicht-spielende Teams beim Deathmatch inaktiv halten)
+	for pid in NetworkManager.player_sessions.keys():
+		var p_team = _get_team_for_player(pid)
+		if is_deathmatch and not _is_team_in_deathmatch(p_team):
+			NetworkManager.send_to_player(pid, {
+				"type": "state_change",
+				"state": "inactive",
+				"title": "DEATHMATCH",
+				"message": "Deathmatch! Nur die führenden Teams spielen um den Sieg."
+			})
+		else:
+			NetworkManager.send_to_player(pid, {
+				"type": "state_change",
+				"state": "waiting",
+				"title": "DEATHMATCH" if is_deathmatch else "Bereit machen!",
+				"message": "Countdown läuft! Gleich erscheint das Hexagon."
+			})
+
+func _begin_memorize_phase():
+	current_phase = GamePhase.MEMORIZE
+	memorize_time_left = 60.0
+	
+	board_canvas.visible = true
+	board_canvas.queue_redraw()
+	
 	timer_container.visible = true
 	timer_desc.text = "Merkzeit:"
 	_update_memorize_timer_ui()
@@ -371,11 +485,6 @@ func _start_round(round_idx: int):
 		right_panel.visible = false
 	if bottom_bar:
 		bottom_bar.visible = false
-	target_sum_card.visible = false
-	buzzer_card.visible = false
-	gm_selection_card.visible = false
-	btn_end_round.visible = false
-	btn_next_round.visible = false
 	if is_deathmatch:
 		var dm_names = []
 		for t in deathmatch_active_teams:
@@ -389,9 +498,7 @@ func _start_round(round_idx: int):
 		feedback_label.text = "Merke dir die Zahlen im Hexagon! (60 Sekunden Zeit)"
 		feedback_label.modulate = Color(1.0, 0.9, 0.5)
 	
-	_update_letter_slots_ui()
-	_update_team_scores_ui()
-	board_canvas.queue_redraw()
+	_animate_countdown_pop("GO!", Color(0.45, 1.0, 0.55, 1.0), true)
 	
 	# Handys informieren (nicht-spielende Teams beim Deathmatch inaktiv schalten)
 	for pid in NetworkManager.player_sessions.keys():
@@ -469,6 +576,12 @@ func _on_skip_memorize_pressed():
 
 func _start_quiz_phase():
 	current_phase = GamePhase.QUIZ
+	if _countdown_tween and _countdown_tween.is_valid():
+		_countdown_tween.kill()
+	if countdown_label:
+		countdown_label.visible = false
+	if board_canvas:
+		board_canvas.visible = true
 	if skip_timer_container:
 		skip_timer_container.visible = false
 	if btn_skip_timer:
@@ -491,7 +604,7 @@ func _start_quiz_phase():
 	gm_selection_card.visible = true
 	reveal_card.visible = false
 	btn_end_round.visible = true
-	btn_end_round.text = "RUNDE BEENDEN"
+	btn_end_round.text = "Runde beenden"
 	btn_next_round.visible = false
 	
 	_reset_buzzer_state()
@@ -593,7 +706,14 @@ func _on_client_connected(player_id: int, _player_name: String = ""):
 		})
 		return
 		
-	if current_phase == GamePhase.QUIZ and buzzer_active:
+	if current_phase == GamePhase.COUNTDOWN:
+		NetworkManager.send_to_player(player_id, {
+			"type": "state_change",
+			"state": "waiting",
+			"title": "DEATHMATCH" if is_deathmatch else "Bereit machen!",
+			"message": "Countdown läuft! Gleich erscheint das Hexagon."
+		})
+	elif current_phase == GamePhase.QUIZ and buzzer_active:
 		NetworkManager.send_to_player(player_id, {
 			"type": "state_change",
 			"state": "buzzer",
@@ -664,6 +784,8 @@ func _handle_buzz(player_id: int):
 	})
 
 func _on_hex_canvas_gui_input(event: InputEvent):
+	if current_phase == GamePhase.COUNTDOWN or current_phase == GamePhase.INTRO:
+		return
 	if event is InputEventMouseMotion:
 		var local_mouse = event.position - (board_canvas.size * 0.5)
 		var prev_hover = hovered_hex_idx
@@ -857,6 +979,12 @@ func _delayed_reset_buzzer():
 
 func _end_round_to_reveal():
 	current_phase = GamePhase.REVEAL
+	if _countdown_tween and _countdown_tween.is_valid():
+		_countdown_tween.kill()
+	if countdown_label:
+		countdown_label.visible = false
+	if board_canvas:
+		board_canvas.visible = true
 	is_inactivity_timer_running = false
 	buzzer_active = false
 	
@@ -978,6 +1106,12 @@ func _start_deathmatch_round(leading_teams: Array):
 
 func _show_victory_podium():
 	current_phase = GamePhase.VICTORY
+	if _countdown_tween and _countdown_tween.is_valid():
+		_countdown_tween.kill()
+	if countdown_label:
+		countdown_label.visible = false
+	if board_canvas:
+		board_canvas.visible = true
 	
 	# Gewinner ermitteln (höchste Punktzahl, Minuspunkte sortieren korrekt)
 	var sorted_teams = teams_cache.duplicate()
@@ -1036,6 +1170,8 @@ func _on_back_pressed():
 # ==============================================================================
 
 func _on_hex_canvas_draw():
+	if current_phase == GamePhase.INTRO or current_phase == GamePhase.COUNTDOWN:
+		return
 	if hex_positions.is_empty():
 		return
 		

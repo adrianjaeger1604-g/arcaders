@@ -1,0 +1,21 @@
+Kategorie: Spotify monatliche Hörer (weltweit)
+Erlaubte Formate: .png, .jpg, .jpeg, .webp
+Alphabetische Liste der 17 Dateinamen (ohne Dateiendung):
+
+abba (ABBA)
+apache_207 (Apache 207)
+billie_eilish (Billie Eilish)
+bruno_mars (Bruno Mars)
+coldplay (Coldplay)
+ed_sheeran (Ed Sheeran)
+elvis_presley (Elvis Presley)
+hans_zimmer (Hans Zimmer)
+helene_fischer (Helene Fischer)
+michael_jackson (Michael Jackson)
+mozart (Wolfgang Amadeus Mozart)
+nirvana (Nirvana)
+queen (Queen)
+rammstein (Rammstein)
+sia (Sia)
+taylor_swift (Taylor Swift)
+the_weeknd (The Weeknd)

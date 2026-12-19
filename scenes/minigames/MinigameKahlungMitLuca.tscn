@@ -1,0 +1,500 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameKahlungMitLuca.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="3_tileset"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="4_bg"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="5_btn"]
+[ext_resource type="PackedScene" uid="uid://b2x7m8qaq4k1s" path="res://scenes/ui/SecondaryButton.tscn" id="6_sec_btn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="7_back"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="8_panel_side"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7naq1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="9_winner_overlay"]
+[ext_resource type="Texture2D" path="res://assets/minigames/kahlung_mit_luca/kahlung_mit_luca_bg.jpg" id="10_gameplay_bg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_video_frame"]
+bg_color = Color(0.05, 0.06, 0.1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.831373, 0.686275, 0.215686, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+anti_aliasing = false
+
+[node name="MinigameKahlungMitLuca" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="BackgroundColor" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.09, 0.14, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("3_tileset")
+format = 2
+script = ExtResource("4_bg")
+
+[node name="gameplay_bg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_gameplay_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="gameplay_dim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.03, 0.02, 0.42)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Kahlung mit Luca"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Ziel des Spiels:
+Es werden Kochvideos im Querformat abgespielt. Erkennt so schnell wie möglich, welches Gericht gekocht wird!
+
+2. Buzzern und Raten:
+Sobald ihr wisst, was gekocht wird, drückt den Buzzer auf eurem Smartphone. Das Video pausiert sofort und wird durch einen Sichtschutz verdeckt.
+
+3. Richtige Antwort:
+Nennt ihr das richtige Gericht, vergibt der Spielleiter einen Punkt an euer Team und löst die Runde auf.
+
+4. Falsche Antwort:
+Liegt ihr falsch, wird der Buzzer eures Teams für dieses Video gesperrt und das Video läuft weiter. Haben alle Teams falsch geraten, werden alle Buzzer wieder freigeschaltet.
+
+5. Punktesystem und Sieg:
+Jedes richtig erkannte Gericht gibt +1 Punkt. Das Team, das zuerst 3 Punkte erreicht, gewinnt das Minispiel!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+text = "SPIEL STARTEN"
+
+[node name="GameplayContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 24
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TopHeader" type="HBoxContainer" parent="GameplayContainer/MainVBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/MainVBox/TopHeader"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="CenterBoard" type="VBoxContainer" parent="GameplayContainer/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RoundLabel" type="Label" parent="GameplayContainer/MainVBox/CenterBoard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
+text = "VIDEO 1"
+horizontal_alignment = 1
+
+[node name="SolutionLabel" type="Label" parent="GameplayContainer/MainVBox/CenterBoard"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 44
+text = "Was wird hier gekocht?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="VideoFrame" type="PanelContainer" parent="GameplayContainer/MainVBox/CenterBoard"]
+clip_contents = true
+custom_minimum_size = Vector2(1184, 666)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_video_frame")
+
+[node name="ClipArea" type="Control" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="AspectContainer" type="AspectRatioContainer" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+ratio = 1.7778
+stretch_mode = 2
+
+[node name="LastFrameRect" type="TextureRect" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/AspectContainer"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VideoPlayer" type="VideoStreamPlayer" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/AspectContainer"]
+layout_mode = 2
+mouse_filter = 2
+expand = true
+
+[node name="EmptyFolderOverlay" type="ColorRect" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.12, 0.96)
+
+[node name="Center" type="CenterContainer" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/EmptyFolderOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/EmptyFolderOverlay/Center"]
+custom_minimum_size = Vector2(940, 0)
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="EmptyTitle" type="Label" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/EmptyFolderOverlay/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 40
+text = "KEINE VIDEOS GEFUNDEN"
+horizontal_alignment = 1
+
+[node name="EmptyMessage" type="Label" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/EmptyFolderOverlay/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "Lege deine Kochvideos (.ogv oder .mp4) in folgendem Ordner ab:"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnRescanVideos" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/EmptyFolderOverlay/Center/VBox" instance=ExtResource("6_sec_btn")]
+custom_minimum_size = Vector2(280, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "Ordner neu laden"
+
+[node name="ReadyOverlay" type="ColorRect" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.12, 0.94)
+
+[node name="Center" type="CenterContainer" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay/Center"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ReadyTitle" type="Label" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 46
+text = "VIDEO 1 BEREIT"
+horizontal_alignment = 1
+
+[node name="ReadySubtitle" type="Label" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "Klicke auf Video starten, sobald alle Teams bereit sind."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnStartVideo" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay/Center/VBox" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(320, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+text = "VIDEO STARTEN"
+
+[node name="BuzzedShieldOverlay" type="ColorRect" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.06, 0.1, 0.96)
+
+[node name="Center" type="CenterContainer" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/BuzzedShieldOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/BuzzedShieldOverlay/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ShieldTitle" type="Label" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/BuzzedShieldOverlay/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 56
+text = "GEBUZZERT!"
+horizontal_alignment = 1
+
+[node name="ShieldDesc" type="Label" parent="GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/BuzzedShieldOverlay/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"H3"
+theme_override_colors/font_color = Color(0.82, 0.85, 0.92, 1)
+theme_override_font_sizes/font_size = 22
+text = "Sichtschutz aktiv während der Antwort"
+horizontal_alignment = 1
+
+[node name="BottomPanel" type="PanelContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(1184, 118)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = ExtResource("8_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/BottomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 14
+
+[node name="PlayingControls" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/PlayingControls"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Buzzer aktiv! Wer erkennt das Gericht zuerst?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnTogglePause" parent="GameplayContainer/MainVBox/BottomPanel/Margin/PlayingControls" instance=ExtResource("6_sec_btn")]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Video pausieren"
+
+[node name="BtnCloseRound" parent="GameplayContainer/MainVBox/BottomPanel/Margin/PlayingControls" instance=ExtResource("6_sec_btn")]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Runde schließen"
+
+[node name="BuzzedControls" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BuzzedInfo" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="BuzzedCharIcon" type="TextureRect" parent="GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BuzzedInfo"]
+texture_filter = 1
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BuzzedInfo"]
+layout_mode = 2
+alignment = 1
+
+[node name="BuzzedPlayerLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BuzzedInfo/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "Spielername"
+
+[node name="BuzzedTeamLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BuzzedInfo/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Team Rot"
+
+[node name="BtnCorrect" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls"]
+custom_minimum_size = Vector2(230, 52)
+layout_mode = 2
+theme_type_variation = &"SuccessButton"
+theme_override_font_sizes/font_size = 18
+text = "Richtig (+1 Punkt)"
+
+[node name="BtnWrong" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls"]
+custom_minimum_size = Vector2(250, 52)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 18
+text = "Falsch (Buzzer sperren)"
+
+[node name="BtnBuzzedCloseRound" parent="GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls" instance=ExtResource("6_sec_btn")]
+custom_minimum_size = Vector2(205, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Runde schließen"
+
+[node name="ResolvedControls" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="BtnSkipToEnd" parent="GameplayContainer/MainVBox/BottomPanel/Margin/ResolvedControls" instance=ExtResource("6_sec_btn")]
+visible = false
+custom_minimum_size = Vector2(270, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "ÜBERSPRINGEN"
+
+[node name="BtnNextVideo" parent="GameplayContainer/MainVBox/BottomPanel/Margin/ResolvedControls" instance=ExtResource("5_btn")]
+custom_minimum_size = Vector2(270, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "WEITER"
+
+[node name="PixelBackButton" parent="." instance=ExtResource("7_back")]
+layout_mode = 0
+auto_return_to_main_board = true
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("9_winner_overlay")]
+visible = false
+layout_mode = 1

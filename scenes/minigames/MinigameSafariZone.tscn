@@ -1,0 +1,462 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/MinigameSafariZone.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="2_btn"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="3_theme"]
+[ext_resource type="TileSet" uid="uid://c5xk8j2p1n1q4" path="res://resources/supermario_tileset.tres" id="4_tileset"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PixelBackButton.tscn" id="5_back"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundTileMap.gd" id="6_bg"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="7_panel_side"]
+[ext_resource type="PackedScene" uid="uid://c6v2n7naq1k4w" path="res://scenes/ui/MinigameWinnerOverlay.tscn" id="8_winner_overlay"]
+[ext_resource type="Texture2D" path="res://assets/minigames/safari_zone/balls/pokeball.svg" id="9_ball_p"]
+[ext_resource type="Texture2D" path="res://assets/minigames/safari_zone/balls/superball.svg" id="10_ball_s"]
+[ext_resource type="Texture2D" path="res://assets/minigames/safari_zone/balls/hyperball.svg" id="11_ball_h"]
+
+[node name="MinigameSafariZone" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.121569, 0.12549, 0.180392, 1)
+
+[node name="BackgroundTileMap" type="TileMap" parent="."]
+scale = Vector2(4, 4)
+tile_set = ExtResource("4_tileset")
+format = 2
+script = ExtResource("6_bg")
+
+[node name="GameplayBg" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GameplayDim" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.05, 0.44)
+
+[node name="IntroContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="IntroContainer"]
+custom_minimum_size = Vector2(1040, 0)
+layout_mode = 2
+theme_override_constants/separation = 48
+
+[node name="Title" type="Label" parent="IntroContainer/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_font_sizes/font_size = 72
+text = "Safari-Zone"
+horizontal_alignment = 1
+
+[node name="ScrollArea" type="ScrollContainer" parent="IntroContainer/VBox"]
+custom_minimum_size = Vector2(1040, 480)
+layout_mode = 2
+size_flags_horizontal = 4
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="InstructionContainer" type="MarginContainer" parent="IntroContainer/VBox/ScrollArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 0
+
+[node name="Instruction" type="Label" parent="IntroContainer/VBox/ScrollArea/InstructionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H3"
+theme_override_constants/line_spacing = 8
+text = "1. Drei Minuten Echtzeit-Jagd parallel:
+Alle Teams spielen gleichzeitig in ihrem eigenen Safari-Bildschirm auf dem Weg durch das hohe Gras!
+
+2. Begrenzter Ball-Vorrat für den gesamten Lauf:
+Jedes Team startet mit 13 Bällen: 7 Pokébälle, 3 Superbälle (+20 % Chance), 2 Hyperbälle (+38 % Chance) und 1 Meisterball (100 % sicherer Fang!). Überlegt genau, ob ihr werfen oder fliehen wollt!
+
+3. Fangen, Wackeln und Weiterversuchen:
+Wirfst du einen Ball, wackelt das Pokémon vorübergehend darin! Bricht es aus, ist der Ball verbraucht, aber du kannst sofort weiterwerfen oder fliehen.
+
+4. Trinkpause und Pokédex im Blick:
+Links seht ihr jederzeit Fundchancen, Punkte und Fangwahrscheinlichkeiten aller 18 Pokémon. Nach jedem Kampf folgt eine 5-sekündige Trinkpause vor der nächsten Begegnung.
+
+5. Gesamtsieg und Tiebreaker:
+Nach Ablauf der 3 Minuten gewinnt das Team mit den meisten Punkten! Bei Gleichstand zählen erst die meisten gefangenen Pokémon, danach das stärkste Pokémon und zuletzt der Zufall."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartGameButton" parent="IntroContainer/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "WEITER"
+
+[node name="PokedexPreviewContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 72
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 72
+theme_override_constants/margin_bottom = 28
+
+[node name="Panel" type="PanelContainer" parent="PokedexPreviewContainer"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="PokedexPreviewContainer/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="PokedexPreviewContainer/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PreviewTitle" type="Label" parent="PokedexPreviewContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 46
+text = "SAFARI-ZONE POKÉDEX"
+horizontal_alignment = 1
+
+[node name="PreviewSubtitle" type="Label" parent="PokedexPreviewContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "Fundchancen, Punkte und Fangwahrscheinlichkeiten (Meisterball: immer 100 % | Shiny 5 %: +2 Pkt)"
+horizontal_alignment = 1
+
+[node name="PreviewColumns" type="HBoxContainer" parent="PokedexPreviewContainer/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+
+[node name="LeftCol" type="VBoxContainer" parent="PokedexPreviewContainer/Panel/Margin/VBox/PreviewColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="RightCol" type="VBoxContainer" parent="PokedexPreviewContainer/Panel/Margin/VBox/PreviewColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="BtnStartCountdown" parent="PokedexPreviewContainer/Panel/Margin/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "START"
+
+[node name="GameplayContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 12
+
+[node name="MainVBox" type="VBoxContainer" parent="GameplayContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ContentHBox" type="HBoxContainer" parent="GameplayContainer/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="PokedexPanel" type="PanelContainer" parent="GameplayContainer/MainVBox/ContentHBox"]
+custom_minimum_size = Vector2(465, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PokedexTitle" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 20
+text = "POKÉDEX & CHANCEN"
+horizontal_alignment = 1
+
+[node name="HeaderCols" type="HBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ColName" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox/HeaderCols"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.76, 0.84, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "Pokémon"
+
+[node name="ColFind" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox/HeaderCols"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.84, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "Fund"
+horizontal_alignment = 2
+
+[node name="ColPts" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox/HeaderCols"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.28, 1)
+theme_override_font_sizes/font_size = 14
+text = "Pkt"
+horizontal_alignment = 2
+
+[node name="ColBallP" type="TextureRect" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox/HeaderCols"]
+texture_filter = 1
+custom_minimum_size = Vector2(40, 20)
+layout_mode = 2
+texture = ExtResource("9_ball_p")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ColBallS" type="TextureRect" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox/HeaderCols"]
+texture_filter = 1
+custom_minimum_size = Vector2(40, 20)
+layout_mode = 2
+texture = ExtResource("10_ball_s")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ColBallH" type="TextureRect" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox/HeaderCols"]
+texture_filter = 1
+custom_minimum_size = Vector2(40, 20)
+layout_mode = 2
+texture = ExtResource("11_ball_h")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HSep" type="HSeparator" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="PokedexScroll" type="ScrollContainer" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="PokedexRows" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox/PokedexScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="PokedexFooter" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/PokedexPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "Meisterball: immer 100 % | Shiny (5 %): +2 Zusatzpunkte"
+horizontal_alignment = 1
+
+[node name="ArenasGrid" type="GridContainer" parent="GameplayContainer/MainVBox/ContentHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="BottomPanel" type="PanelContainer" parent="GameplayContainer/MainVBox"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="GameplayContainer/MainVBox/BottomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="StatusLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Alle Teams jagen gleichzeitig im hohen Gras!"
+vertical_alignment = 1
+autowrap_mode = 3
+max_lines_visible = 2
+
+[node name="TimerLabel" type="Label" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.03, 0.05, 0.96)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 48
+text = "03:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightActions" type="HBoxContainer" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="BtnPauseTimer" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox/RightActions"]
+custom_minimum_size = Vector2(126, 40)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SmallButton"
+text = "Pause"
+
+[node name="BtnFinishNow" type="Button" parent="GameplayContainer/MainVBox/BottomPanel/Margin/HBox/RightActions"]
+custom_minimum_size = Vector2(146, 40)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SmallPrimaryButton"
+text = "Beenden"
+
+[node name="CatchSummaryContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 72
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 72
+theme_override_constants/margin_bottom = 28
+
+[node name="Panel" type="PanelContainer" parent="CatchSummaryContainer"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("7_panel_side")
+
+[node name="Margin" type="MarginContainer" parent="CatchSummaryContainer/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="CatchSummaryContainer/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SummaryTitle" type="Label" parent="CatchSummaryContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 46
+text = "GEFANGENE POKÉMON"
+horizontal_alignment = 1
+
+[node name="SummarySubtitle" type="Label" parent="CatchSummaryContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Fangbilanz der Teams"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="SummaryScroll" type="ScrollContainer" parent="CatchSummaryContainer/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SummaryTeamsVBox" type="VBoxContainer" parent="CatchSummaryContainer/Panel/Margin/VBox/SummaryScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="BtnSummaryContinue" parent="CatchSummaryContainer/Panel/Margin/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "WEITER"
+
+[node name="CountdownLabel" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.03, 0.05, 0.98)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 160
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
+layout_mode = 0
+
+[node name="MinigameWinnerOverlay" parent="." instance=ExtResource("8_winner_overlay")]
+visible = false

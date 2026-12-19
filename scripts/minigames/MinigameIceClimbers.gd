@@ -59,8 +59,7 @@ const ICE_BLOCK_HEIGHT: float = 26.0
 @onready var right_wall_column = get_node_or_null("World/RightWallColumn")
 
 @onready var hud = $HUD
-@onready var altitude_label = $HUD/TopBar/Margin/HBox/AltitudeLabel
-@onready var top_banner = $HUD/TopBar/Margin/HBox/TitleLabel
+@onready var altitude_label = $HUD/AltitudeLabel
 @onready var countdown_label = $HUD/CountdownLabel
 @onready var winner_overlay = $HUD/MinigameWinnerOverlay
 
@@ -739,24 +738,31 @@ func _create_platform_visual(w: float, h: float, is_ground: bool, is_crumbling: 
 
 func _spawn_ice_barrier_row(barrier_y: float, meter: int, is_double: bool = false):
 	# Durchgehende Reihe(n) aus kurzen zerstörbaren Eisblöcken über die gesamte Bildschirmbreite (120 bis 1800 px)
-	var total_width = WALL_RIGHT_X - WALL_LEFT_X # 1680.0 px
-	var count = int(round(total_width / ICE_BLOCK_WIDTH)) # 24 Blöcke
-	
-	var row_count = 2 if is_double else 1
+	var total_width: float = WALL_RIGHT_X - WALL_LEFT_X # 1680.0 px
+	var count: int = int(round(total_width / ICE_BLOCK_WIDTH)) # 24 Blöcke
+	var half_w: float = ICE_BLOCK_WIDTH * 0.5
+
+	var row_count: int = 2 if is_double else 1
 	for r in range(row_count):
-		var row_y = barrier_y - (float(r) * ICE_BLOCK_HEIGHT)
-		var x_stagger = (ICE_BLOCK_WIDTH * 0.5) if (r % 2 == 1) else 0.0
-		
-		for i in range(count):
-			var bx = WALL_LEFT_X + (float(i) + 0.5) * ICE_BLOCK_WIDTH + x_stagger
-			if bx > WALL_RIGHT_X - (ICE_BLOCK_WIDTH * 0.5):
-				bx -= total_width
-			var block = _create_destructible_ice_block(Vector2(bx, row_y), ICE_BLOCK_WIDTH, ICE_BLOCK_HEIGHT)
+		var row_y: float = barrier_y - (float(r) * ICE_BLOCK_HEIGHT)
+		var placements: Array[Dictionary] = []
+
+		if r % 2 == 0:
+			for i in range(count):
+				placements.append({ "x": WALL_LEFT_X + (float(i) + 0.5) * ICE_BLOCK_WIDTH, "w": ICE_BLOCK_WIDTH })
+		else:
+			placements.append({ "x": WALL_LEFT_X + half_w * 0.5, "w": half_w })
+			for i in range(count - 1):
+				placements.append({ "x": WALL_LEFT_X + (float(i) + 1.0) * ICE_BLOCK_WIDTH, "w": ICE_BLOCK_WIDTH })
+			placements.append({ "x": WALL_RIGHT_X - half_w * 0.5, "w": half_w })
+
+		for p in placements:
+			var block = _create_destructible_ice_block(Vector2(float(p["x"]), row_y), float(p["w"]), ICE_BLOCK_HEIGHT)
 			platform_container.add_child(block)
 			active_platforms.append(block)
-			
+
 	# Retro Höhen-Markierung dezent hinter der obersten Reihe platzieren
-	var top_barrier_y = barrier_y - (float(row_count - 1) * ICE_BLOCK_HEIGHT)
+	var top_barrier_y: float = barrier_y - (float(row_count - 1) * ICE_BLOCK_HEIGHT)
 	_spawn_barrier_milestone_badge(top_barrier_y, meter)
 
 func _create_destructible_ice_block(pos: Vector2, w: float = ICE_BLOCK_WIDTH, h: float = ICE_BLOCK_HEIGHT) -> StaticBody2D:
@@ -1131,8 +1137,6 @@ func _enter_test_room():
 	world.visible = true
 	hud.visible = true
 	countdown_label.visible = false
-	
-	top_banner.text = "ICE CLIMBERS: TESTRAUM"
 	altitude_label.text = "TESTRAUM"
 	
 	camera.position = Vector2(VIEWPORT_WIDTH * 0.5, 540.0)
@@ -1229,7 +1233,7 @@ func _spawn_test_room_floor_button():
 	test_room_ui.theme = preload("res://resources/global_button_theme.tres")
 	hud.add_child(test_room_ui)
 	
-	# Primärbutton mittig der X-Achse mit exakt 24px Abstand zum unteren Bildschirmrand
+	# Primärbutton mittig der X-Achse mit exakt 16px Abstand zum unteren Bildschirmrand (8px tiefer)
 	test_room_floor_btn = GameButtonScene.instantiate()
 	test_room_floor_btn.theme = preload("res://resources/global_button_theme.tres")
 	test_room_floor_btn.text = "SPIEL STARTEN"
@@ -1241,8 +1245,8 @@ func _spawn_test_room_floor_button():
 	test_room_floor_btn.anchor_bottom = 1.0
 	test_room_floor_btn.offset_left = -180.0
 	test_room_floor_btn.offset_right = 180.0
-	test_room_floor_btn.offset_top = -84.0
-	test_room_floor_btn.offset_bottom = -24.0
+	test_room_floor_btn.offset_top = -76.0
+	test_room_floor_btn.offset_bottom = -16.0
 	test_room_floor_btn.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	test_room_floor_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	test_room_floor_btn.pressed.connect(_on_test_room_start_button_pressed)
@@ -1294,7 +1298,6 @@ func _start_real_game_from_test_room():
 	_reset_players_to_floor()
 	
 	camera.position = Vector2(VIEWPORT_WIDTH * 0.5, 540.0)
-	top_banner.text = "ICE CLIMBERS"
 	_update_altitude_hud()
 	
 	game_state = "countdown"
@@ -1309,6 +1312,7 @@ func _start_real_game_from_test_room():
 		"state": "ice_climbers",
 		"enabled": false,
 		"countdown_text": "3",
+		"remaining_ms": int(round(maxf(0.0, countdown_timer) * 1000.0)),
 		"banner_text": "Bereithalten... Countdown läuft!"
 	})
 
@@ -1385,7 +1389,8 @@ func _process_countdown(delta):
 		countdown_label.text = new_text
 		NetworkManager.broadcast({
 			"type": "ice_climbers_countdown",
-			"countdown_text": new_text
+			"countdown_text": new_text,
+			"remaining_ms": int(round(maxf(0.0, countdown_timer) * 1000.0))
 		})
 	elif new_text == "GO!" and game_state == "countdown":
 		countdown_label.text = "GO!"
@@ -1869,6 +1874,7 @@ func _on_client_connected(player_id: int, _player_name: String):
 			"state": "ice_climbers",
 			"enabled": false,
 			"countdown_text": countdown_label.text,
+			"remaining_ms": int(round(maxf(0.0, countdown_timer) * 1000.0)),
 			"banner_text": "Bereithalten... Countdown läuft!"
 		})
 	elif game_state == "intro" or game_state == "game_over":

@@ -78,8 +78,16 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="TopMargin" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="ScoreContainer" type="HBoxContainer" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
 
 [node name="CenterContainer" type="CenterContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -92,8 +100,9 @@ theme_override_constants/v_separation = 20
 columns = 6
 
 [node name="BottomSpacer" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 280)
+custom_minimum_size = Vector2(0, 270)
 layout_mode = 2
+mouse_filter = 2
 
 
 [node name="EventOverlay" type="ColorRect" parent="."]

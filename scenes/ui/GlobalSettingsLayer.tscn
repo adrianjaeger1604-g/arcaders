@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/GlobalSettingsLayer.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/ui/shared/settings_gear.png" id="2_gear"]
+[ext_resource type="Texture2D" path="res://assets/ui/shared/pixel_settings_normal.png" id="2_gear_normal"]
 [ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="3_theme"]
 [ext_resource type="PackedScene" uid="uid://70an665sj0b1" path="res://scenes/ui/SaveGameModal.tscn" id="4_save_modal"]
+[ext_resource type="Texture2D" path="res://assets/ui/shared/pixel_settings_pressed.png" id="5_gear_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/shared/pixel_settings_hover.png" id="6_gear_hover"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settings_modal"]
 bg_color = Color(0.1, 0.12, 0.19, 1)
@@ -27,6 +29,7 @@ script = ExtResource("1_script")
 
 [node name="SettingsButton" type="TextureButton" parent="."]
 visible = false
+texture_filter = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -37,7 +40,9 @@ offset_bottom = 78.0
 grow_horizontal = 0
 custom_minimum_size = Vector2(64, 64)
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("2_gear")
+texture_normal = ExtResource("2_gear_normal")
+texture_pressed = ExtResource("5_gear_pressed")
+texture_hover = ExtResource("6_gear_hover")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -90,10 +95,28 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="MusicMuteButton" type="Button" parent="SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MusicRow"]
-custom_minimum_size = Vector2(88, 88)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallPrimaryButton"
 text = ""
+
+[node name="IconRect" type="TextureRect" parent="SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MusicRow/MusicMuteButton"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MusicRow"]
 custom_minimum_size = Vector2(90, 0)
@@ -120,10 +143,28 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="SFXMuteButton" type="Button" parent="SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SFXRow"]
-custom_minimum_size = Vector2(88, 88)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallPrimaryButton"
 text = ""
+
+[node name="IconRect" type="TextureRect" parent="SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SFXRow/SFXMuteButton"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Label" type="Label" parent="SettingsOverlay/CenterContainer/PanelContainer/MarginContainer/VBoxContainer/SFXRow"]
 custom_minimum_size = Vector2(90, 0)
