@@ -4,6 +4,22 @@ const VIDEOS_DIR: String = "res://assets/minigames/kahlung_mit_luca/videos"
 const CACHE_DIR: String = "user://kahlung_video_cache"
 const CACHE_VERSION: String = "v2"
 
+const FIXED_VIDEO_ORDER: Array[String] = [
+	"ratatouille",
+	"tacos",
+	"tiramisu",
+	"fish_&_chips",
+	"spaghetti_carbonara",
+	"zwiebelsuppe",
+	"chicken_tikke_masala",
+	"pistazien_eiscreme",
+	"lasagne",
+	"mac_&_cheese",
+	"ravioli",
+	"bolognese",
+	"pesto_pasta"
+]
+
 signal video_cached(abs_cache: String, res_cache: String, error_msg: String)
 
 var _queue: Array[Dictionary] = []
@@ -57,6 +73,19 @@ func scan_videos() -> Array:
 	var videos: Array = []
 	for key in found_by_stem.keys():
 		videos.append(found_by_stem[key])
+	videos.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var sa: String = str(a.get("stem", "")).to_lower()
+		var sb: String = str(b.get("stem", "")).to_lower()
+		var ia: int = FIXED_VIDEO_ORDER.find(sa)
+		var ib: int = FIXED_VIDEO_ORDER.find(sb)
+		if ia != -1 and ib != -1:
+			return ia < ib
+		if ia != -1:
+			return true
+		if ib != -1:
+			return false
+		return sa < sb
+	)
 	return videos
 
 func format_dish_title(stem: String) -> String:

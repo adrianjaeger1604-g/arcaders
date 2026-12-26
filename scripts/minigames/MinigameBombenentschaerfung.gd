@@ -805,6 +805,7 @@ func _update_scoreboard_ui():
 		var col: Color = st["team"].get("color", Color.WHITE)
 
 		var badge: PanelContainer = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = col

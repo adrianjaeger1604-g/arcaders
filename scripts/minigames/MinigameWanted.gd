@@ -15,8 +15,8 @@ const POSTER_DURATION: float = 1.8
 const FOUND_DURATION: float = 2.8
 
 const CHARACTER_POOL: Array[String] = [
-	"Aaron", "Anna", "Cedric", "Finnja", "Jan", "Janek", "Leonie",
-	"Lia", "Luca", "Marius", "Mikka", "Miles", "Paul", "Simon"
+	"Aaron", "Anna", "Cedric", "Fenna", "Finnja", "Halank", "Ida", "Jan", "Janek", "Joshua", "Leonie",
+	"Lia", "Luca", "Marius", "Mikka", "Miles", "Paul", "Philippe", "Simon", "Timo", "Yannick"
 ]
 
 # ==============================================================================
@@ -50,11 +50,16 @@ class WantedArenaCanvas extends Control:
 		if w <= 16.0 or h <= 16.0:
 			return
 
-		# Dunkler Theater-Hintergrund mit dezenten Scheinwerfer-Kreisen
-		draw_rect(Rect2(0.0, 0.0, w, h), Color(0.05, 0.07, 0.13, 0.96), true)
-		var spot_bg := Color(0.18, 0.24, 0.42, 0.18)
-		draw_circle(Vector2(w * 0.22, h * 0.22), minf(w, h) * 0.28, spot_bg)
-		draw_circle(Vector2(w * 0.78, h * 0.78), minf(w, h) * 0.28, spot_bg)
+		# Dunkler Gefaengnishof-Hintergrund mit sanft schwenkenden Suchscheinwerfern
+		draw_rect(Rect2(0.0, 0.0, w, h), Color(0.05, 0.07, 0.12, 0.96), true)
+		var spot_color: Color = Color(1.0, 0.84, 0.42, 0.11)
+		var spot_radius: float = minf(w, h) * 0.25
+		var s1_x: float = w * (0.32 + 0.18 * sin(elapsed * 0.7))
+		var s1_y: float = h * (0.36 + 0.18 * cos(elapsed * 0.55))
+		var s2_x: float = w * (0.68 - 0.18 * sin(elapsed * 0.62 + 1.2))
+		var s2_y: float = h * (0.62 - 0.16 * cos(elapsed * 0.48 + 0.8))
+		draw_circle(Vector2(s1_x, s1_y), spot_radius, spot_color)
+		draw_circle(Vector2(s2_x, s2_y), spot_radius, spot_color)
 
 		var min_dim: float = minf(w, h)
 		var target_entity: Dictionary = {}
@@ -132,13 +137,16 @@ var _char_textures: Dictionary = {} # { char_name: Texture2D }
 
 @onready var gameplay_container = $GameplayContainer
 @onready var score_container = $GameplayContainer/GameMargin/MainVBox/ScoreContainer
-@onready var target_mini_icon = $GameplayContainer/GameMargin/MainVBox/TargetBanner/TargetMiniIcon
+@onready var target_mini_icon = get_node_or_null("GameplayContainer/GameMargin/MainVBox/TargetBanner/TargetMiniIcon")
 @onready var status_label = $GameplayContainer/GameMargin/MainVBox/TargetBanner/StatusLabel
-@onready var arena_holder = $GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/ArenaHolder
-@onready var poster_overlay = $GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/PosterOverlay
-@onready var poster_sprite = $GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/PosterOverlay/PosterVBox/PosterSprite
-@onready var poster_name_label = $GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/PosterOverlay/PosterVBox/PosterNameLabel
-@onready var countdown_label = $GameplayContainer/GameMargin/MainVBox/ArenaCenter/ArenaPanel/CountdownLabel
+@onready var side_wanted_poster: PanelContainer = $GameplayContainer/GameMargin/MainVBox/StageRow/SideWantedPoster
+@onready var side_poster_sprite: TextureRect = $GameplayContainer/GameMargin/MainVBox/StageRow/SideWantedPoster/PosterMargin/PosterVBox/PortraitFrame/SidePosterSprite
+@onready var side_poster_name_label: Label = $GameplayContainer/GameMargin/MainVBox/StageRow/SideWantedPoster/PosterMargin/PosterVBox/SidePosterNameLabel
+@onready var arena_holder = $GameplayContainer/GameMargin/MainVBox/StageRow/ArenaPanel/ArenaHolder
+@onready var poster_overlay = $GameplayContainer/GameMargin/MainVBox/StageRow/ArenaPanel/PosterOverlay
+@onready var poster_sprite = $GameplayContainer/GameMargin/MainVBox/StageRow/ArenaPanel/PosterOverlay/RevealPosterCard/PosterMargin/PosterVBox/PortraitFrame/PosterSprite
+@onready var poster_name_label = $GameplayContainer/GameMargin/MainVBox/StageRow/ArenaPanel/PosterOverlay/RevealPosterCard/PosterMargin/PosterVBox/PosterNameLabel
+@onready var countdown_label = $GameplayContainer/GameMargin/MainVBox/StageRow/ArenaPanel/CountdownLabel
 
 @onready var winner_overlay = get_node_or_null("MinigameWinnerOverlay")
 
@@ -291,6 +299,7 @@ func _update_scoreboard_ui():
 		var pts: int = team_scores.get(t_name, 0)
 
 		var badge := PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var badge_style := StyleBoxFlat.new()
 		badge_style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		badge_style.set_border_width_all(2)
@@ -467,6 +476,12 @@ func _start_next_round():
 	var target_tex: Texture2D = _char_textures.get(current_target_char, null)
 	if target_mini_icon:
 		target_mini_icon.texture = target_tex
+	if side_poster_sprite:
+		side_poster_sprite.texture = target_tex
+	if side_poster_name_label:
+		side_poster_name_label.text = current_target_char
+	if side_wanted_poster:
+		side_wanted_poster.modulate.a = 0.0
 	if poster_sprite:
 		poster_sprite.texture = target_tex
 	if poster_name_label:
@@ -493,6 +508,8 @@ func _start_next_round():
 func _begin_countdown():
 	if poster_overlay:
 		poster_overlay.visible = false
+	if side_wanted_poster:
+		side_wanted_poster.modulate.a = 1.0
 	_reset_countdown_label()
 
 	current_phase = GamePhase.COUNTDOWN
@@ -512,6 +529,8 @@ func _begin_countdown():
 func _begin_hunting():
 	if poster_overlay:
 		poster_overlay.visible = false
+	if side_wanted_poster:
+		side_wanted_poster.modulate.a = 1.0
 
 	round_elapsed = 0.0
 	player_lockout_until.clear()

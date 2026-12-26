@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/MinigameSchmierig.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
@@ -47,6 +47,59 @@ content_margin_top = 3.0
 content_margin_right = 3.0
 content_margin_bottom = 3.0
 anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wrong_normal"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.85, 0.22, 0.22, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.45, 0.45, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wrong_hover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.32, 0.32, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.8, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wrong_pressed"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.65, 0.15, 0.15, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.3, 0.3, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wrong_focus"]
 
 [node name="MinigameSchmierig" type="Control"]
 layout_mode = 3
@@ -184,6 +237,7 @@ grow_horizontal = 2
 alignment = 1
 
 [node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/TopHeader"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
@@ -240,7 +294,7 @@ stretch_mode = 6
 [node name="BuzzedShieldOverlay" type="ColorRect" parent="GameplayContainer/CenterBoard/ImageFrame"]
 visible = false
 layout_mode = 2
-color = Color(0.04, 0.05, 0.08, 0.96)
+color = Color(0.04, 0.05, 0.08, 1)
 
 [node name="Center" type="CenterContainer" parent="GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay"]
 layout_mode = 1
@@ -252,15 +306,47 @@ grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
+
+[node name="CharIcon" type="TextureRect" parent="GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center/VBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(144, 144)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerNameLabel" type="Label" parent="GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center/VBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 64
+text = "Spielername"
+horizontal_alignment = 1
+
+[node name="TeamBadge" type="Label" parent="GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Team Rot"
+horizontal_alignment = 1
+
+[node name="PlayerSpacer" type="Control" parent="GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="ShieldTitle" type="Label" parent="GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
 theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "GEBUZZERT!"
 horizontal_alignment = 1
 
@@ -364,64 +450,44 @@ text = "Runde schließen"
 [node name="BuzzedControls" type="HBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 28
 alignment = 1
-
-[node name="PlayerBox" type="HBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls"]
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="CharIcon" type="TextureRect" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/PlayerBox"]
-texture_filter = 1
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="VBox" type="VBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/PlayerBox"]
-layout_mode = 2
-alignment = 1
-
-[node name="PlayerNameLabel" type="Label" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/PlayerBox/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 22
-text = "Spielername"
-
-[node name="TeamBadge" type="Label" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/PlayerBox/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 16
-text = "Team Rot"
 
 [node name="EvalButtons" type="HBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 18
 alignment = 1
 
 [node name="BtnCorrect" type="Button" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons"]
-custom_minimum_size = Vector2(170, 36)
+custom_minimum_size = Vector2(230, 46)
 layout_mode = 2
-theme_type_variation = &"SmallButton"
-theme_override_colors/font_color = Color(0.45, 0.95, 0.55, 1)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallPrimaryButton"
+theme_override_font_sizes/font_size = 20
 text = "Richtig (+1 Punkt)"
 
 [node name="BtnWrong" type="Button" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons"]
-custom_minimum_size = Vector2(190, 36)
+custom_minimum_size = Vector2(260, 46)
 layout_mode = 2
-theme_type_variation = &"SmallButton"
-theme_override_colors/font_color = Color(1.0, 0.55, 0.55, 1)
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_wrong_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wrong_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_wrong_pressed")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_wrong_focus")
 text = "Falsch (Buzzer sperren)"
 
 [node name="BtnCloseRoundBuzzed" type="Button" parent="GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons"]
-custom_minimum_size = Vector2(160, 36)
+custom_minimum_size = Vector2(200, 46)
 layout_mode = 2
+mouse_default_cursor_shape = 2
 theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 18
 text = "Runde schließen"
 
 [node name="ResolvedControls" type="VBoxContainer" parent="GameplayContainer/BottomPanel/Margin/VBox"]

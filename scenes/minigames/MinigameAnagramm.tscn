@@ -212,6 +212,7 @@ mouse_filter = 2
 alignment = 1
 
 [node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/TopHeader"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
@@ -294,7 +295,7 @@ horizontal_alignment = 1
 [node name="BuzzedShieldOverlay" type="ColorRect" parent="GameplayContainer/CenterBoard/AnagramFrame"]
 visible = false
 layout_mode = 2
-color = Color(0.04, 0.05, 0.08, 0.98)
+color = Color(0.04, 0.05, 0.08, 1)
 
 [node name="Center" type="CenterContainer" parent="GameplayContainer/CenterBoard/AnagramFrame/BuzzedShieldOverlay"]
 layout_mode = 1

@@ -157,7 +157,7 @@ mouse_filter = 2
 theme_override_constants/separation = 14
 
 [node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
@@ -281,38 +281,14 @@ size_flags_vertical = 3
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="QuestionPanel" type="PanelContainer" parent="GameplayContainer/GameMargin/MainVBox/RevealPhaseBox"]
+[node name="CorrectAnswerLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/RevealPhaseBox"]
 layout_mode = 2
-theme_override_styles/panel = ExtResource("8_panel_side")
-
-[node name="Margin" type="MarginContainer" parent="GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/QuestionPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 12
-
-[node name="VBox" type="VBoxContainer" parent="GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/QuestionPanel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="OriginalQuestionLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/QuestionPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 24
-text = "Originalfrage: ..."
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="CorrectAnswerLabel" type="Label" parent="GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/QuestionPanel/Margin/VBox"]
-layout_mode = 2
+theme_type_variation = &"H1"
 theme_override_colors/font_color = Color(0.35, 1, 0.55, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.06, 0.96)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 28
-text = "Richtige Antwort: ..."
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 48
+text = "Lösung: ..."
 horizontal_alignment = 1
 autowrap_mode = 2
 

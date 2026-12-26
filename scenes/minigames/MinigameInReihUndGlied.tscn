@@ -163,6 +163,7 @@ mouse_filter = 2
 alignment = 1
 
 [node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/MainMargin/MainVBox/TopHeader"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
@@ -174,7 +175,7 @@ size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="TimelinePanel" type="PanelContainer" parent="GameplayContainer/MainMargin/MainVBox"]
-custom_minimum_size = Vector2(0, 270)
+custom_minimum_size = Vector2(0, 284)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("7_panel_side")
 
@@ -279,7 +280,7 @@ icon_alignment = 1
 expand_icon = true
 
 [node name="PoolPanel" type="PanelContainer" parent="GameplayContainer/MainMargin/MainVBox"]
-custom_minimum_size = Vector2(0, 404)
+custom_minimum_size = Vector2(0, 434)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("7_panel_side")
 

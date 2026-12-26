@@ -480,7 +480,39 @@ func _has_team_all_submitted(t_name: String) -> bool:
 func _on_network_message(player_id: int, data: Dictionary):
 	if current_phase != RoundPhase.TAPPING:
 		return
-	if str(data.get("type", "")) != "rhythmus_submit":
+	var msg_type: String = str(data.get("type", ""))
+	if msg_type == "rhythmus_rerecord":
+		var rr_team: String = _get_team_name_for_player(player_id)
+		if rr_team.is_empty() or not team_states.has(rr_team):
+			return
+		var rr_st: Dictionary = team_states[rr_team]
+		if is_deathmatch and not bool(rr_st["in_deathmatch"]):
+			return
+		var rr_subs: Dictionary = rr_st.get("player_submissions", {})
+		if not rr_subs.has(player_id):
+			_send_phone_state_for_player(player_id, rr_team, [])
+			return
+		rr_subs.erase(player_id)
+		rr_st["player_submissions"] = rr_subs
+		rr_st["has_submitted"] = not rr_subs.is_empty()
+		if rr_subs.is_empty():
+			rr_st["submitted_by"] = ""
+			rr_st["intervals_ms"] = []
+			rr_st["beats_ms"] = []
+		else:
+			var first_key = rr_subs.keys()[0]
+			var first_sub: Dictionary = rr_subs[first_key]
+			rr_st["submitted_by"] = str(first_sub.get("name", ""))
+			rr_st["intervals_ms"] = first_sub.get("intervals_ms", [])
+			rr_st["beats_ms"] = first_sub.get("beats_ms", [])
+		if player_card_by_id.has(player_id):
+			player_card_by_id[player_id].set_custom_answer("Tippt gerade...", 0)
+		AudioManager.play_sfx("button_press")
+		_send_phone_state_for_player(player_id, rr_team, [])
+		if rhythm_canvas:
+			rhythm_canvas.queue_redraw()
+		return
+	if msg_type != "rhythmus_submit":
 		return
 
 	var t_name: String = _get_team_name_for_player(player_id)
@@ -673,6 +705,7 @@ func _build_replay_bar():
 	orig_btn.text = "Original hören"
 	orig_btn.custom_minimum_size = Vector2(165, 36)
 	orig_btn.theme_type_variation = &"SmallPrimaryButton"
+	orig_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	orig_btn.pressed.connect(func():
 		AudioManager.play_sfx("button_press")
 		var beats_copy: Array[int] = []
@@ -694,8 +727,7 @@ func _build_replay_bar():
 		t_btn.text = "%s (%s)" % [t_name, str(st.get("submitted_by", ""))] if subs_cnt_btn > 1 else "%s hören" % t_name
 		t_btn.custom_minimum_size = Vector2(165, 36)
 		t_btn.theme_type_variation = &"SmallButton"
-		var t_col: Color = st["team"].get("color", Color.WHITE)
-		t_btn.add_theme_color_override("font_color", t_col)
+		t_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var local_name: String = t_name
 		t_btn.pressed.connect(func():
 			AudioManager.play_sfx("button_press")
@@ -879,6 +911,7 @@ func _update_scoreboard_ui():
 		var sc: int = int(st["score"])
 
 		var badge: PanelContainer = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = col
@@ -963,7 +996,9 @@ func _update_header_and_buttons():
 		replay_bar.visible = false
 		btn_replay_pattern.disabled = true
 		btn_continue.visible = false
-		timer_label.visible = false
+		timer_label.visible = true
+		timer_label.text = ""
+		_last_displayed_sec = -1
 		status_label.text = "Blind-Modus: Genau zuhören!" if is_blind_round else "Zuhören und zuschauen!"
 	elif current_phase == RoundPhase.TAPPING:
 		replay_bar.visible = false
@@ -975,7 +1010,9 @@ func _update_header_and_buttons():
 	elif current_phase == RoundPhase.REVEAL:
 		btn_replay_pattern.disabled = true
 		btn_continue.visible = true
-		timer_label.visible = false
+		timer_label.visible = true
+		timer_label.text = ""
+		_last_displayed_sec = -1
 		if not is_deathmatch and round_num < TOTAL_ROUNDS:
 			btn_continue.text = "NÄCHSTE RUNDE"
 		else:

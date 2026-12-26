@@ -687,6 +687,7 @@ func _update_scoreboard_ui():
 		
 		# Kompakter Badge Container exakt nach Schmierig-Standard
 		var badge := PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var badge_style := StyleBoxFlat.new()
 		badge_style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		badge_style.set_border_width_all(2)

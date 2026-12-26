@@ -364,6 +364,7 @@ func _update_score_label():
 		
 		# Badge Container mit Team-Rahmen
 		var badge = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.9)
 		style.border_color = t_color

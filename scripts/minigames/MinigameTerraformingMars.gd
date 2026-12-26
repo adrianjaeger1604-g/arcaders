@@ -12,13 +12,14 @@ const ICON_STAR: Texture2D = preload("res://assets/ui/icons/pixel/star.svg")
 
 const HEX_RADIUS: int = 3 # 37 Hex-Felder
 const START_MC: int = 6
-const BASE_GEN_INCOME: int = 2
+const BASE_GEN_INCOME: int = 3
 const HAND_SIZE: int = 4
 const SAVE_BONUS_MC: int = 3
 const REDRAW_BONUS_MC: int = 1
 const OCEAN_ADJ_BONUS_MC: int = 2
 const MILESTONE_POINTS: int = 3
-const TEMP_STEP_DEG: int = 2
+const TEMP_STEP_DEG: int = 1
+const TARGET_TEMP_C: int = 0
 const TEAM_CARD_HEIGHT: float = 176.0
 
 const SAVE_CARD: Dictionary = {
@@ -36,7 +37,7 @@ const SAVE_CARD: Dictionary = {
 	"gen_vp": 0,
 	"trigger": "",
 	"endgame_bonus": "",
-	"desc": "Erhalte +3 MC und behalte alle 4 Handkarten."
+	"desc": "Erhalte 3 MC und behalte alle 4 Handkarten."
 }
 
 const REDRAW_CARD: Dictionary = {
@@ -54,55 +55,55 @@ const REDRAW_CARD: Dictionary = {
 	"gen_vp": 0,
 	"trigger": "",
 	"endgame_bonus": "",
-	"desc": "Wirf deine Hand ab, ziehe nächste Gen 4 neue Karten und erhalte +1 MC."
+	"desc": "Erhalte 1 MC und ziehe nächste Gen 4 neue Karten."
 }
 
 const PROJECT_DECK: Array[Dictionary] = [
 	# 7 Langzeit-Engines (belohnen lange Partien und geschicktes Timing)
-	{ "id": "eng_microbes", "name": "Mikroben-Labor", "cost": 9, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 1, "trigger": "", "endgame_bonus": "", "desc": "Jede folgende Gen: +1 Pkt! Stark in langen Spielen." },
-	{ "id": "eng_birds", "name": "Mars-Vögel", "cost": 12, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 1, "vp_bonus": 0, "gen_vp": 1, "trigger": "", "endgame_bonus": "", "desc": "Jede folgende Gen: +1 Pkt und dauerhaft +1 Einkommen." },
-	{ "id": "eng_fish", "name": "Tiefsee-Fische", "cost": 11, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 1, "gen_vp": 1, "trigger": "", "endgame_bonus": "", "desc": "Sofort +1 Pkt und jede folgende Gen: +1 Pkt!" },
-	{ "id": "eng_zoo", "name": "Mars-Zoo", "cost": 14, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 2, "trigger": "", "endgame_bonus": "", "desc": "Jede folgende Gen: +2 Pkt! Belohnt lange Partien." },
-	{ "id": "eng_pets", "name": "Mars-Haustiere", "cost": 7, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "on_city_vp", "endgame_bonus": "", "desc": "Immer +1 Pkt, wenn irgendein Team eine Stadt baut." },
+	{ "id": "eng_microbes", "name": "Mikroben-Labor", "cost": 9, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 1, "trigger": "", "endgame_bonus": "", "desc": "Bringt ab nächster Gen jede Runde 1 Punkt." },
+	{ "id": "eng_birds", "name": "Mars-Vögel", "cost": 12, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 1, "vp_bonus": 0, "gen_vp": 1, "trigger": "", "endgame_bonus": "", "desc": "Dauerhaft +1 Einkommen und ab nächster Gen 1 Punkt pro Runde." },
+	{ "id": "eng_fish", "name": "Tiefsee-Fische", "cost": 11, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 1, "gen_vp": 1, "trigger": "", "endgame_bonus": "", "desc": "Sofort +1 Punkt sowie jede folgende Gen 1 weiterer Punkt." },
+	{ "id": "eng_zoo", "name": "Mars-Zoo", "cost": 14, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 2, "trigger": "", "endgame_bonus": "", "desc": "Bringt ab nächster Gen jede Runde 2 Punkte." },
+	{ "id": "eng_pets", "name": "Mars-Haustiere", "cost": 7, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "on_city_vp", "endgame_bonus": "", "desc": "Immer +1 Punkt, wenn irgendein Team eine Stadt baut." },
 	{ "id": "eng_eco", "name": "Öko-Komplex", "cost": 7, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "on_forest_mc", "endgame_bonus": "", "desc": "Immer +2 MC, wenn irgendein Team einen Wald pflanzt." },
-	{ "id": "eng_ocean_corp", "name": "Arktische Algen", "cost": 8, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "on_ocean_combo", "endgame_bonus": "", "desc": "Immer +2 MC und +1 Pkt, wenn ein Ozean gebaut wird." },
+	{ "id": "eng_ocean_corp", "name": "Arktische Algen", "cost": 8, "kind": "engine", "tag": "LANGZEIT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "on_ocean_combo", "endgame_bonus": "", "desc": "Immer +2 MC und +1 Punkt bei jedem neuen Ozean." },
 
 	# 5 Wirtschaft & Spezial-Bauwerke (bremsen Tempo, stärken Engine oder Position)
-	{ "id": "eco_solar", "name": "Solarpark", "cost": 5, "kind": "event", "tag": "WIRTSCHAFT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Dauerhaft +2 Einkommen pro Generation." },
-	{ "id": "eco_mine", "name": "Titan-Mine", "cost": 8, "kind": "event", "tag": "WIRTSCHAFT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 3, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Dauerhaft +3 Einkommen und sofort +1 Pkt." },
-	{ "id": "eco_bank", "name": "Mars-Zentralbank", "cost": 10, "kind": "event", "tag": "WIRTSCHAFT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 4, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Dauerhaft +4 Einkommen pro Generation!" },
-	{ "id": "eco_research", "name": "Forschungsstation", "cost": 6, "kind": "special", "tag": "SPEZIAL", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue Spezialfeld (+2 Einkommen + Feld- und Ozean-Gold)." },
-	{ "id": "eco_industry", "name": "Industrie-Komplex", "cost": 9, "kind": "special", "tag": "SPEZIAL", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 3, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue Spezialfeld (+3 Einkommen, +1 Pkt + Feldboni)." },
+	{ "id": "eco_solar", "name": "Solarpark", "cost": 5, "kind": "event", "tag": "WIRTSCHAFT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Erhöht dein Einkommen dauerhaft um 2 MC pro Gen." },
+	{ "id": "eco_mine", "name": "Titan-Mine", "cost": 8, "kind": "event", "tag": "WIRTSCHAFT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 3, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Dauerhaft +3 Einkommen und sofort 1 Bonuspunkt." },
+	{ "id": "eco_bank", "name": "Mars-Zentralbank", "cost": 10, "kind": "event", "tag": "WIRTSCHAFT", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 4, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Erhöht dein Einkommen dauerhaft um 4 MC pro Gen." },
+	{ "id": "eco_research", "name": "Forschungsstation", "cost": 6, "kind": "special", "tag": "SPEZIAL", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Platziere ein Spezialfeld mit Feldboni und +2 Einkommen." },
+	{ "id": "eco_industry", "name": "Industrie-Komplex", "cost": 9, "kind": "special", "tag": "SPEZIAL", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 3, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Platziere ein Spezialfeld mit Feldboni, +3 Einkommen und +1 Punkt." },
 
 	# 3 Endwertungs-Multiplikatoren
-	{ "id": "score_parliament", "name": "Mars-Parlament", "cost": 10, "kind": "event", "tag": "WERTUNG", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "per_city_2", "desc": "Spielende: +2 Pkt pro eigener Stadt auf dem Mars." },
-	{ "id": "score_biosphere", "name": "Biosphären-Bund", "cost": 9, "kind": "event", "tag": "WERTUNG", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "per_forest_1", "desc": "Spielende: +1 Pkt pro eigenem Wald auf dem Mars." },
-	{ "id": "score_guild", "name": "Handelsgilde", "cost": 9, "kind": "event", "tag": "WERTUNG", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "per_3_income_1", "desc": "Spielende: +1 Pkt pro 3 Einkommen." },
+	{ "id": "score_parliament", "name": "Mars-Parlament", "cost": 10, "kind": "event", "tag": "WERTUNG", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "per_city_2", "desc": "Am Spielende: +2 Punkte für jede eigene Stadt." },
+	{ "id": "score_biosphere", "name": "Biosphären-Bund", "cost": 9, "kind": "event", "tag": "WERTUNG", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "per_forest_1", "desc": "Am Spielende: +1 Punkt für jeden eigenen Wald." },
+	{ "id": "score_guild", "name": "Handelsgilde", "cost": 9, "kind": "event", "tag": "WERTUNG", "needs_hex": false, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "per_3_income_1", "desc": "Am Spielende: +1 Punkt je 3 dauerhaftes Einkommen." },
 
 	# 5 Ozean-Karten
-	{ "id": "ocean_source", "name": "Untergrundquelle", "cost": 5, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Setze 1 Ozean auf ein Wasserfeld (+1 TW)." },
-	{ "id": "ocean_aquifer", "name": "Tiefsee-Bohrung", "cost": 6, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 0, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Setze 1 Ozean (+1 TW) und sofort +1 Pkt." },
-	{ "id": "ocean_comet", "name": "Eis-Komet", "cost": 7, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 1, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Setze 1 Ozean (+1 TW) und +1 Einkommen." },
-	{ "id": "ocean_melt", "name": "Polarschmelze", "cost": 9, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 1, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Setze 1 Ozean (+1 TW) und +2 °C Temp (+1 TW)." },
-	{ "id": "ocean_mega", "name": "Großer Eis-Asteroid", "cost": 13, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 2, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 0, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Setze 1 Ozean (+1 TW), +4 °C Temp (+2 TW) und +1 Pkt." },
+	{ "id": "ocean_source", "name": "Untergrundquelle", "cost": 5, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Platziere 1 Ozean auf einem freien Wasserfeld." },
+	{ "id": "ocean_aquifer", "name": "Tiefsee-Bohrung", "cost": 6, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 0, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Platziere 1 Ozean auf einem Wasserfeld und erhalte +1 Punkt." },
+	{ "id": "ocean_comet", "name": "Eis-Komet", "cost": 7, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 1, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Platziere 1 Ozean auf einem Wasserfeld und +1 Einkommen." },
+	{ "id": "ocean_melt", "name": "Polarschmelze", "cost": 9, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 1, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Platziere 1 Ozean und erhöhe die Temperatur um 1 °C." },
+	{ "id": "ocean_mega", "name": "Großer Eis-Asteroid", "cost": 13, "kind": "ocean", "tag": "OZEAN", "needs_hex": true, "temp_delta": 2, "oxy_delta": 0, "ocean_delta": 1, "income_delta": 0, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Platziere 1 Ozean, erhöhe Temperatur um 2 °C und +1 Punkt." },
 
 	# 5 Wald-Karten
-	{ "id": "forest_lichen", "name": "Flechten-Feld", "cost": 5, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 1, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald (+1 Sauerstoff + Ozean-Gold)." },
-	{ "id": "forest_moss", "name": "Moos-Plantage", "cost": 6, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 1, "ocean_delta": 0, "income_delta": 1, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald (+1 O2 und +1 Einkommen)." },
-	{ "id": "forest_algae", "name": "Algen-Biosphäre", "cost": 8, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 1, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald (+1 O2 und +2 Einkommen)." },
-	{ "id": "forest_gene", "name": "Gen-Forst", "cost": 9, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 1, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 2, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald (+1 O2 und +2 Bonuspunkte)." },
-	{ "id": "forest_jungle", "name": "Urwald-Kuppel", "cost": 11, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 2, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald (+2 Sauerstoff!)." },
+	{ "id": "forest_lichen", "name": "Flechten-Feld", "cost": 5, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 1, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald auf einem Landfeld (inkl. Feldboni)." },
+	{ "id": "forest_moss", "name": "Moos-Plantage", "cost": 6, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 1, "ocean_delta": 0, "income_delta": 1, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald auf einem Landfeld und +1 Einkommen." },
+	{ "id": "forest_algae", "name": "Algen-Biosphäre", "cost": 8, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 1, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald auf einem Landfeld und +2 Einkommen." },
+	{ "id": "forest_gene", "name": "Gen-Forst", "cost": 9, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 1, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 2, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald auf einem Landfeld und +2 Bonuspunkte." },
+	{ "id": "forest_jungle", "name": "Urwald-Kuppel", "cost": 11, "kind": "forest", "tag": "WALD", "needs_hex": true, "temp_delta": 0, "oxy_delta": 2, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Pflanze 1 Wald und erhöhe Sauerstoff zusätzlich um 1%." },
 
 	# 4 Stadt-Karten
-	{ "id": "city_outpost", "name": "Krater-Außenposten", "cost": 6, "kind": "city", "tag": "STADT", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 1, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue 1 Stadt (+1 Einkommen, punktet an Wäldern)." },
-	{ "id": "city_dome", "name": "Kuppel-Siedlung", "cost": 8, "kind": "city", "tag": "STADT", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue 1 Stadt (+2 Einkommen, punktet an Wäldern)." },
-	{ "id": "city_noctis", "name": "Noctis-Stadt", "cost": 11, "kind": "city", "tag": "STADT", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 2, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue 1 Stadt (+2 Einkommen, +2 Pkt, punktet an Wäldern)." },
-	{ "id": "city_metro", "name": "Mars-Metropole", "cost": 15, "kind": "city", "tag": "STADT", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 3, "vp_bonus": 3, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue 1 Stadt (+3 Einkommen, +3 Pkt, punktet an Wäldern)." },
+	{ "id": "city_outpost", "name": "Krater-Außenposten", "cost": 6, "kind": "city", "tag": "STADT", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 1, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue 1 Stadt (+1 Einkommen), punktet an Nachbarwäldern." },
+	{ "id": "city_dome", "name": "Kuppel-Siedlung", "cost": 8, "kind": "city", "tag": "STADT", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue 1 Stadt (+2 Einkommen), punktet an Nachbarwäldern." },
+	{ "id": "city_noctis", "name": "Noctis-Stadt", "cost": 11, "kind": "city", "tag": "STADT", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 2, "vp_bonus": 2, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue 1 Stadt (+2 Einkommen, +2 Pkt), punktet an Wäldern." },
+	{ "id": "city_metro", "name": "Mars-Metropole", "cost": 15, "kind": "city", "tag": "STADT", "needs_hex": true, "temp_delta": 0, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 3, "vp_bonus": 3, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Baue 1 Stadt (+3 Einkommen, +3 Pkt), punktet an Wäldern." },
 
 	# 3 Temperatur- & Rush-Karten
-	{ "id": "evt_heater", "name": "Wärmetauscher", "cost": 5, "kind": "event", "tag": "TERRAFORM", "needs_hex": false, "temp_delta": 1, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 1, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "+2 °C Temperatur (+1 TW) und +1 Einkommen." },
-	{ "id": "evt_nuke", "name": "Kernkraft-Testfeld", "cost": 7, "kind": "special", "tag": "SPEZIAL", "needs_hex": true, "temp_delta": 2, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Setze Sperrzone: +4 °C Temperatur (+2 TW) + Feldboni." },
-	{ "id": "evt_asteroid", "name": "Großer Asteroid", "cost": 9, "kind": "event", "tag": "TERRAFORM", "needs_hex": false, "temp_delta": 2, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "+4 °C Temperatur (+2 TW) und +1 Bonuspunkt." }
+	{ "id": "evt_heater", "name": "Wärmetauscher", "cost": 5, "kind": "event", "tag": "TERRAFORM", "needs_hex": false, "temp_delta": 1, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 1, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Erhöhe die Temperatur um 1 °C und +1 Einkommen." },
+	{ "id": "evt_nuke", "name": "Kernkraft-Testfeld", "cost": 7, "kind": "special", "tag": "SPEZIAL", "needs_hex": true, "temp_delta": 2, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 0, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Setze eine Sperrzone (mit Feldboni) und +2 °C Temperatur." },
+	{ "id": "evt_asteroid", "name": "Großer Asteroid", "cost": 9, "kind": "event", "tag": "TERRAFORM", "needs_hex": false, "temp_delta": 2, "oxy_delta": 0, "ocean_delta": 0, "income_delta": 0, "vp_bonus": 1, "gen_vp": 0, "trigger": "", "endgame_bonus": "", "desc": "Erhöhe die Temperatur um 2 °C und +1 Bonuspunkt." }
 ]
 
 enum GamePhase {
@@ -114,8 +115,23 @@ enum GamePhase {
 	VICTORY
 }
 
+enum ResolveSubPhase {
+	NONE,
+	CARD_SHOW,
+	EFFECT_PLAY
+}
+
 const STEP_ANIM_DURATION: float = 2.35
 var current_step_duration: float = STEP_ANIM_DURATION
+var resolve_sub_phase: ResolveSubPhase = ResolveSubPhase.NONE
+
+var card_spotlight_overlay: Control = null
+var card_spotlight_dim: ColorRect = null
+var card_spotlight_holder: VBoxContainer = null
+var card_spotlight_team_pill: PanelContainer = null
+var card_spotlight_team_dot: ColorRect = null
+var card_spotlight_team_lbl: Label = null
+var card_spotlight_card_slot: VBoxContainer = null
 
 var current_phase: GamePhase = GamePhase.INTRO
 var generation_num: int = 0
@@ -164,6 +180,8 @@ var team_order: Array[String] = []
 var team_states: Dictionary = {}
 var _tex_cache: Dictionary = {}
 var hex_tile_textures: Dictionary = {}
+var mars_planet_texture: ImageTexture = null
+var mars_space_texture: ImageTexture = null
 var _catalog_filter: String = "all"
 var _sent_catalog_to_peer: Dictionary = {}
 
@@ -190,6 +208,7 @@ var _sent_catalog_to_peer: Dictionary = {}
 @onready var ocean_label = $GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OceanBox/OceanRow/OceanLabel
 @onready var ocean_bar = $GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/OceanBox/OceanBar
 @onready var milestones_box = $GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/MilestonesBox
+@onready var legend_grid = $GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/LegendGrid
 @onready var board_canvas = $GameplayContainer/MainVBox/ContentHBox/MarsStagePanel/MarsBoardCanvas
 @onready var teams_list = $GameplayContainer/MainVBox/ContentHBox/RightPanel/Margin/VBox/TeamsScroll/TeamsList
 @onready var status_label = $GameplayContainer/MainVBox/BottomPanel/Margin/HBox/StatusLabel
@@ -206,6 +225,7 @@ func _ready():
 	_init_deck()
 	_build_hex_tile_textures()
 	_style_parameter_bars()
+	_build_symbol_legend()
 	_connect_buttons_sfx(self)
 
 	NetworkManager.message_received.connect(_on_network_message)
@@ -221,6 +241,7 @@ func _ready():
 		board_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		board_canvas.draw.connect(_on_board_canvas_draw)
 		board_canvas.resized.connect(func(): board_canvas.queue_redraw())
+	_setup_card_spotlight_overlay()
 
 	if bg_tilemap:
 		bg_tilemap.visible = true
@@ -250,6 +271,8 @@ func _ready():
 
 func _exit_tree():
 	resolve_run_id += 1
+	_hide_card_spotlight()
+	resolve_sub_phase = ResolveSubPhase.NONE
 	if NetworkManager.message_received.is_connected(_on_network_message):
 		NetworkManager.message_received.disconnect(_on_network_message)
 	if NetworkManager.client_connected.is_connected(_on_client_connected):
@@ -258,6 +281,26 @@ func _exit_tree():
 func _process(delta: float):
 	if current_phase == GamePhase.RESOLVING and not active_anim_team.is_empty():
 		anim_elapsed += delta
+		if resolve_sub_phase == ResolveSubPhase.CARD_SHOW and card_spotlight_overlay and card_spotlight_overlay.visible:
+			var t_sp: float = clampf(anim_elapsed / maxf(current_step_duration, 0.1), 0.0, 1.0)
+			_center_card_spotlight()
+			var sp_scale: float = 1.0
+			var sp_alpha: float = 1.0
+			if t_sp < 0.16:
+				var p_in: float = t_sp / 0.16
+				var ease_in: float = 1.0 - pow(1.0 - p_in, 3.0)
+				sp_scale = lerpf(0.76, 1.0, ease_in)
+				sp_alpha = ease_in
+			elif t_sp > 0.84:
+				var p_out: float = (t_sp - 0.84) / 0.16
+				var ease_out: float = p_out * p_out
+				sp_scale = lerpf(1.0, 0.88, ease_out)
+				sp_alpha = 1.0 - ease_out
+			if card_spotlight_holder:
+				card_spotlight_holder.scale = Vector2(sp_scale, sp_scale)
+				card_spotlight_holder.modulate.a = sp_alpha
+			if card_spotlight_dim:
+				card_spotlight_dim.modulate.a = sp_alpha
 		if board_canvas:
 			board_canvas.queue_redraw()
 
@@ -365,7 +408,7 @@ func _init_teams():
 			"team": t,
 			"mc": START_MC,
 			"income_bonus": 0,
-			"tw": 1,
+			"tw": 0,
 			"card_vp": 0,
 			"milestone_vp": 0,
 			"engine_vp": 0,
@@ -586,13 +629,16 @@ func _format_card_exact_effects(card: Dictionary) -> String:
 	var parts: Array[String] = []
 	var oc_d: int = int(card.get("ocean_delta", 0))
 	if oc_d > 0:
-		parts.append("+%d Ozean (+%d TW)" % [oc_d, oc_d])
+		parts.append("+%d Ozean" % oc_d)
 	var t_d: int = int(card.get("temp_delta", 0))
 	if t_d > 0:
-		parts.append("+%d °C Temp (+%d TW)" % [t_d * TEMP_STEP_DEG, t_d])
+		parts.append("+%d °C Temp" % (t_d * TEMP_STEP_DEG))
 	var o_d: int = int(card.get("oxy_delta", 0))
-	if o_d > 0:
-		parts.append("+%d %% O2 (+%d TW)" % [o_d, o_d])
+	if ck == "forest":
+		if o_d > 1:
+			parts.append("+%d %% Extra-O2" % (o_d - 1))
+	elif o_d > 0:
+		parts.append("+%d %% O2" % o_d)
 	var inc_d: int = int(card.get("income_delta", 0))
 	if inc_d > 0:
 		parts.append("+%d Einkommen" % inc_d)
@@ -704,9 +750,11 @@ func _make_effect_chip(text_before: String, tex: Texture2D, text_after: String, 
 	chip.add_child(hb)
 	return chip
 
-func _build_card_effect_chips(card: Dictionary, icon_sz: int = 15, font_sz: int = 12) -> HFlowContainer:
+func _build_card_effect_chips(card: Dictionary, icon_sz: int = 15, font_sz: int = 12, centered: bool = false) -> HFlowContainer:
 	var flow: HFlowContainer = HFlowContainer.new()
 	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if centered:
+		flow.alignment = FlowContainer.ALIGNMENT_CENTER
 	flow.add_theme_constant_override("h_separation", 5)
 	flow.add_theme_constant_override("v_separation", 4)
 
@@ -725,15 +773,15 @@ func _build_card_effect_chips(card: Dictionary, icon_sz: int = 15, font_sz: int 
 		flow.add_child(_make_effect_chip("+%d" % oc_d, ICON_OCEAN, "", Color(0.32, 0.78, 1.0), icon_sz, font_sz))
 	if t_d > 0:
 		flow.add_child(_make_effect_chip("+%d°C" % (t_d * TEMP_STEP_DEG), ICON_TEMP, "", Color(1.0, 0.48, 0.32), icon_sz, font_sz))
-	if o_d > 0:
-		flow.add_child(_make_effect_chip("+%d%%" % o_d, ICON_OXYGEN, "", Color(0.45, 0.92, 0.52), icon_sz, font_sz))
-	var tw_gain: int = oc_d + t_d + o_d
-	if tw_gain > 0:
-		flow.add_child(_make_effect_chip("+%d" % tw_gain, ICON_TR, "", Color(1.0, 0.68, 0.25), icon_sz, font_sz))
 	if ck == "forest":
 		flow.add_child(_make_effect_chip("+1", ICON_FOREST, "", Color(0.42, 0.92, 0.48), icon_sz, font_sz))
-	elif ck == "city":
-		flow.add_child(_make_effect_chip("+1", ICON_CITY, "", Color(0.62, 0.88, 1.0), icon_sz, font_sz))
+		if o_d > 1:
+			flow.add_child(_make_effect_chip("+%d%%" % (o_d - 1), ICON_OXYGEN, "", Color(0.45, 0.92, 0.52), icon_sz, font_sz))
+	else:
+		if o_d > 0:
+			flow.add_child(_make_effect_chip("+%d%%" % o_d, ICON_OXYGEN, "", Color(0.45, 0.92, 0.52), icon_sz, font_sz))
+		if ck == "city":
+			flow.add_child(_make_effect_chip("+1", ICON_CITY, "", Color(0.62, 0.88, 1.0), icon_sz, font_sz))
 	if inc_d > 0:
 		flow.add_child(_make_effect_chip("+%d" % inc_d, ICON_INCOME, "", Color(1.0, 0.78, 0.32), icon_sz, font_sz))
 	if vp_d > 0:
@@ -757,9 +805,9 @@ func _build_card_effect_chips(card: Dictionary, icon_sz: int = 15, font_sz: int 
 		flow.add_child(_make_effect_chip("Ende +1", ICON_STAR, "/3", Color(1.0, 0.85, 0.35), icon_sz, font_sz, ICON_INCOME))
 
 	if cid == "save":
-		flow.add_child(_make_effect_chip("+%d" % SAVE_BONUS_MC, ICON_CREDITS, "Hand behalten", Color(0.55, 1.0, 0.68), icon_sz, font_sz))
+		flow.add_child(_make_effect_chip("+%d" % SAVE_BONUS_MC, ICON_CREDITS, "", Color(0.55, 1.0, 0.68), icon_sz, font_sz))
 	elif cid == "redraw":
-		flow.add_child(_make_effect_chip("+%d" % REDRAW_BONUS_MC, ICON_CREDITS, "4 neue Karten", Color(0.55, 1.0, 0.68), icon_sz, font_sz))
+		flow.add_child(_make_effect_chip("+%d" % REDRAW_BONUS_MC, ICON_CREDITS, "", Color(0.55, 1.0, 0.68), icon_sz, font_sz))
 
 	return flow
 
@@ -778,21 +826,50 @@ func _get_card_short_hint(card: Dictionary) -> String:
 		return "Wasserfeld"
 	return ""
 
+func _get_card_art_texture(card_id: String) -> Texture2D:
+	if card_id.is_empty():
+		return null
+	return _load_texture_safe("res://assets/minigames/terraforming_mars/cards/%s.jpg" % card_id)
+
+func _get_card_frame_color(card: Dictionary) -> Color:
+	var ck: String = str(card.get("kind", "event"))
+	var tag: String = str(card.get("tag", ""))
+	if ck == "engine":
+		return Color(0.32, 0.88, 1.0)
+	elif ck == "ocean":
+		return Color(0.28, 0.68, 1.0)
+	elif ck == "forest":
+		return Color(0.36, 0.86, 0.44)
+	elif ck == "city":
+		return Color(0.72, 0.82, 0.94)
+	elif ck == "special":
+		return Color(0.80, 0.50, 1.0)
+	elif ck == "save" or ck == "redraw":
+		return Color(0.54, 0.66, 0.86)
+	elif tag == "WIRTSCHAFT" or tag == "WERTUNG":
+		return Color(1.0, 0.78, 0.28)
+	elif tag == "TERRAFORM":
+		return Color(1.0, 0.48, 0.28)
+	return Color(1.0, 0.80, 0.35)
+
 func _make_catalog_card_box(card: Dictionary) -> PanelContainer:
-	var c_kind: String = str(card.get("kind", "event"))
-	var tag_col: Color = _tag_color_for_kind(c_kind)
+	var cid: String = str(card.get("id", ""))
+	var frame_col: Color = _get_card_frame_color(card)
 	var box: PanelContainer = PanelContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.custom_minimum_size = Vector2(0, 114)
-	box.clip_contents = true
+	box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.custom_minimum_size = Vector2(210, 276)
+	box.clip_contents = false
 
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color(0.04, 0.05, 0.08, 0.72)
-	sb.border_color = tag_col
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 10.0
-	sb.content_margin_right = 10.0
+	sb.bg_color = Color(0.08, 0.10, 0.16, 0.96)
+	sb.border_color = frame_col
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.55)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(0, 3)
+	sb.content_margin_left = 8.0
+	sb.content_margin_right = 8.0
 	sb.content_margin_top = 8.0
 	sb.content_margin_bottom = 8.0
 	box.add_theme_stylebox_override("panel", sb)
@@ -800,24 +877,36 @@ func _make_catalog_card_box(card: Dictionary) -> PanelContainer:
 	var vb: VBoxContainer = VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
 
+	var header_panel: PanelContainer = PanelContainer.new()
+	var hsb: StyleBoxFlat = StyleBoxFlat.new()
+	hsb.bg_color = frame_col.darkened(0.72)
+	hsb.border_color = Color(frame_col.r, frame_col.g, frame_col.b, 0.55)
+	hsb.set_border_width_all(1)
+	hsb.set_corner_radius_all(6)
+	hsb.content_margin_left = 5.0
+	hsb.content_margin_right = 5.0
+	hsb.content_margin_top = 4.0
+	hsb.content_margin_bottom = 4.0
+	header_panel.add_theme_stylebox_override("panel", hsb)
+
 	var row1: HBoxContainer = HBoxContainer.new()
-	row1.add_theme_constant_override("separation", 6)
+	row1.add_theme_constant_override("separation", 5)
 
-	row1.add_child(_make_icon_rect(_get_card_kind_icon(card), 18))
+	var cost_pill: PanelContainer = PanelContainer.new()
+	var csb: StyleBoxFlat = StyleBoxFlat.new()
+	var is_std: bool = (cid == "save" or cid == "redraw")
+	csb.bg_color = Color(0.09, 0.22, 0.14, 0.95) if is_std else Color(0.18, 0.13, 0.04, 0.96)
+	csb.border_color = Color(0.45, 0.94, 0.58) if is_std else Color(1.0, 0.84, 0.30)
+	csb.set_border_width_all(1)
+	csb.set_corner_radius_all(5)
+	csb.content_margin_left = 4.0
+	csb.content_margin_right = 4.0
+	csb.content_margin_top = 1.0
+	csb.content_margin_bottom = 1.0
+	cost_pill.add_theme_stylebox_override("panel", csb)
 
-	var nm_lbl: Label = Label.new()
-	nm_lbl.text = str(card.get("name", ""))
-	nm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm_lbl.clip_text = true
-	nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	nm_lbl.add_theme_font_size_override("font_size", 15)
-	nm_lbl.add_theme_color_override("font_color", Color.WHITE)
-	row1.add_child(nm_lbl)
-
-	var cid: String = str(card.get("id", ""))
-	var cost_val: int = int(card.get("cost", 0))
 	var cost_hb: HBoxContainer = HBoxContainer.new()
-	cost_hb.add_theme_constant_override("separation", 3)
+	cost_hb.add_theme_constant_override("separation", 2)
 	var cost_lbl: Label = Label.new()
 	if cid == "save":
 		cost_lbl.text = "+%d" % SAVE_BONUS_MC
@@ -826,24 +915,87 @@ func _make_catalog_card_box(card: Dictionary) -> PanelContainer:
 		cost_lbl.text = "+%d" % REDRAW_BONUS_MC
 		cost_lbl.add_theme_color_override("font_color", Color(0.55, 1.0, 0.68))
 	else:
-		cost_lbl.text = "%d" % cost_val
+		cost_lbl.text = "%d" % int(card.get("cost", 0))
 		cost_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
-	cost_lbl.add_theme_font_size_override("font_size", 14)
+	cost_lbl.add_theme_font_size_override("font_size", 12)
 	cost_hb.add_child(cost_lbl)
-	cost_hb.add_child(_make_icon_rect(ICON_CREDITS, 15))
-	row1.add_child(cost_hb)
-	vb.add_child(row1)
+	cost_hb.add_child(_make_icon_rect(ICON_CREDITS, 13))
+	cost_pill.add_child(cost_hb)
+	row1.add_child(cost_pill)
 
-	vb.add_child(_build_card_effect_chips(card, 15, 12))
+	var nm_lbl: Label = Label.new()
+	nm_lbl.text = str(card.get("name", ""))
+	nm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm_lbl.clip_text = true
+	nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nm_lbl.add_theme_font_size_override("font_size", 13)
+	nm_lbl.add_theme_color_override("font_color", Color.WHITE)
+	row1.add_child(nm_lbl)
 
-	var hint_txt: String = _get_card_short_hint(card)
-	if not hint_txt.is_empty():
+	row1.add_child(_make_icon_rect(_get_card_kind_icon(card), 16))
+	header_panel.add_child(row1)
+	vb.add_child(header_panel)
+
+	var art_frame: PanelContainer = PanelContainer.new()
+	art_frame.custom_minimum_size = Vector2(194, 114)
+	art_frame.clip_contents = true
+	var asb: StyleBoxFlat = StyleBoxFlat.new()
+	asb.bg_color = Color(0.03, 0.04, 0.08, 1.0)
+	asb.border_color = frame_col
+	asb.set_border_width_all(1)
+	asb.set_corner_radius_all(4)
+	asb.content_margin_left = 0.0
+	asb.content_margin_right = 0.0
+	asb.content_margin_top = 0.0
+	asb.content_margin_bottom = 0.0
+	art_frame.add_theme_stylebox_override("panel", asb)
+
+	var art_tex: Texture2D = _get_card_art_texture(cid)
+	var art_rect: TextureRect = TextureRect.new()
+	art_rect.custom_minimum_size = Vector2(192, 112)
+	art_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	art_rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art_rect.texture = art_tex
+	art_frame.add_child(art_rect)
+	vb.add_child(art_frame)
+
+	var eff_box: PanelContainer = PanelContainer.new()
+	eff_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var esb: StyleBoxFlat = StyleBoxFlat.new()
+	esb.bg_color = Color(0.04, 0.06, 0.11, 0.86)
+	esb.border_color = Color(frame_col.r, frame_col.g, frame_col.b, 0.25)
+	esb.set_border_width_all(1)
+	esb.set_corner_radius_all(6)
+	esb.content_margin_left = 6.0
+	esb.content_margin_right = 6.0
+	esb.content_margin_top = 6.0
+	esb.content_margin_bottom = 6.0
+	eff_box.add_theme_stylebox_override("panel", esb)
+
+	var eff_vb: VBoxContainer = VBoxContainer.new()
+	eff_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eff_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	eff_vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	eff_vb.add_theme_constant_override("separation", 6)
+	eff_vb.add_child(_build_card_effect_chips(card, 14, 12, true))
+
+	var desc_txt: String = str(card.get("desc", ""))
+	if not desc_txt.is_empty():
 		var desc_lbl: Label = Label.new()
-		desc_lbl.text = hint_txt
+		desc_lbl.text = desc_txt
+		desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_lbl.add_theme_font_size_override("font_size", 12)
-		desc_lbl.add_theme_color_override("font_color", Color(0.76, 0.86, 0.98))
-		vb.add_child(desc_lbl)
+		desc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		desc_lbl.add_theme_font_size_override("font_size", 11)
+		desc_lbl.add_theme_constant_override("line_spacing", 2)
+		desc_lbl.add_theme_color_override("font_color", Color(0.82, 0.90, 0.99))
+		eff_vb.add_child(desc_lbl)
+
+	eff_box.add_child(eff_vb)
+	vb.add_child(eff_box)
 
 	box.add_child(vb)
 	return box
@@ -916,14 +1068,13 @@ func _build_card_catalog_ui():
 		var sep: HSeparator = HSeparator.new()
 		catalog_content.add_child(sep)
 
-		var grid: GridContainer = GridContainer.new()
-		grid.columns = 4
-		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_theme_constant_override("h_separation", 10)
-		grid.add_theme_constant_override("v_separation", 10)
+		var flow: HFlowContainer = HFlowContainer.new()
+		flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		flow.add_theme_constant_override("h_separation", 12)
+		flow.add_theme_constant_override("v_separation", 12)
 		for card in cat_cards:
-			grid.add_child(_make_catalog_card_box(card))
-		catalog_content.add_child(grid)
+			flow.add_child(_make_catalog_card_box(card))
+		catalog_content.add_child(flow)
 
 	if _catalog_filter == "all":
 		var std_lbl: Label = Label.new()
@@ -935,14 +1086,13 @@ func _build_card_catalog_ui():
 		var std_sep: HSeparator = HSeparator.new()
 		catalog_content.add_child(std_sep)
 
-		var std_grid: GridContainer = GridContainer.new()
-		std_grid.columns = 2
-		std_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		std_grid.add_theme_constant_override("h_separation", 10)
-		std_grid.add_theme_constant_override("v_separation", 10)
-		std_grid.add_child(_make_catalog_card_box(SAVE_CARD))
-		std_grid.add_child(_make_catalog_card_box(REDRAW_CARD))
-		catalog_content.add_child(std_grid)
+		var std_flow: HFlowContainer = HFlowContainer.new()
+		std_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		std_flow.add_theme_constant_override("h_separation", 12)
+		std_flow.add_theme_constant_override("v_separation", 12)
+		std_flow.add_child(_make_catalog_card_box(SAVE_CARD))
+		std_flow.add_child(_make_catalog_card_box(REDRAW_CARD))
+		catalog_content.add_child(std_flow)
 
 func _get_gen_turn_order() -> Array[String]:
 	var order: Array[String] = []
@@ -983,6 +1133,8 @@ func _start_next_generation():
 	else:
 		generation_num += 1
 
+	_hide_card_spotlight()
+	resolve_sub_phase = ResolveSubPhase.NONE
 	highlight_hex_ids.clear()
 	resolved_teams_this_gen.clear()
 	active_anim_team = ""
@@ -1319,6 +1471,8 @@ func _resolve_generation():
 	var my_run_id: int = resolve_run_id
 	resolve_skip_requested = false
 
+	_hide_card_spotlight()
+	resolve_sub_phase = ResolveSubPhase.NONE
 	highlight_hex_ids.clear()
 	resolved_teams_this_gen.clear()
 	active_anim_team = ""
@@ -1376,23 +1530,357 @@ func _resolve_generation():
 	_sync_all_phones()
 	_run_resolution_sequence(my_run_id, action_queue, pre_gen_vp, pre_triggers)
 
+func _set_mouse_filter_ignore_recursive(node: Node):
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_set_mouse_filter_ignore_recursive(child)
+
+func _setup_card_spotlight_overlay():
+	if not board_canvas:
+		return
+	if card_spotlight_overlay != null:
+		return
+
+	card_spotlight_overlay = Control.new()
+	card_spotlight_overlay.name = "CardSpotlightOverlay"
+	card_spotlight_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card_spotlight_overlay.visible = false
+	card_spotlight_overlay.clip_contents = true
+	card_spotlight_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_canvas.add_child(card_spotlight_overlay)
+	if not board_canvas.resized.is_connected(_center_card_spotlight):
+		board_canvas.resized.connect(_center_card_spotlight)
+
+	card_spotlight_dim = ColorRect.new()
+	card_spotlight_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card_spotlight_dim.color = Color(0.02, 0.03, 0.07, 0.54)
+	card_spotlight_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_spotlight_overlay.add_child(card_spotlight_dim)
+
+	card_spotlight_holder = VBoxContainer.new()
+	card_spotlight_holder.alignment = BoxContainer.ALIGNMENT_CENTER
+	card_spotlight_holder.add_theme_constant_override("separation", 12)
+	card_spotlight_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_spotlight_overlay.add_child(card_spotlight_holder)
+
+	card_spotlight_team_pill = PanelContainer.new()
+	card_spotlight_team_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card_spotlight_team_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_spotlight_holder.add_child(card_spotlight_team_pill)
+
+	var pill_hb: HBoxContainer = HBoxContainer.new()
+	pill_hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	pill_hb.add_theme_constant_override("separation", 10)
+	pill_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_spotlight_team_pill.add_child(pill_hb)
+
+	card_spotlight_team_dot = ColorRect.new()
+	card_spotlight_team_dot.custom_minimum_size = Vector2(14, 14)
+	card_spotlight_team_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	card_spotlight_team_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill_hb.add_child(card_spotlight_team_dot)
+
+	card_spotlight_team_lbl = Label.new()
+	card_spotlight_team_lbl.add_theme_font_size_override("font_size", 20)
+	card_spotlight_team_lbl.add_theme_color_override("font_color", Color.WHITE)
+	card_spotlight_team_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.06, 0.96))
+	card_spotlight_team_lbl.add_theme_constant_override("outline_size", 6)
+	card_spotlight_team_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill_hb.add_child(card_spotlight_team_lbl)
+
+	card_spotlight_card_slot = VBoxContainer.new()
+	card_spotlight_card_slot.alignment = BoxContainer.ALIGNMENT_CENTER
+	card_spotlight_card_slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card_spotlight_card_slot.custom_minimum_size = Vector2(320, 420)
+	card_spotlight_card_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_spotlight_holder.add_child(card_spotlight_card_slot)
+
+func _center_card_spotlight():
+	if card_spotlight_overlay == null or card_spotlight_holder == null:
+		return
+	var ov_sz: Vector2 = card_spotlight_overlay.size
+	if ov_sz.x < 10.0 or ov_sz.y < 10.0:
+		if board_canvas:
+			ov_sz = board_canvas.size
+	if ov_sz.x < 10.0 or ov_sz.y < 10.0:
+		return
+	var min_sz: Vector2 = card_spotlight_holder.get_combined_minimum_size()
+	var target_sz: Vector2 = Vector2(maxf(320.0, min_sz.x), maxf(474.0, min_sz.y))
+	card_spotlight_holder.size = target_sz
+	card_spotlight_holder.position = (ov_sz - target_sz) * 0.5
+	card_spotlight_holder.pivot_offset = target_sz * 0.5
+
+func _make_spotlight_card_box(card: Dictionary) -> PanelContainer:
+	var cid: String = str(card.get("id", ""))
+	var frame_col: Color = _get_card_frame_color(card)
+	var box: PanelContainer = PanelContainer.new()
+	box.custom_minimum_size = Vector2(320, 420)
+	box.size = Vector2(320, 420)
+	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.clip_contents = false
+
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.10, 0.16, 0.98)
+	sb.border_color = frame_col
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(12)
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.78)
+	sb.shadow_size = 18
+	sb.shadow_offset = Vector2(0, 8)
+	sb.content_margin_left = 12.0
+	sb.content_margin_right = 12.0
+	sb.content_margin_top = 12.0
+	sb.content_margin_bottom = 12.0
+	box.add_theme_stylebox_override("panel", sb)
+
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+
+	var header_panel: PanelContainer = PanelContainer.new()
+	var hsb: StyleBoxFlat = StyleBoxFlat.new()
+	hsb.bg_color = frame_col.darkened(0.70)
+	hsb.border_color = Color(frame_col.r, frame_col.g, frame_col.b, 0.65)
+	hsb.set_border_width_all(2)
+	hsb.set_corner_radius_all(8)
+	hsb.content_margin_left = 8.0
+	hsb.content_margin_right = 8.0
+	hsb.content_margin_top = 6.0
+	hsb.content_margin_bottom = 6.0
+	header_panel.add_theme_stylebox_override("panel", hsb)
+
+	var row1: HBoxContainer = HBoxContainer.new()
+	row1.add_theme_constant_override("separation", 8)
+
+	var cost_pill: PanelContainer = PanelContainer.new()
+	var csb: StyleBoxFlat = StyleBoxFlat.new()
+	var is_std: bool = (cid == "save" or cid == "redraw")
+	csb.bg_color = Color(0.09, 0.22, 0.14, 0.96) if is_std else Color(0.18, 0.13, 0.04, 0.96)
+	csb.border_color = Color(0.45, 0.94, 0.58) if is_std else Color(1.0, 0.84, 0.30)
+	csb.set_border_width_all(1)
+	csb.set_corner_radius_all(6)
+	csb.content_margin_left = 6.0
+	csb.content_margin_right = 6.0
+	csb.content_margin_top = 2.0
+	csb.content_margin_bottom = 2.0
+	cost_pill.add_theme_stylebox_override("panel", csb)
+
+	var cost_hb: HBoxContainer = HBoxContainer.new()
+	cost_hb.add_theme_constant_override("separation", 3)
+	var cost_lbl: Label = Label.new()
+	if cid == "save":
+		cost_lbl.text = "+%d" % SAVE_BONUS_MC
+		cost_lbl.add_theme_color_override("font_color", Color(0.55, 1.0, 0.68))
+	elif cid == "redraw":
+		cost_lbl.text = "+%d" % REDRAW_BONUS_MC
+		cost_lbl.add_theme_color_override("font_color", Color(0.55, 1.0, 0.68))
+	else:
+		cost_lbl.text = "%d" % int(card.get("cost", 0))
+		cost_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
+	cost_lbl.add_theme_font_size_override("font_size", 17)
+	cost_hb.add_child(cost_lbl)
+	cost_hb.add_child(_make_icon_rect(ICON_CREDITS, 18))
+	cost_pill.add_child(cost_hb)
+	row1.add_child(cost_pill)
+
+	var nm_lbl: Label = Label.new()
+	nm_lbl.text = str(card.get("name", ""))
+	nm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm_lbl.clip_text = true
+	nm_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nm_lbl.add_theme_font_size_override("font_size", 20)
+	nm_lbl.add_theme_color_override("font_color", Color.WHITE)
+	row1.add_child(nm_lbl)
+
+	row1.add_child(_make_icon_rect(_get_card_kind_icon(card), 22))
+	header_panel.add_child(row1)
+	vb.add_child(header_panel)
+
+	var art_frame: PanelContainer = PanelContainer.new()
+	art_frame.custom_minimum_size = Vector2(296, 174)
+	art_frame.clip_contents = true
+	var asb: StyleBoxFlat = StyleBoxFlat.new()
+	asb.bg_color = Color(0.03, 0.04, 0.08, 1.0)
+	asb.border_color = frame_col
+	asb.set_border_width_all(2)
+	asb.set_corner_radius_all(6)
+	asb.content_margin_left = 0.0
+	asb.content_margin_right = 0.0
+	asb.content_margin_top = 0.0
+	asb.content_margin_bottom = 0.0
+	art_frame.add_theme_stylebox_override("panel", asb)
+
+	var art_rect: TextureRect = TextureRect.new()
+	art_rect.custom_minimum_size = Vector2(292, 170)
+	art_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	art_rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art_rect.texture = _get_card_art_texture(cid)
+	art_frame.add_child(art_rect)
+	vb.add_child(art_frame)
+
+	var eff_box: PanelContainer = PanelContainer.new()
+	eff_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var esb: StyleBoxFlat = StyleBoxFlat.new()
+	esb.bg_color = Color(0.04, 0.06, 0.11, 0.90)
+	esb.border_color = Color(frame_col.r, frame_col.g, frame_col.b, 0.35)
+	esb.set_border_width_all(1)
+	esb.set_corner_radius_all(8)
+	esb.content_margin_left = 10.0
+	esb.content_margin_right = 10.0
+	esb.content_margin_top = 10.0
+	esb.content_margin_bottom = 10.0
+	eff_box.add_theme_stylebox_override("panel", esb)
+
+	var eff_vb: VBoxContainer = VBoxContainer.new()
+	eff_vb.custom_minimum_size = Vector2(276, 0)
+	eff_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eff_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	eff_vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	eff_vb.add_theme_constant_override("separation", 10)
+	var eff_chips: HFlowContainer = _build_card_effect_chips(card, 20, 16, true)
+	eff_chips.custom_minimum_size = Vector2(276, 0)
+	eff_vb.add_child(eff_chips)
+
+	var desc_txt: String = str(card.get("desc", ""))
+	if not desc_txt.is_empty():
+		var desc_lbl: Label = Label.new()
+		desc_lbl.text = desc_txt
+		desc_lbl.custom_minimum_size = Vector2(276, 0)
+		desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		desc_lbl.add_theme_font_size_override("font_size", 15)
+		desc_lbl.add_theme_constant_override("line_spacing", 3)
+		desc_lbl.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+		eff_vb.add_child(desc_lbl)
+
+	eff_box.add_child(eff_vb)
+	vb.add_child(eff_box)
+
+	box.add_child(vb)
+	_set_mouse_filter_ignore_recursive(box)
+	return box
+
+func _show_card_spotlight(card: Dictionary, t_name: String, t_col: Color, turn_num: int, act_idx: int, act_tot: int):
+	if card_spotlight_overlay == null or card_spotlight_card_slot == null:
+		return
+	for child in card_spotlight_card_slot.get_children():
+		card_spotlight_card_slot.remove_child(child)
+		child.queue_free()
+	card_spotlight_card_slot.add_child(_make_spotlight_card_box(card))
+
+	var psb: StyleBoxFlat = StyleBoxFlat.new()
+	psb.bg_color = Color(0.06, 0.08, 0.14, 0.96)
+	psb.border_color = t_col
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(8)
+	psb.content_margin_left = 14.0
+	psb.content_margin_right = 14.0
+	psb.content_margin_top = 6.0
+	psb.content_margin_bottom = 6.0
+	if card_spotlight_team_pill:
+		card_spotlight_team_pill.add_theme_stylebox_override("panel", psb)
+	if card_spotlight_team_dot:
+		card_spotlight_team_dot.color = t_col
+	if card_spotlight_team_lbl:
+		if act_tot > 1:
+			card_spotlight_team_lbl.text = "ZUG #%d (%d/%d): %s" % [turn_num, act_idx + 1, act_tot, t_name]
+		else:
+			card_spotlight_team_lbl.text = "ZUG #%d: %s" % [turn_num, t_name]
+
+	if card_spotlight_dim:
+		card_spotlight_dim.modulate.a = 0.0
+	card_spotlight_overlay.visible = true
+	_center_card_spotlight()
+	if card_spotlight_holder:
+		card_spotlight_holder.scale = Vector2(0.76, 0.76)
+		card_spotlight_holder.modulate.a = 0.0
+	call_deferred("_center_card_spotlight")
+
+func _hide_card_spotlight():
+	if card_spotlight_overlay:
+		card_spotlight_overlay.visible = false
+	if card_spotlight_card_slot:
+		for child in card_spotlight_card_slot.get_children():
+			card_spotlight_card_slot.remove_child(child)
+			child.queue_free()
+
+func _peek_action_card(action_item: Dictionary) -> Dictionary:
+	var t_name: String = str(action_item["team"])
+	var st: Dictionary = team_states[t_name]
+	var cid: String = str(action_item.get("card_id", ""))
+	if cid == "save":
+		return SAVE_CARD.duplicate(true)
+	if cid == "redraw":
+		return REDRAW_CARD.duplicate(true)
+	var card: Dictionary = _find_card_in_hand(st, cid)
+	if card.is_empty():
+		return SAVE_CARD.duplicate(true)
+	var cost: int = int(card.get("cost", 0))
+	if int(st["mc"]) < cost:
+		return SAVE_CARD.duplicate(true)
+	return card
+
 func _run_resolution_sequence(my_run_id: int, action_queue: Array[Dictionary], pre_gen_vp: Dictionary, pre_triggers: Dictionary):
-	var step_dur: float = STEP_ANIM_DURATION
+	var card_dur: float = 1.35
+	var tile_eff_dur: float = 1.85
+	var other_eff_dur: float = 1.20
 	if action_queue.size() >= 8:
-		step_dur = 1.5
+		card_dur = 0.90
+		tile_eff_dur = 1.30
+		other_eff_dur = 0.85
 	elif action_queue.size() >= 5:
-		step_dur = 1.85
-	current_step_duration = step_dur
+		card_dur = 1.10
+		tile_eff_dur = 1.55
+		other_eff_dur = 1.00
 
 	for item in action_queue:
 		if resolve_run_id != my_run_id or not is_inside_tree():
+			_hide_card_spotlight()
+			resolve_sub_phase = ResolveSubPhase.NONE
 			return
 		var t_name: String = str(item["team"])
+		var t_col: Color = team_states[t_name]["team"].get("color", Color.WHITE)
+		var turn_n: int = int(item.get("turn_num", 1))
+		var act_i: int = int(item.get("action_idx", 0))
+		var act_tot: int = int(item.get("action_total", 1))
+
+		# Phase 1: Karte groß über dem Mars-Brett zeigen, bevor der Effekt startet
+		if not resolve_skip_requested:
+			var preview_card: Dictionary = _peek_action_card(item)
+			resolve_sub_phase = ResolveSubPhase.CARD_SHOW
+			active_anim_team = t_name
+			active_anim_step = {}
+			anim_elapsed = 0.0
+			current_step_duration = card_dur
+			if act_tot > 1:
+				status_label.text = "Zug #%d (%d/%d): %s spielt %s" % [turn_n, act_i + 1, act_tot, t_name, str(preview_card.get("name", ""))]
+			else:
+				status_label.text = "Zug #%d: %s spielt %s" % [turn_n, t_name, str(preview_card.get("name", ""))]
+			_show_card_spotlight(preview_card, t_name, t_col, turn_n, act_i, act_tot)
+			AudioManager.play_sfx("button_press")
+			while anim_elapsed < current_step_duration and not resolve_skip_requested and resolve_run_id == my_run_id and is_inside_tree():
+				await get_tree().process_frame
+			_hide_card_spotlight()
+
+		if resolve_run_id != my_run_id or not is_inside_tree():
+			_hide_card_spotlight()
+			resolve_sub_phase = ResolveSubPhase.NONE
+			return
+
+		# Phase 2: Effekt ausführen (mit kurzem Zoom auf das platzierte Hex-Feld)
 		var step_info: Dictionary = _resolve_single_action_step(item, pre_gen_vp, pre_triggers)
 		resolved_teams_this_gen[t_name] = true
+		resolve_sub_phase = ResolveSubPhase.EFFECT_PLAY
 		active_anim_team = t_name
 		active_anim_step = step_info
 		anim_elapsed = 0.0
+
+		var has_hex_focus: bool = (bool(step_info.get("built_tile", false)) or bool(step_info.get("conflict_lost", false))) and int(step_info.get("hex_id", 0)) >= 1
+		current_step_duration = tile_eff_dur if has_hex_focus else other_eff_dur
 
 		step_temp_delta = int(step_info.get("temp_delta", 0))
 		step_oxy_delta = int(step_info.get("oxy_delta", 0))
@@ -1401,9 +1889,6 @@ func _run_resolution_sequence(my_run_id: int, action_queue: Array[Dictionary], p
 		last_gen_oxy_delta += step_oxy_delta
 		last_gen_ocean_delta += step_ocean_delta
 
-		var turn_n: int = int(step_info.get("turn_num", 1))
-		var act_i: int = int(step_info.get("action_idx", 0))
-		var act_tot: int = int(step_info.get("action_total", 1))
 		if act_tot > 1:
 			status_label.text = "Zug #%d (%d/%d): %s spielt %s" % [turn_n, act_i + 1, act_tot, t_name, str(step_info.get("card_name", ""))]
 		else:
@@ -1425,8 +1910,12 @@ func _run_resolution_sequence(my_run_id: int, action_queue: Array[Dictionary], p
 				await get_tree().process_frame
 
 	if resolve_run_id != my_run_id or not is_inside_tree():
+		_hide_card_spotlight()
+		resolve_sub_phase = ResolveSubPhase.NONE
 		return
 
+	_hide_card_spotlight()
+	resolve_sub_phase = ResolveSubPhase.NONE
 	active_anim_team = ""
 	active_anim_step = {}
 	step_temp_delta = 0
@@ -1902,9 +2391,66 @@ func _evaluate_milestones() -> Dictionary:
 func _are_all_tracks_full() -> bool:
 	return oceans_placed >= target_oceans and oxygen_pct >= target_oxygen and temp_steps >= target_temp_steps
 
+func _build_symbol_legend():
+	if not legend_grid:
+		return
+	for child in legend_grid.get_children():
+		child.queue_free()
+
+	var legend_items: Array[Dictionary] = [
+		{ "icon": ICON_CREDITS, "label": "Geld (MC)", "color": Color(1.0, 0.88, 0.35) },
+		{ "icon": ICON_INCOME, "label": "Produktion", "color": Color(1.0, 0.78, 0.32) },
+		{ "icon": ICON_TR, "label": "TW (Pkt + MC)", "color": Color(0.45, 0.92, 1.0) },
+		{ "icon": ICON_STAR, "label": "Siegpunkte", "color": Color(1.0, 0.92, 0.45) },
+		{ "icon": ICON_TEMP, "label": "Temperatur", "color": Color(1.0, 0.62, 0.42) },
+		{ "icon": ICON_OXYGEN, "label": "Sauerstoff (O2)", "color": Color(1.0, 0.56, 0.52) },
+		{ "icon": ICON_OCEAN, "label": "Ozean", "color": Color(0.45, 0.85, 1.0) },
+		{ "icon": ICON_FOREST, "label": "Wald (+1 Pkt)", "color": Color(0.50, 0.94, 0.54) }
+	]
+
+	for item in legend_items:
+		var row: HBoxContainer = HBoxContainer.new()
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 6)
+		row.add_child(_make_icon_rect(item["icon"], 18))
+
+		var lbl: Label = Label.new()
+		lbl.text = str(item["label"])
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.clip_text = true
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_color_override("font_color", item["color"])
+		row.add_child(lbl)
+
+		legend_grid.add_child(row)
+
+	var parent_vbox: Node = legend_grid.get_parent()
+	if parent_vbox:
+		var old_city_row: Node = parent_vbox.get_node_or_null("CityLegendRow")
+		if old_city_row:
+			old_city_row.queue_free()
+		var city_row: HBoxContainer = HBoxContainer.new()
+		city_row.name = "CityLegendRow"
+		city_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		city_row.add_theme_constant_override("separation", 6)
+		city_row.add_child(_make_icon_rect(ICON_CITY, 18))
+		var city_lbl: Label = Label.new()
+		city_lbl.text = "Stadt (+1 Pkt pro Nachbarwald)"
+		city_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		city_lbl.add_theme_font_size_override("font_size", 13)
+		city_lbl.add_theme_color_override("font_color", Color(0.80, 0.88, 0.98))
+		city_row.add_child(city_lbl)
+		parent_vbox.add_child(city_row)
+		parent_vbox.move_child(city_row, legend_grid.get_index() + 1)
+
+func _get_team_production(t_name: String) -> int:
+	var st: Dictionary = team_states[t_name]
+	return BASE_GEN_INCOME + int(st["income_bonus"])
+
 func _get_team_income(t_name: String) -> int:
 	var st: Dictionary = team_states[t_name]
-	return BASE_GEN_INCOME + int(st["tw"]) + int(st["income_bonus"])
+	return _get_team_production(t_name) + int(st["tw"])
 
 func _get_team_total_vp(t_name: String) -> int:
 	var st: Dictionary = team_states[t_name]
@@ -2110,7 +2656,7 @@ func _send_phone_state_for_player(player_id: int, t_name: String):
 		})
 		return
 
-	var current_temp_c: int = 8 - (target_temp_steps - temp_steps) * TEMP_STEP_DEG
+	var current_temp_c: int = TARGET_TEMP_C - (target_temp_steps - temp_steps) * TEMP_STEP_DEG
 	var card: Dictionary = _find_card_in_hand(st, str(st.get("chosen_card_id", "")))
 	var hex_snapshot: Array[Dictionary] = _serialize_hexes_for_phone()
 
@@ -2153,13 +2699,14 @@ func _send_phone_state_for_player(player_id: int, t_name: String):
 		"deathmatch_round": deathmatch_round,
 		"team_name": t_name,
 		"mc": int(st["mc"]),
-		"income": _get_team_income(t_name),
+		"income": _get_team_production(t_name),
 		"tw": int(st["tw"]),
 		"vp": _get_team_total_vp(t_name),
 		"gen_vp_rate": int(st["gen_vp_rate"]),
 		"engines": st.get("engine_names", []),
 		"hand_size": HAND_SIZE,
 		"temp_c": current_temp_c,
+		"temp_target_c": TARGET_TEMP_C,
 		"oxy_pct": oxygen_pct,
 		"oxy_target": target_oxygen,
 		"oceans": oceans_placed,
@@ -2209,6 +2756,7 @@ func _update_scoreboard_ui():
 		var vp: int = _get_team_total_vp(t_name)
 
 		var badge: PanelContainer = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = col
@@ -2264,15 +2812,15 @@ func _update_left_panel_ui():
 	oxy_label.clip_text = true
 	ocean_label.clip_text = true
 
-	var cur_temp_c: int = 8 - (target_temp_steps - temp_steps) * TEMP_STEP_DEG
+	var cur_temp_c: int = TARGET_TEMP_C - (target_temp_steps - temp_steps) * TEMP_STEP_DEG
 	if current_phase == GamePhase.RESOLVING and step_temp_delta > 0:
-		temp_label.text = "Temp: %d / +8 °C (+%d°)" % [cur_temp_c, step_temp_delta * TEMP_STEP_DEG]
+		temp_label.text = "Temp: %d / %d °C (+%d°)" % [cur_temp_c, TARGET_TEMP_C, step_temp_delta * TEMP_STEP_DEG]
 		temp_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.35))
 	elif current_phase == GamePhase.GEN_RESULT and last_gen_temp_delta > 0:
-		temp_label.text = "Temp: %d / +8 °C (+%d°)" % [cur_temp_c, last_gen_temp_delta * TEMP_STEP_DEG]
+		temp_label.text = "Temp: %d / %d °C (+%d°)" % [cur_temp_c, TARGET_TEMP_C, last_gen_temp_delta * TEMP_STEP_DEG]
 		temp_label.add_theme_color_override("font_color", Color.WHITE)
 	else:
-		temp_label.text = "Temperatur: %d °C / +8 °C" % cur_temp_c
+		temp_label.text = "Temperatur: %d °C / %d °C" % [cur_temp_c, TARGET_TEMP_C]
 		temp_label.add_theme_color_override("font_color", Color.WHITE)
 	temp_bar.max_value = float(target_temp_steps)
 	temp_bar.value = float(temp_steps)
@@ -2509,7 +3057,7 @@ func _update_teams_list_ui():
 		inc_hb.add_theme_constant_override("separation", 4)
 		inc_hb.add_child(_make_icon_rect(ICON_INCOME, 17))
 		var inc_val_lbl: Label = Label.new()
-		inc_val_lbl.text = "+%d" % _get_team_income(t_name)
+		inc_val_lbl.text = "+%d" % _get_team_production(t_name)
 		inc_val_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
 		inc_val_lbl.add_theme_font_size_override("font_size", 15)
 		inc_hb.add_child(inc_val_lbl)
@@ -2631,11 +3179,47 @@ func _update_teams_list_ui():
 				if c_def.is_empty():
 					c_def = { "id": str(lp.get("card_id", "")), "kind": c_kind }
 
+				var lp_cid: String = str(lp.get("card_id", ""))
+				var lp_art: Texture2D = _get_card_art_texture(lp_cid)
+				var outer_hb: HBoxContainer = HBoxContainer.new()
+				outer_hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				outer_hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+				outer_hb.add_theme_constant_override("separation", 10)
+
+				if lp_art != null:
+					var mini_frame: PanelContainer = PanelContainer.new()
+					mini_frame.custom_minimum_size = Vector2(66, 44)
+					mini_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					mini_frame.clip_contents = true
+					var msb: StyleBoxFlat = StyleBoxFlat.new()
+					msb.bg_color = Color(0.03, 0.04, 0.08, 1.0)
+					msb.border_color = tag_col
+					msb.set_border_width_all(1)
+					msb.set_corner_radius_all(4)
+					msb.content_margin_left = 0.0
+					msb.content_margin_right = 0.0
+					msb.content_margin_top = 0.0
+					msb.content_margin_bottom = 0.0
+					mini_frame.add_theme_stylebox_override("panel", msb)
+					var mini_tr: TextureRect = TextureRect.new()
+					mini_tr.custom_minimum_size = Vector2(64, 42)
+					mini_tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					mini_tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
+					mini_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					mini_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+					mini_tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					mini_tr.texture = lp_art
+					mini_frame.add_child(mini_tr)
+					outer_hb.add_child(mini_frame)
+
 				var pvb: VBoxContainer = VBoxContainer.new()
+				pvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				pvb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-				pvb.add_theme_constant_override("separation", 3)
+				pvb.alignment = BoxContainer.ALIGNMENT_CENTER
+				pvb.add_theme_constant_override("separation", 4)
 
 				var phb: HBoxContainer = HBoxContainer.new()
+				phb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				phb.add_theme_constant_override("separation", 6)
 
 				phb.add_child(_make_icon_rect(_get_card_kind_icon(c_def), 16))
@@ -2643,6 +3227,7 @@ func _update_teams_list_ui():
 				var cname_lbl: Label = Label.new()
 				cname_lbl.text = str(lp.get("card_name", ""))
 				cname_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				cname_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 				cname_lbl.clip_text = true
 				cname_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 				cname_lbl.add_theme_font_size_override("font_size", 14)
@@ -2652,9 +3237,11 @@ func _update_teams_list_ui():
 				var c_cost: int = int(lp.get("card_cost", 0))
 				if c_cost > 0:
 					var cost_hb1: HBoxContainer = HBoxContainer.new()
+					cost_hb1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 					cost_hb1.add_theme_constant_override("separation", 2)
 					var r_lbl: Label = Label.new()
 					r_lbl.text = "%d" % c_cost
+					r_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 					r_lbl.add_theme_font_size_override("font_size", 12)
 					r_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
 					cost_hb1.add_child(r_lbl)
@@ -2679,14 +3266,17 @@ func _update_teams_list_ui():
 						gains_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35) if is_warn_status else Color(0.52, 1.0, 0.62))
 						pvb.add_child(gains_lbl)
 
-				play_box.add_child(pvb)
+				outer_hb.add_child(pvb)
+				play_box.add_child(outer_hb)
 			elif plays.size() == 2:
 				var last_kind: String = str(plays[plays.size() - 1].get("card_kind", "event"))
 				psb.border_color = _tag_color_for_kind(last_kind)
 				play_box.add_theme_stylebox_override("panel", psb)
 
 				var pvb2: VBoxContainer = VBoxContainer.new()
+				pvb2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				pvb2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+				pvb2.alignment = BoxContainer.ALIGNMENT_CENTER
 				pvb2.add_theme_constant_override("separation", 2)
 
 				for p_item in plays:
@@ -2735,7 +3325,9 @@ func _update_teams_list_ui():
 				play_box.add_theme_stylebox_override("panel", psb)
 
 				var pvb3: VBoxContainer = VBoxContainer.new()
+				pvb3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				pvb3.size_flags_vertical = Control.SIZE_EXPAND_FILL
+				pvb3.alignment = BoxContainer.ALIGNMENT_CENTER
 				pvb3.add_theme_constant_override("separation", 1)
 
 				for p_item3 in plays:
@@ -2889,6 +3481,163 @@ func _build_hex_tile_textures():
 
 				img.set_pixel(x, y, col)
 		hex_tile_textures[tkey] = ImageTexture.create_from_image(img)
+	_build_mars_backdrop_textures()
+
+func _build_mars_backdrop_textures():
+	# 1. Deep-Space-Pixel-Art-Hintergrund (192x144) mit Nebel, Sternen und Phobos
+	var sw: int = 192
+	var sh: int = 144
+	var s_img: Image = Image.create(sw, sh, false, Image.FORMAT_RGBA8)
+	for sy in range(sh):
+		var vy: float = float(sy) / float(sh - 1)
+		for sx in range(sw):
+			var vx: float = float(sx) / float(sw - 1)
+			var base_col: Color = Color(0.03, 0.04, 0.09, 1.0).lerp(Color(0.06, 0.08, 0.16, 1.0), vy * 0.85)
+			var wisp_warm: float = sin(vx * 5.2 + vy * 3.1) * cos(vx * 2.4 - vy * 4.3)
+			var wisp_cool: float = cos(vx * 4.6 - vy * 2.8) * sin(vx * 3.0 + vy * 5.0)
+			if wisp_warm > 0.34 and (sx + sy) % 2 == 0:
+				base_col = base_col.lerp(Color(0.24, 0.10, 0.08, 1.0), (wisp_warm - 0.34) * 0.42)
+			elif wisp_cool > 0.36 and (sx + sy) % 2 == 1:
+				base_col = base_col.lerp(Color(0.08, 0.17, 0.30, 1.0), (wisp_cool - 0.36) * 0.48)
+			var sh1: int = _px_hash(sx, sy, 701)
+			if sh1 == 254:
+				base_col = Color(0.95, 0.96, 1.0, 1.0)
+			elif sh1 == 253:
+				base_col = Color(0.70, 0.84, 1.0, 1.0)
+			elif sh1 == 252:
+				base_col = Color(1.0, 0.86, 0.62, 1.0)
+			elif sh1 >= 249:
+				base_col = Color(0.46, 0.54, 0.72, 1.0)
+			s_img.set_pixel(sx, sy, base_col)
+
+	# Kreuzförmige Funkelsterne
+	var twinkles: Array[Vector2i] = [
+		Vector2i(14, 58), Vector2i(172, 22), Vector2i(168, 118),
+		Vector2i(28, 122), Vector2i(156, 68), Vector2i(42, 12)
+	]
+	for tw in twinkles:
+		if tw.x > 1 and tw.x < sw - 2 and tw.y > 1 and tw.y < sh - 2:
+			s_img.set_pixel(tw.x, tw.y, Color(1.0, 0.98, 0.90, 1.0))
+			s_img.set_pixel(tw.x - 1, tw.y, Color(0.72, 0.84, 1.0, 1.0))
+			s_img.set_pixel(tw.x + 1, tw.y, Color(0.72, 0.84, 1.0, 1.0))
+			s_img.set_pixel(tw.x, tw.y - 1, Color(0.72, 0.84, 1.0, 1.0))
+			s_img.set_pixel(tw.x, tw.y + 1, Color(0.72, 0.84, 1.0, 1.0))
+
+	# Kleiner Marsmond Phobos oben links
+	var mx: float = 20.0
+	var my: float = 22.0
+	var mr: float = 6.4
+	for py in range(14, 31):
+		for px in range(12, 29):
+			var dx: float = float(px) - mx
+			var dy: float = float(py) - my
+			var d: float = sqrt(dx * dx + dy * dy)
+			if d <= mr:
+				var mcol: Color = Color(0.56, 0.50, 0.46, 1.0)
+				if dx + dy < -2.0:
+					mcol = Color(0.74, 0.68, 0.62, 1.0)
+				elif dx + dy > 2.8:
+					mcol = Color(0.30, 0.25, 0.24, 1.0)
+				var mc1: float = Vector2(float(px) - 18.0, float(py) - 21.0).length()
+				if mc1 < 1.8:
+					mcol = mcol.darkened(0.24)
+				if d > mr - 1.0:
+					mcol = mcol.darkened(0.22)
+				s_img.set_pixel(px, py, mcol)
+
+	mars_space_texture = ImageTexture.create_from_image(s_img)
+
+	# 2. Texturierte Mars-Oberfläche (160x160, kreismaskiert) für den Rand um die 37 Hex-Felder
+	var pw: int = 160
+	var pc: float = 79.5
+	var pr: float = 78.5
+	var p_img: Image = Image.create(pw, pw, false, Image.FORMAT_RGBA8)
+
+	# Krater vor allem auf dem sichtbaren äußeren Planetenring (0.76..0.93)
+	var craters: Array[Dictionary] = [
+		{ "x": -0.76, "y": -0.34, "r": 0.10 },
+		{ "x": -0.82, "y": 0.22, "r": 0.08 },
+		{ "x": -0.58, "y": 0.64, "r": 0.11 },
+		{ "x": -0.18, "y": 0.84, "r": 0.07 },
+		{ "x": 0.34, "y": 0.78, "r": 0.10 },
+		{ "x": 0.74, "y": 0.44, "r": 0.09 },
+		{ "x": 0.84, "y": -0.12, "r": 0.10 },
+		{ "x": 0.68, "y": -0.52, "r": 0.08 },
+		{ "x": -0.46, "y": -0.68, "r": 0.07 },
+		{ "x": 0.14, "y": -0.80, "r": 0.06 }
+	]
+
+	for y in range(pw):
+		for x in range(pw):
+			var nx: float = (float(x) - pc) / pr
+			var ny: float = (float(y) - pc) / pr
+			var dist: float = sqrt(nx * nx + ny * ny)
+			if dist > 1.0:
+				p_img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+				continue
+
+			var h: int = _px_hash(x, y, 313)
+			var h2: int = _px_hash(x >> 1, y >> 1, 521)
+			var col: Color = Color(0.31, 0.12, 0.07, 1.0)
+
+			# Windgeprägte Mars-Dünen und Basalt-Canyons
+			var band: float = sin(ny * 14.0 + sin(nx * 5.0) * 1.4) * 0.5 + 0.5
+			var canyon: float = cos((nx * 6.5 - ny * 4.2) + sin(ny * 8.0) * 0.7)
+			if band > 0.68:
+				col = col.lightened(0.10)
+			elif band < 0.28:
+				col = col.darkened(0.12)
+			if canyon > 0.72:
+				col = col.darkened(0.18)
+			elif h2 > 208:
+				col = col.lightened(0.08)
+			elif h2 < 52:
+				col = col.darkened(0.10)
+			if (x + y) % 2 == 0 and h < 64:
+				col = col.darkened(0.06)
+			elif h > 236:
+				col = col.lightened(0.07)
+
+			# Krater mit Schattenbecken und hellem Rand
+			for cr in craters:
+				var cx_n: float = float(cr["x"])
+				var cy_n: float = float(cr["y"])
+				var cr_r: float = float(cr["r"])
+				var cdx: float = nx - cx_n
+				var cdy: float = ny - cy_n
+				var cd: float = sqrt(cdx * cdx + cdy * cdy)
+				if cd < cr_r * 0.78:
+					col = col.darkened(0.28)
+					if cdx + cdy < -cr_r * 0.15:
+						col = col.darkened(0.12)
+				elif cd < cr_r:
+					if cdx + cdy > 0.0:
+						col = col.lightened(0.20)
+					else:
+						col = col.darkened(0.18)
+
+			# Nördliche Polarkappe und südlicher Frostsaum
+			var north_wave: float = sin(nx * 10.0) * 0.035 + cos(nx * 21.0) * 0.015
+			if ny < -0.77 + north_wave:
+				var ice_col: Color = Color(0.84, 0.93, 1.0, 1.0)
+				if ny > -0.82 + north_wave or h2 < 90:
+					ice_col = Color(0.56, 0.72, 0.86, 1.0)
+				col = ice_col
+			elif ny > 0.90 + sin(nx * 12.0) * 0.025 and h2 > 110:
+				col = Color(0.72, 0.82, 0.92, 1.0)
+
+			# Sphärische 3D-Beleuchtung von oben links und Limb-Darkening
+			var light_val: float = (-nx * 0.55 - ny * 0.55)
+			if light_val > 0.25:
+				col = col.lightened(clampf((light_val - 0.25) * 0.24, 0.0, 0.18))
+			elif light_val < -0.15:
+				col = col.darkened(clampf((-light_val - 0.15) * 0.36, 0.0, 0.34))
+			if dist > 0.86:
+				col = col.darkened(clampf((dist - 0.86) / 0.14 * 0.42, 0.0, 0.42))
+
+			p_img.set_pixel(x, y, col)
+
+	mars_planet_texture = ImageTexture.create_from_image(p_img)
 
 func _draw_empty_hex_accents(pos: Vector2, hex_r: float, h: Dictionary):
 	var hid_int: int = int(h.get("id", 1))
@@ -2969,6 +3718,18 @@ func _draw_special_tile_art(pos: Vector2, hex_r: float, card_id: String):
 		board_canvas.draw_circle(pos, 6.0 * s, Color(0.18, 0.14, 0.28))
 		board_canvas.draw_arc(pos, 14.0 * s, 0.0, TAU, 20, Color(0.52, 0.92, 1.0, 0.95), 2.2)
 
+func _draw_hex_bonus_chip(font: Font, center_pos: Vector2, text_str: String, icon_tex: Texture2D, text_col: Color, icon_sz: float, font_sz: int):
+	var tw: float = font.get_string_size(text_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz).x
+	var gap: float = 3.0
+	var total_w: float = tw + gap + icon_sz
+	var start_x: float = center_pos.x - total_w * 0.5
+	var text_pos: Vector2 = Vector2(start_x, center_pos.y + float(font_sz) * 0.35)
+	board_canvas.draw_string_outline(font, text_pos, text_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, 5, Color(0.02, 0.02, 0.04, 1.0))
+	board_canvas.draw_string(font, text_pos, text_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_sz, text_col)
+	var icon_pos: Vector2 = Vector2(start_x + tw + gap, center_pos.y - icon_sz * 0.5)
+	board_canvas.draw_texture_rect(icon_tex, Rect2(icon_pos + Vector2(1.0, 1.0), Vector2(icon_sz, icon_sz)), false, Color(0.02, 0.02, 0.04, 0.85))
+	board_canvas.draw_texture_rect(icon_tex, Rect2(icon_pos, Vector2(icon_sz, icon_sz)), false, Color.WHITE)
+
 func _on_board_canvas_draw():
 	if not board_canvas:
 		return
@@ -2980,30 +3741,58 @@ func _on_board_canvas_draw():
 	var max_dim: float = minf(sz.x, sz.y)
 	var hex_r: float = clampf(max_dim / 12.6, 26.0, 52.0)
 
+	# Deep-Space-Hintergrund unskaliert über das gesamte Mars-Feld zeichnen
+	board_canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if mars_space_texture != null:
+		board_canvas.draw_texture_rect(mars_space_texture, Rect2(Vector2.ZERO, sz), false)
+
+	# Kurzer sanfter Kamera-Zoom auf das platzierte Hex-Feld während EFFECT_PLAY
+	var cam_scale: float = 1.0
+	var cam_focus: Vector2 = center
+	if current_phase == GamePhase.RESOLVING and resolve_sub_phase == ResolveSubPhase.EFFECT_PLAY and not active_anim_step.is_empty():
+		var z_built: bool = bool(active_anim_step.get("built_tile", false))
+		var z_blocked: bool = bool(active_anim_step.get("conflict_lost", false))
+		var z_hid: int = int(active_anim_step.get("hex_id", 0))
+		if (z_built or z_blocked) and z_hid >= 1 and z_hid <= hexes.size():
+			var z_t: float = clampf(anim_elapsed / maxf(current_step_duration, 0.1), 0.0, 1.0)
+			var zoom_w: float = 1.0
+			if z_t < 0.24:
+				var p_in: float = z_t / 0.24
+				zoom_w = p_in * p_in * (3.0 - 2.0 * p_in)
+			elif z_t > 0.72:
+				var p_out: float = (z_t - 0.72) / 0.28
+				zoom_w = 1.0 - (p_out * p_out * (3.0 - 2.0 * p_out))
+			var zh: Dictionary = hexes[z_hid - 1]
+			var zq: float = float(zh["q"])
+			var zr: float = float(zh["r"])
+			var z_target: Vector2 = center + Vector2(
+				hex_r * sqrt(3.0) * (zq + zr * 0.5),
+				hex_r * 1.5 * zr
+			)
+			cam_scale = lerpf(1.0, 1.68, zoom_w)
+			cam_focus = center.lerp(z_target, zoom_w)
+			board_canvas.draw_set_transform(center - cam_focus * cam_scale, 0.0, Vector2(cam_scale, cam_scale))
+
 	# Fortschritt für dynamische Mars-Atmosphäre
 	var total_target: float = float(target_temp_steps + target_oxygen + target_oceans)
 	var progress: float = 0.0
 	if total_target > 0.0:
 		progress = clampf(float(temp_steps + oxygen_pct + oceans_placed) / total_target, 0.0, 1.0)
 
-	# Dezentes Sternenfeld außerhalb des Planeten
-	for s_idx in range(28):
-		var ang_s: float = float(s_idx) * 2.39996
-		var rad_s: float = max_dim * (0.44 + float(s_idx % 5) * 0.045)
-		var sp: Vector2 = center + Vector2(cos(ang_s) * rad_s * 1.15, sin(ang_s) * rad_s * 0.9)
-		if sp.x >= 8.0 and sp.x <= sz.x - 8.0 and sp.y >= 8.0 and sp.y <= sz.y - 8.0:
-			var alpha_s: float = 0.28 + float(s_idx % 3) * 0.16
-			board_canvas.draw_circle(sp, 1.6, Color(0.88, 0.93, 1.0, alpha_s))
-
-	# Planet-Scheibe mit dynamischer Atmosphäre (rot -> himmelblau) & Krater-Tiefe
+	# Planet-Scheibe mit dynamischer Atmosphäre (rot -> himmelblau) & texturierter Oberfläche
 	var planet_r: float = hex_r * 6.62
 	var atmo_col: Color = Color(0.95, 0.42, 0.22, 0.18).lerp(Color(0.28, 0.68, 1.0, 0.28), progress)
 	var rim_col: Color = Color(0.92, 0.48, 0.24, 0.78).lerp(Color(0.45, 0.82, 1.0, 0.92), progress)
 	var surf_col: Color = Color(0.22, 0.08, 0.05, 0.96).lerp(Color(0.14, 0.13, 0.18, 0.96), progress * 0.45)
 
-	board_canvas.draw_circle(center, planet_r + 16.0, atmo_col)
-	board_canvas.draw_circle(center, planet_r + 6.0, Color(atmo_col.r, atmo_col.g, atmo_col.b, atmo_col.a * 1.35))
-	board_canvas.draw_circle(center, planet_r, surf_col)
+	board_canvas.draw_circle(center, planet_r + 18.0, atmo_col)
+	board_canvas.draw_circle(center, planet_r + 7.0, Color(atmo_col.r, atmo_col.g, atmo_col.b, atmo_col.a * 1.35))
+	if mars_planet_texture != null:
+		var planet_rect: Rect2 = Rect2(center - Vector2(planet_r, planet_r), Vector2(planet_r * 2.0, planet_r * 2.0))
+		var planet_mod: Color = Color.WHITE.lerp(Color(0.86, 0.94, 1.0, 1.0), progress * 0.24)
+		board_canvas.draw_texture_rect(mars_planet_texture, planet_rect, false, planet_mod)
+	else:
+		board_canvas.draw_circle(center, planet_r, surf_col)
 	# Subtile Polarkappen-Schimmer oben
 	board_canvas.draw_circle(center + Vector2(0.0, -planet_r * 0.76), planet_r * 0.26, Color(0.86, 0.94, 1.0, 0.08 + progress * 0.12))
 	board_canvas.draw_arc(center, planet_r, 0.0, TAU, 84, rim_col, 3.2, true)
@@ -3163,26 +3952,27 @@ func _on_board_canvas_draw():
 			_draw_special_tile_art(pos, hex_r, str(h.get("tile_card_id", "")))
 		else:
 			_draw_empty_hex_accents(pos, hex_r, h)
-			var b_label: String = ""
 			var b_type_draw: String = str(h["bonus_type"])
 			var total_mc_show: int = (int(h["bonus_val"]) if b_type_draw == "mc" else 0) + adj_oc * OCEAN_ADJ_BONUS_MC
+			var chips: Array[Dictionary] = []
 
-			if adj_oc > 0 and b_type_draw != "mc" and not b_type_draw.is_empty():
-				var short_b: String = "+1E" if b_type_draw == "income" else ("+2°" if b_type_draw == "temp" else "+1P")
-				b_label = "+%dMC %s" % [adj_oc * OCEAN_ADJ_BONUS_MC, short_b]
-			elif total_mc_show > 0:
-				b_label = "+%d MC" % total_mc_show
-			elif b_type_draw == "income":
-				b_label = "+1 Eink"
+			if total_mc_show > 0:
+				chips.append({ "text": "+%d" % total_mc_show, "icon": ICON_CREDITS, "color": Color.WHITE })
+			if b_type_draw == "income":
+				chips.append({ "text": "+1", "icon": ICON_INCOME, "color": Color.WHITE })
 			elif b_type_draw == "temp":
-				b_label = "+2 °C"
+				chips.append({ "text": "+%d°" % TEMP_STEP_DEG, "icon": ICON_TEMP, "color": Color.WHITE })
 			elif b_type_draw == "vp":
-				b_label = "+1 Pkt"
+				chips.append({ "text": "+1", "icon": ICON_STAR, "color": Color.WHITE })
 
-			if not b_label.is_empty():
-				var b_pos: Vector2 = Vector2(pos.x - 36.0, pos.y + 4.5)
-				board_canvas.draw_string_outline(font, b_pos, b_label, HORIZONTAL_ALIGNMENT_CENTER, 72.0, 13, 5, Color(0.02, 0.02, 0.04, 1.0))
-				board_canvas.draw_string(font, b_pos, b_label, HORIZONTAL_ALIGNMENT_CENTER, 72.0, 13, Color.WHITE)
+			if chips.size() == 1:
+				var c0: Dictionary = chips[0]
+				_draw_hex_bonus_chip(font, pos, str(c0["text"]), c0["icon"], c0["color"], 18.0, 15)
+			elif chips.size() >= 2:
+				var ct: Dictionary = chips[0]
+				var cb: Dictionary = chips[1]
+				_draw_hex_bonus_chip(font, pos + Vector2(0.0, -10.5), str(ct["text"]), ct["icon"], ct["color"], 15.0, 13)
+				_draw_hex_bonus_chip(font, pos + Vector2(0.0, 10.5), str(cb["text"]), cb["icon"], cb["color"], 15.0, 13)
 
 		# Aktives Bau-Highlight
 		var hid_int: int = int(h["id"])
@@ -3197,7 +3987,7 @@ func _on_board_canvas_draw():
 			board_canvas.draw_arc(owner_dot_pos, 7.5, 0.0, TAU, 16, Color(1.0, 1.0, 1.0, 0.55), 1.2, true)
 
 	# Aktive Zug-Animation & Spotlight-Banner während der Auswertung
-	if current_phase == GamePhase.RESOLVING and not active_anim_step.is_empty():
+	if current_phase == GamePhase.RESOLVING and resolve_sub_phase == ResolveSubPhase.EFFECT_PLAY and not active_anim_step.is_empty():
 		var t_prog: float = clampf(anim_elapsed / maxf(current_step_duration, 0.1), 0.0, 1.0)
 		var step_col: Color = active_anim_step.get("team_color", Color.YELLOW)
 		var step_hid: int = int(active_anim_step.get("hex_id", 0))
@@ -3248,6 +4038,9 @@ func _on_board_canvas_draw():
 				board_canvas.draw_string_outline(font, cpos2, callout_str, HORIZONTAL_ALIGNMENT_CENTER, 320.0, 20, 5, Color(0.02, 0.02, 0.05, fade_a))
 				board_canvas.draw_string(font, cpos2, callout_str, HORIZONTAL_ALIGNMENT_CENTER, 320.0, 20, Color(1.0, 0.94, 0.52, fade_a))
 
+		# Transform zurücksetzen, damit das obere Banner unskaliert im Frame sitzt
+		board_canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 		var banner_w: float = minf(sz.x - 24.0, 580.0)
 		var banner_rect: Rect2 = Rect2(center.x - banner_w * 0.5, 10.0, banner_w, 66.0)
 		board_canvas.draw_rect(banner_rect, Color(0.05, 0.06, 0.12, 0.95), true)
@@ -3280,6 +4073,8 @@ func _on_board_canvas_draw():
 			board_canvas.draw_rect(ms_rect, Color(1.0, 0.85, 0.25), false, 2.0)
 			var ms_pos: Vector2 = Vector2(ms_rect.position.x + 8.0, ms_rect.position.y + 20.0)
 			board_canvas.draw_string(font, ms_pos, "MEILENSTEIN: " + ms_won, HORIZONTAL_ALIGNMENT_CENTER, 364.0, 15, Color(1.0, 0.92, 0.38))
+	else:
+		board_canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _get_team_name_for_player(player_id: int) -> String:
 	for t_name in team_order:

@@ -212,6 +212,12 @@ func _build_cards_ui():
 		child.queue_free()
 	team_cards.clear()
 
+	var card_w: float = 264.0
+	if team_order.size() >= 8:
+		card_w = 210.0
+	elif team_order.size() == 7:
+		card_w = 230.0
+
 	for t_name in team_order:
 		var st: Dictionary = team_states[t_name]
 		var t_dict: Dictionary = st["team"]
@@ -221,15 +227,15 @@ func _build_cards_ui():
 			char_names.append(str(p.get("character", "Cedric")))
 
 		var card = CARD_SCENE.instantiate()
-		card.custom_minimum_size = Vector2(264, 188)
+		card.custom_minimum_size = Vector2(card_w, 200)
 		card.clip_contents = true
 		card.disabled = true
 		cards_container.add_child(card)
 		card.setup(t_name, char_names, t_col)
-		_configure_card_layout(card)
+		_configure_card_layout(card, card_w)
 		team_cards[t_name] = card
 
-func _configure_card_layout(card: Control):
+func _configure_card_layout(card: Control, card_w: float = 264.0):
 	var margin = card.get_node_or_null("MarginContainer")
 	if margin:
 		margin.add_theme_constant_override("margin_left", 10)
@@ -247,21 +253,22 @@ func _configure_card_layout(card: Control):
 		chars_cont.custom_minimum_size = Vector2(0, 60)
 	var name_lbl = card.get_node_or_null("MarginContainer/OuterVBox/CharAndNameBox/NameLabel")
 	if name_lbl:
-		name_lbl.custom_minimum_size = Vector2(220, 0)
+		name_lbl.custom_minimum_size = Vector2(card_w - 36.0, 0)
 		name_lbl.clip_text = true
 		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var ans_lbl = card.get_node_or_null("MarginContainer/OuterVBox/AnswerHBox/AnswerLabel")
 	if ans_lbl:
 		ans_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ans_lbl.add_theme_constant_override("line_spacing", 0)
-		ans_lbl.add_theme_font_size_override("font_size", 16)
-		ans_lbl.max_lines_visible = 3
-		ans_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		ans_lbl.add_theme_constant_override("line_spacing", 2)
+		ans_lbl.add_theme_font_size_override("font_size", 20)
+		ans_lbl.max_lines_visible = -1
+		ans_lbl.clip_text = false
+		ans_lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 
 func _fit_clue_for_card(raw_clue: String) -> String:
 	var cleaned: String = raw_clue.replace("\r", " ").replace("\n", " ").strip_edges()
-	if cleaned.length() > 32:
-		return cleaned.substr(0, 29) + "..."
+	if cleaned.length() > 28:
+		return cleaned.substr(0, 25) + "..."
 	return cleaned
 
 func _set_card_answer_font_size(card: Control, font_size: int):
@@ -656,6 +663,7 @@ func _update_scoreboard_ui():
 		var sc: int = int(st["score"])
 
 		var badge: PanelContainer = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = col
@@ -743,19 +751,19 @@ func _update_cards_ui():
 		var card = team_cards[t_name]
 		if is_deathmatch and not bool(st["in_deathmatch"]):
 			card.modulate = Color(0.4, 0.4, 0.4, 0.45)
-			_set_card_answer_font_size(card, 16)
+			_set_card_answer_font_size(card, 18)
 			card.set_custom_answer("Zuschauer", 2)
 			continue
 
 		card.modulate = Color.WHITE
 		if current_phase == RoundPhase.CLUE:
-			_set_card_answer_font_size(card, 16)
+			_set_card_answer_font_size(card, 20)
 			if bool(st["has_clue"]):
 				card.set_answer("Eingereicht!")
 			else:
 				card.set_custom_answer("Tippt gerade...", 0)
 		elif current_phase == RoundPhase.GUESS:
-			_set_card_answer_font_size(card, 16)
+			_set_card_answer_font_size(card, 20)
 			if bool(st["has_guess"]):
 				card.set_answer("Eingereicht!")
 			else:
@@ -763,15 +771,17 @@ func _update_cards_ui():
 		elif current_phase == RoundPhase.REVEAL:
 			var clue_str: String = str(st.get("clue", ""))
 			var disp_clue: String = _fit_clue_for_card(clue_str)
+			var clue_display: String = disp_clue if not disp_clue.is_empty() else "Kein Hinweis"
 			var g_val: int = int(st.get("guess_val", 5))
 			var pts: int = int(st.get("round_pts", 0))
-			var reveal_font_size: int = 16
-			if disp_clue.length() > 24:
-				reveal_font_size = 13
-			elif disp_clue.length() > 14:
+			var reveal_font_size: int = 17
+			if clue_display.length() > 20:
 				reveal_font_size = 14
+			elif clue_display.length() > 12:
+				reveal_font_size = 15
 			_set_card_answer_font_size(card, reveal_font_size)
-			var card_txt: String = "\"%s\"\nTipp %d (+%d Pkt)" % [disp_clue, g_val, pts]
+			var pts_str: String = "+%d Pkt" % pts if pts > 0 else "0 Pkt"
+			var card_txt: String = "Hinweis: %s\nTipp: %d (%s)" % [clue_display, g_val, pts_str]
 			card.set_custom_answer(card_txt, 3 if pts > 0 else 2)
 
 func _val_to_angle(v: float) -> float:
@@ -801,11 +811,11 @@ func _on_dial_canvas_draw():
 	if font == null:
 		font = ThemeDB.fallback_font
 
-	var rad: float = minf(sz.x * 0.23, sz.y * 0.52)
+	var rad: float = minf(sz.x * 0.22, sz.y * 0.48)
 	var center: Vector2 = Vector2(sz.x * 0.5, sz.y * 0.88)
 
 	# Links & Rechts Spektrum Boxen neben dem Rad
-	var card_w: float = maxf(150.0, (sz.x * 0.5 - rad - 98.0))
+	var card_w: float = clampf(sz.x * 0.5 - rad - 150.0, 220.0, 360.0)
 	var left_rect: Rect2 = Rect2(14.0, center.y - rad * 0.55 - 32.0, card_w, 92.0)
 	var right_rect: Rect2 = Rect2(sz.x - 14.0 - card_w, center.y - rad * 0.55 - 32.0, card_w, 92.0)
 
@@ -853,51 +863,106 @@ func _on_dial_canvas_draw():
 		var dir_t: Vector2 = Vector2(cos(a_t), -sin(a_t))
 		dial_canvas.draw_line(center + dir_t * (rad - 8.0), center + dir_t * (rad + 6.0), Color(1.0, 0.92, 0.65, 0.9), 2.2)
 
-	# In der Auflösung alle Team-Leisten in Teamfarbe zeichnen
+	# In der Auflösung alle Team-Leisten in Teamfarbe zeichnen (aufgefächert & überlappungsfrei)
+	var badge_entries: Array[Dictionary] = []
 	if current_phase == RoundPhase.REVEAL:
-		var needle_entries: Array[Dictionary] = []
+		var val_groups: Dictionary = {}
 		for t_name in _get_eligible_teams():
 			var st: Dictionary = team_states[t_name]
+			var g_val: int = clampi(int(st["guess_val"]), 0, SCALE_MAX)
 			var t_col: Color = st["team"].get("color", Color.WHITE)
-			needle_entries.append({
+			if not val_groups.has(g_val):
+				val_groups[g_val] = []
+			val_groups[g_val].append({
 				"team": t_name,
-				"val": int(st["guess_val"]),
+				"val": g_val,
 				"color": t_col
 			})
-		needle_entries.sort_custom(func(a, b): return int(a["val"]) < int(b["val"]))
 
-		var prev_val: int = -999
-		var tier: int = 0
-		for entry in needle_entries:
-			var g_val: int = int(entry["val"])
-			var t_col: Color = entry["color"]
-			if absi(g_val - prev_val) <= 1:
-				tier = 1 - tier
-			else:
-				tier = 0
-			prev_val = g_val
+		var drawn_needles: Array[Dictionary] = []
+		for g_val in range(0, SCALE_MAX + 1):
+			if not val_groups.has(g_val):
+				continue
+			var grp: Array = val_groups[g_val]
+			var k: int = grp.size()
+			var base_a: float = _val_to_angle(float(g_val))
+			var spread_step: float = minf(0.032, 0.14 / float(maxi(1, k - 1))) if k > 1 else 0.0
+			var per_ring: int = 1 if (g_val == 0 or g_val == SCALE_MAX) else 3
 
-			var na: float = _val_to_angle(float(g_val))
-			var dir_v: Vector2 = Vector2(cos(na), -sin(na))
-			var tip: Vector2 = center + dir_v * (rad - 2.0)
-			dial_canvas.draw_line(center, tip, Color(0.03, 0.04, 0.08, 0.92), 9.0, true)
-			dial_canvas.draw_line(center, tip, t_col, 5.5, true)
+			for idx in range(k):
+				var entry: Dictionary = grp[idx]
+				var t_col: Color = entry["color"]
+				var na: float = base_a
+				if k > 1:
+					na = clampf(base_a + (float(idx) - float(k - 1) * 0.5) * spread_step, 0.015, PI - 0.015)
+				var dir_needle: Vector2 = Vector2(cos(na), -sin(na))
+				drawn_needles.append({
+					"dir": dir_needle,
+					"color": t_col,
+					"shared": (k > 1)
+				})
 
-			var badge_r: float = rad + 48.0 + float(tier) * 24.0
-			var badge_pos: Vector2 = center + dir_v * badge_r
-			dial_canvas.draw_line(center + dir_v * rad, badge_pos, Color(t_col.r, t_col.g, t_col.b, 0.75), 2.0, true)
-			dial_canvas.draw_circle(badge_pos, 14.5, Color(0.04, 0.05, 0.08, 0.96))
-			dial_canvas.draw_circle(badge_pos, 12.5, t_col)
-			dial_canvas.draw_string_outline(font, badge_pos + Vector2(-18.0, 5.0), str(g_val), HORIZONTAL_ALIGNMENT_CENTER, 36.0, 14, 3, Color(0.02, 0.02, 0.04))
-			dial_canvas.draw_string(font, badge_pos + Vector2(-18.0, 5.0), str(g_val), HORIZONTAL_ALIGNMENT_CENTER, 36.0, 14, Color.WHITE)
+				var ring_idx: int = idx / per_ring
+				var col_idx: int = idx % per_ring
+				var row_start: int = ring_idx * per_ring
+				var row_count: int = mini(per_ring, k - row_start)
+				var r_ring: float = rad + 56.0 + float(ring_idx) * 36.0
+				var ang_step: float = 35.0 / maxf(180.0, r_ring)
+				var a_badge: float = base_a
+				if g_val == 0:
+					a_badge = PI - 0.045 - float(col_idx) * ang_step
+				elif g_val == SCALE_MAX:
+					a_badge = 0.045 + float(col_idx) * ang_step
+				else:
+					a_badge = base_a + (float(col_idx) - float(row_count - 1) * 0.5) * ang_step
 
-	# Äußere Skalen-Zahlen 0 bis 10 nach Nadeln und Badges zeichnen, damit sie immer sichtbar bleiben
+				var badge_pos: Vector2 = center + Vector2(cos(a_badge), -sin(a_badge)) * r_ring
+				badge_entries.append({
+					"edge": center + dir_needle * rad,
+					"pos": badge_pos,
+					"val": g_val,
+					"color": t_col
+				})
+
+		# 1. Dunkle Umrandung für alle Nadeln
+		for n_entry in drawn_needles:
+			var n_dir: Vector2 = n_entry["dir"]
+			var n_tip: Vector2 = center + n_dir * (rad - 2.0)
+			var outline_w: float = 7.0 if bool(n_entry["shared"]) else 8.0
+			dial_canvas.draw_line(center, n_tip, Color(0.03, 0.04, 0.08, 0.92), outline_w, true)
+
+		# 2. Farbige Team-Linien darüber, damit keine Kontur eine Teamfarbe verdeckt
+		for n_entry in drawn_needles:
+			var n_dir: Vector2 = n_entry["dir"]
+			var n_col: Color = n_entry["color"]
+			var n_tip: Vector2 = center + n_dir * (rad - 2.0)
+			var line_w: float = 4.2 if bool(n_entry["shared"]) else 5.0
+			dial_canvas.draw_line(center, n_tip, n_col, line_w, true)
+
+		# 3. Verbindungslinien zu den äußeren Team-Badges (vor Skalen-Zahlen)
+		for b_entry in badge_entries:
+			var b_col: Color = b_entry["color"]
+			var b_edge: Vector2 = b_entry["edge"]
+			var b_pos: Vector2 = b_entry["pos"]
+			dial_canvas.draw_line(b_edge, b_pos, Color(b_col.r, b_col.g, b_col.b, 0.78), 2.0, true)
+
+	# Äußere Skalen-Zahlen 0 bis 10 nach Nadeln und Verbindungslinien zeichnen, damit sie immer sichtbar bleiben
 	for tk_lbl in range(0, SCALE_MAX + 1):
 		var a_lbl: float = _val_to_angle(float(tk_lbl))
 		var dir_lbl: Vector2 = Vector2(cos(a_lbl), -sin(a_lbl))
 		var lbl_pos: Vector2 = center + dir_lbl * (rad + 22.0) + Vector2(-14.0, 5.5)
 		dial_canvas.draw_string_outline(font, lbl_pos, str(tk_lbl), HORIZONTAL_ALIGNMENT_CENTER, 28.0, 16, 4, Color(0.02, 0.02, 0.04))
 		dial_canvas.draw_string(font, lbl_pos, str(tk_lbl), HORIZONTAL_ALIGNMENT_CENTER, 28.0, 16, Color(1.0, 0.94, 0.72))
+
+	# 4. Äußere Team-Badges obenauf zeichnen, damit jedes Team klar lesbar bleibt
+	for b_entry in badge_entries:
+		var b_pos: Vector2 = b_entry["pos"]
+		var b_col: Color = b_entry["color"]
+		var b_val_str: String = str(int(b_entry["val"]))
+		dial_canvas.draw_circle(b_pos, 16.0, Color(0.04, 0.05, 0.08, 0.96))
+		dial_canvas.draw_circle(b_pos, 13.5, b_col)
+		dial_canvas.draw_string_outline(font, b_pos + Vector2(-18.0, 5.5), b_val_str, HORIZONTAL_ALIGNMENT_CENTER, 36.0, 15, 3, Color(0.02, 0.02, 0.04))
+		dial_canvas.draw_string(font, b_pos + Vector2(-18.0, 5.5), b_val_str, HORIZONTAL_ALIGNMENT_CENTER, 36.0, 15, Color.WHITE)
 
 	dial_canvas.draw_circle(center, 18.0, Color(0.95, 0.8, 0.28))
 	dial_canvas.draw_circle(center, 11.0, Color(0.1, 0.12, 0.18))
@@ -912,12 +977,23 @@ func _get_team_name_for_player(player_id: int) -> String:
 
 func _get_player_id(player_dict: Dictionary) -> int:
 	if player_dict.has("id"):
+		var raw_id: int = int(player_dict["id"])
+		if NetworkManager.player_sessions.is_empty() or NetworkManager.player_sessions.has(raw_id):
+			return raw_id
+	if player_dict.has("peer_id"):
+		var raw_peer_id: int = int(player_dict["peer_id"])
+		if NetworkManager.player_sessions.is_empty() or NetworkManager.player_sessions.has(raw_peer_id):
+			return raw_peer_id
+	var target_name: String = str(player_dict.get("name", "")).strip_edges().to_lower()
+	if not target_name.is_empty():
+		for pid in NetworkManager.player_sessions.keys():
+			var s_name: String = str(NetworkManager.player_sessions[pid].get("name", "")).strip_edges().to_lower()
+			if s_name == target_name:
+				return int(pid)
+	if player_dict.has("id"):
 		return int(player_dict["id"])
 	if player_dict.has("peer_id"):
 		return int(player_dict["peer_id"])
-	for pid in NetworkManager.player_sessions.keys():
-		if NetworkManager.player_sessions[pid].get("name") == player_dict.get("name"):
-			return int(pid)
 	return -1
 
 func _connect_buttons_sfx(node: Node):

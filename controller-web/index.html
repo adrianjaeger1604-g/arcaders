@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Arcaders Controller</title>
-    <link rel="stylesheet" href="style.css?v=105">
+    <link rel="stylesheet" href="style.css?v=142">
 </head>
 
 <body>
@@ -388,9 +388,17 @@
     <!-- Wanted (Find Luigi Prinzip) Controller -->
     <div id="wanted-screen" class="screen wanted-screen">
         <div class="wanted-header">
-            <div class="wanted-target-row">
-                <img id="wanted-mini-img" class="wanted-mini-img" alt="Gesucht" draggable="false" />
-                <div id="wanted-target-text" class="wanted-target-text">GESUCHT: ...</div>
+            <div id="wanted-mini-poster" class="wanted-mini-poster">
+                <span class="wanted-mini-nail wanted-mini-nail--tl"></span>
+                <span class="wanted-mini-nail wanted-mini-nail--tr"></span>
+                <span class="wanted-mini-nail wanted-mini-nail--bl"></span>
+                <span class="wanted-mini-nail wanted-mini-nail--br"></span>
+                <div class="wanted-mini-poster-frame">
+                    <img id="wanted-mini-img" class="wanted-mini-img" alt="Gesucht" draggable="false" />
+                </div>
+                <div class="wanted-mini-poster-title">WANTED</div>
+                <div class="wanted-mini-poster-divider"></div>
+                <div id="wanted-target-text" class="wanted-target-text">...</div>
             </div>
             <div id="wanted-status" class="wanted-status">Mache dich bereit!</div>
         </div>
@@ -399,9 +407,18 @@
             <canvas id="wanted-canvas" class="wanted-canvas"></canvas>
 
             <div id="wanted-poster-overlay" class="wanted-poster-overlay" style="display: none;">
-                <div class="wanted-poster-title">GESUCHT!</div>
-                <img id="wanted-poster-img" class="wanted-poster-img" alt="Steckbrief" draggable="false" />
-                <div id="wanted-poster-name" class="wanted-poster-name">...</div>
+                <div class="wanted-poster-card">
+                    <span class="wanted-nail wanted-nail--tl"></span>
+                    <span class="wanted-nail wanted-nail--tr"></span>
+                    <span class="wanted-nail wanted-nail--bl"></span>
+                    <span class="wanted-nail wanted-nail--br"></span>
+                    <div class="wanted-poster-frame">
+                        <img id="wanted-poster-img" class="wanted-poster-img" alt="Steckbrief" draggable="false" />
+                    </div>
+                    <div class="wanted-poster-title">WANTED</div>
+                    <div class="wanted-poster-divider"></div>
+                    <div id="wanted-poster-name" class="wanted-poster-name">...</div>
+                </div>
             </div>
 
             <div id="wanted-countdown-overlay" class="wanted-countdown-overlay" style="display: none;">3</div>
@@ -647,11 +664,11 @@
         <div class="tm-stats-row">
             <div class="tm-stat-pill">
                 <img class="px-icon px-icon--s" src="assets/icons/mars_credits.svg" alt="MC">
-                <span id="tm-mc-val" class="tm-stat-val tm-gold">8</span>
+                <span id="tm-mc-val" class="tm-stat-val tm-gold">6</span>
             </div>
             <div class="tm-stat-pill">
                 <img class="px-icon px-icon--s" src="assets/icons/mars_income.svg" alt="Einkommen">
-                <span id="tm-inc-val" class="tm-stat-val">+6</span>
+                <span id="tm-inc-val" class="tm-stat-val">+2</span>
             </div>
             <div class="tm-stat-pill">
                 <img class="px-icon px-icon--s" src="assets/icons/mars_tr.svg" alt="TW">
@@ -666,10 +683,10 @@
         <div class="tm-globals-row">
             <div class="tm-global-chip">
                 <img class="px-icon px-icon--s" src="assets/icons/mars_temp.svg" alt="">
-                <span id="tm-temp-val">-8 °C</span>
+                <span id="tm-temp-val">-8 / 0 °C</span>
             </div>
             <div class="tm-global-chip">
-                <img class="px-icon px-icon--s" src="assets/icons/mars_oxygen.svg" alt="">
+                <img class="px-icon px-icon--s" src="assets/icons/mars_oxygen.svg?v=140" alt="">
                 <span id="tm-oxy-val">0 / 8 %</span>
             </div>
             <div class="tm-global-chip">
@@ -734,15 +751,19 @@
             <div id="re-dots" class="re-dots"></div>
             <button type="button" id="re-pad-btn" class="re-pad-btn">
                 <img class="px-icon px-icon--l" src="assets/icons/drum_pad.svg" alt="">
-                <span class="re-pad-title">TIPPEN!</span>
+                <span id="re-pad-title" class="re-pad-title">TIPPEN!</span>
                 <span id="re-pad-sub" class="re-pad-sub">0 / 4</span>
             </button>
-            <button type="button" id="btn-re-reset" class="btn secondary re-reset-btn">NEU STARTEN</button>
+            <div class="re-actions-row">
+                <button type="button" id="btn-re-reset" class="btn secondary re-reset-btn" disabled>ERNEUT AUFNEHMEN</button>
+                <button type="button" id="btn-re-submit" class="btn re-submit-btn" disabled>EINLOGGEN</button>
+            </div>
         </div>
 
         <div id="re-wait-view" class="re-wait-view" style="display: none;">
             <div id="re-wait-title" class="re-wait-title">Zuhören...</div>
             <div id="re-wait-msg" class="re-wait-msg">Der Taktgeber spielt das Muster vor.</div>
+            <button type="button" id="btn-re-rerecord" class="btn secondary re-reset-btn" style="display: none;">ERNEUT AUFNEHMEN</button>
         </div>
     </div>
 
@@ -818,7 +839,9 @@
             <svg id="wl-guesser-svg" class="wl-mini-svg" viewBox="0 0 300 176"></svg>
             <div id="wl-slider-val" class="wl-slider-val">Leiste: 5</div>
             <input type="range" id="wl-slider" class="wl-slider" min="0" max="10" step="1" value="5">
-            <div class="wl-scale-nums"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+            <div class="wl-scale-nums">
+                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+            </div>
             <button type="button" id="btn-wl-lock-guess" class="btn primary wl-main-btn">LEISTE EINLOGGEN</button>
         </div>
 
@@ -838,7 +861,7 @@
 
     <audio id="audio-jump" src="assets/jump.mp3" preload="auto"></audio>
 
-    <script src="app.js?v=105"></script>
+    <script src="app.js?v=142"></script>
 </body>
 
 </html>

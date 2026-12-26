@@ -169,7 +169,7 @@ mouse_filter = 2
 theme_override_constants/separation = 12
 
 [node name="ScoreContainer" type="HBoxContainer" parent="GameplayContainer/GameMargin/MainVBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16

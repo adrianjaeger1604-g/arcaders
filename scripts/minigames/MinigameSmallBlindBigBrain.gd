@@ -1066,6 +1066,7 @@ func _build_seat_cards():
 
 		var card = PanelContainer.new()
 		card.custom_minimum_size = Vector2(246, 0)
+		card.size = Vector2(246, 108)
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color(0.07, 0.09, 0.13, 0.94)
@@ -1154,6 +1155,9 @@ func _build_seat_cards():
 		var action_lbl = Label.new()
 		action_lbl.text = ""
 		action_lbl.visible = false
+		action_lbl.custom_minimum_size = Vector2(226, 0)
+		action_lbl.size = Vector2(226, 20)
+		action_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		action_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		action_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		action_lbl.add_theme_font_size_override("font_size", 15)
@@ -1197,7 +1201,9 @@ func _layout_seats_and_redraw():
 		var pos_center: Vector2 = table_ellipse_center + Vector2(cos(angle) * seat_rx, sin(angle) * seat_ry)
 
 		var card: PanelContainer = seat_nodes[t_name]["card"]
-		card.reset_size()
+		var act_lbl: Label = seat_nodes[t_name]["action_lbl"]
+		if act_lbl != null and act_lbl.size.x < 226.0:
+			act_lbl.size.x = 226.0
 		var c_size: Vector2 = card.get_combined_minimum_size()
 		c_size.x = maxf(c_size.x, 246.0)
 
@@ -1221,6 +1227,7 @@ func _update_all_ui():
 	_update_seat_cards_ui()
 	_update_bottom_bar_ui()
 	_layout_seats_and_redraw()
+	call_deferred("_layout_seats_and_redraw")
 
 func _update_scoreboard_ui():
 	for child in score_container.get_children():
@@ -1232,6 +1239,7 @@ func _update_scoreboard_ui():
 		var col: Color = st["team"].get("color", Color.WHITE)
 
 		var badge = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = col

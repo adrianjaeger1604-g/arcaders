@@ -1392,6 +1392,7 @@ func _update_team_scores_ui():
 		
 		# Badge Container mit Team-Rahmen (Videospielquiz-Standard, Regel 7)
 		var badge = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.9)
 		style.border_color = col

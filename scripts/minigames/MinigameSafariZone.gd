@@ -80,6 +80,7 @@ enum TeamPhase {
 class SafariTeamBattleCanvas extends Control:
 	var team_state: Dictionary = {}
 	var pokemon_tex: Texture2D = null
+	var battle_bg_tex: Texture2D = null
 	var ball_textures: Dictionary = {}
 	var trainer_sprites: Array[AnimatedSprite2D] = []
 	var anim_clock: float = 0.0
@@ -124,21 +125,24 @@ class SafariTeamBattleCanvas extends Control:
 		_layout_trainers()
 		set_trainer_anim("idle")
 
+	func _compute_trainer_scale(w: float, h: float) -> float:
+		return clampf(minf(w / 360.0, h / 220.0) * 4.5, 3.4, 5.8)
+
 	func _layout_trainers():
 		var w: float = size.x
 		var h: float = size.y
 		if w < 40.0 or h < 40.0 or trainer_sprites.is_empty():
 			return
-		var pad_center: Vector2 = Vector2(w * 0.25, h * 0.72)
-		var sc: float = clampf(minf(w / 460.0, h / 250.0) * 3.1, 2.0, 3.6)
+		var trainer_pad: Vector2 = Vector2(w * 0.26, h * 0.78)
+		var sc: float = _compute_trainer_scale(w, h)
 		var count: int = trainer_sprites.size()
-		var spacing: float = clampf(w * 0.11, 28.0, 52.0)
+		var spacing: float = clampf(sc * 13.5, 42.0, minf(w * 0.19, 82.0)) if count <= 2 else clampf(sc * 11.5, 34.0, minf(w * 0.14, 62.0))
 		for i in range(count):
 			var sp: AnimatedSprite2D = trainer_sprites[i]
 			if not is_instance_valid(sp):
 				continue
 			var ox: float = (float(i) - float(count - 1) * 0.5) * spacing
-			sp.position = pad_center + Vector2(ox, -8.0 * (sc / 3.0))
+			sp.position = trainer_pad + Vector2(ox, -7.2 * sc)
 			sp.scale = Vector2(sc, sc)
 			sp.z_index = 4
 
@@ -156,23 +160,37 @@ class SafariTeamBattleCanvas extends Control:
 		if w < 24.0 or h < 24.0:
 			return
 
-		# 1. Retro Pokémon-Kampf Himmel & Wiese
-		draw_rect(Rect2(0.0, 0.0, w, h * 0.52), Color(0.16, 0.34, 0.52, 1.0), true)
-		draw_rect(Rect2(0.0, h * 0.26, w, h * 0.26), Color(0.24, 0.48, 0.64, 1.0), true)
-		draw_rect(Rect2(0.0, h * 0.49, w, h * 0.51), Color(0.18, 0.46, 0.22, 1.0), true)
-		draw_rect(Rect2(0.0, h * 0.68, w, h * 0.32), Color(0.13, 0.36, 0.17, 1.0), true)
+		# 1. GBA Pokémon-Kampf Hintergrund (Pixel-Art Landschaft mit Aspect-Cover)
+		if battle_bg_tex != null:
+			var tex_sz: Vector2 = battle_bg_tex.get_size()
+			if tex_sz.x > 0.0 and tex_sz.y > 0.0:
+				var canvas_aspect: float = w / h
+				var tex_aspect: float = tex_sz.x / tex_sz.y
+				var src_rect: Rect2 = Rect2(Vector2.ZERO, tex_sz)
+				if canvas_aspect > tex_aspect:
+					var crop_h: float = tex_sz.x / canvas_aspect
+					src_rect = Rect2(0.0, (tex_sz.y - crop_h) * 0.5, tex_sz.x, crop_h)
+				else:
+					var crop_w: float = tex_sz.y * canvas_aspect
+					src_rect = Rect2((tex_sz.x - crop_w) * 0.5, 0.0, crop_w, tex_sz.y)
+				draw_texture_rect_region(battle_bg_tex, Rect2(0.0, 0.0, w, h), src_rect)
+		else:
+			# Prozeduraler GBA-Fallback
+			draw_rect(Rect2(0.0, 0.0, w, h * 0.16), Color(0.32, 0.72, 0.96, 1.0), true)
+			draw_rect(Rect2(0.0, h * 0.16, w, h * 0.16), Color(0.50, 0.83, 0.98, 1.0), true)
+			draw_rect(Rect2(0.0, h * 0.32, w, h * 0.18), Color(0.75, 0.94, 1.0, 1.0), true)
+			draw_rect(Rect2(0.0, h * 0.49, w, h * 0.22), Color(0.68, 0.89, 0.44, 1.0), true)
+			draw_rect(Rect2(0.0, h * 0.71, w, h * 0.29), Color(0.46, 0.77, 0.33, 1.0), true)
+			for k in range(9):
+				var tx: float = w * (0.04 + float(k) * 0.12)
+				var th: float = 18.0 if (k % 2 == 0) else 25.0
+				draw_circle(Vector2(tx, h * 0.49), th, Color(0.24, 0.56, 0.27, 1.0))
 
-		# Silhouetten von Büschen / Bäumen am Horizont
-		for k in range(7):
-			var tx: float = w * (0.06 + float(k) * 0.15)
-			var th: float = 16.0 if (k % 2 == 0) else 22.0
-			draw_circle(Vector2(tx, h * 0.49), th, Color(0.10, 0.28, 0.14, 1.0))
-
-		# 2. Plattformen (Trainer unten links, wildes Pokémon oben rechts)
-		var trainer_pad: Vector2 = Vector2(w * 0.25, h * 0.77)
-		var enemy_pad: Vector2 = Vector2(w * 0.75, h * 0.47)
-		_draw_grass_oval(trainer_pad, w * 0.21, h * 0.10, Color(0.32, 0.68, 0.30, 1.0), Color(0.12, 0.30, 0.14, 1.0))
-		_draw_grass_oval(enemy_pad, w * 0.18, h * 0.09, Color(0.35, 0.72, 0.33, 1.0), Color(0.12, 0.30, 0.14, 1.0))
+		# 2. Authentische GBA-Kampfplattformen (Trainer unten links, wildes Pokémon oben rechts)
+		var trainer_pad: Vector2 = Vector2(w * 0.26, h * 0.78)
+		var enemy_pad: Vector2 = Vector2(w * 0.75, h * 0.53)
+		_draw_grass_oval(trainer_pad, w * 0.23, h * 0.105)
+		_draw_grass_oval(enemy_pad, w * 0.18, h * 0.085)
 
 		var phase: int = int(team_state.get("phase", TeamPhase.CHOOSING))
 		var phase_t: float = float(team_state.get("phase_t", 0.0))
@@ -234,6 +252,10 @@ class SafariTeamBattleCanvas extends Control:
 				poke_mod = Color(1.0, 0.75, 0.75, 1.0)
 
 			if draw_poke:
+				var sh_rx: float = sprite_sz * 0.30 * poke_scale
+				var sh_ry: float = maxf(4.0, sprite_sz * 0.08 * poke_scale)
+				var sh_center: Vector2 = Vector2(poke_pos.x, enemy_pad.y - 2.0)
+				_draw_filled_ellipse(sh_center, sh_rx, sh_ry, Color(0.10, 0.24, 0.10, 0.34 * poke_mod.a))
 				var sw: float = sprite_sz * poke_scale
 				var sh: float = sprite_sz * poke_scale
 				draw_texture_rect(pokemon_tex, Rect2(poke_pos.x - sw * 0.5, poke_pos.y - sh * 0.5, sw, sh), false, poke_mod)
@@ -245,7 +267,9 @@ class SafariTeamBattleCanvas extends Control:
 
 		# 5. Begegnungs-"!" über Trainern beim Erscheinen
 		if phase == TeamPhase.ENCOUNTER_ANIM:
-			var alert_pos: Vector2 = trainer_pad + Vector2(0.0, -76.0)
+			var tr_sc: float = _compute_trainer_scale(w, h)
+			var alert_y: float = maxf(76.0, trainer_pad.y - (15.2 * tr_sc + 14.0))
+			var alert_pos: Vector2 = Vector2(trainer_pad.x, alert_y)
 			draw_rect(Rect2(alert_pos.x - 12.0, alert_pos.y - 20.0, 24.0, 24.0), Color(0.08, 0.1, 0.16, 0.95), true)
 			draw_rect(Rect2(alert_pos.x - 12.0, alert_pos.y - 20.0, 24.0, 24.0), Color(1.0, 0.85, 0.2, 1.0), false, 2.0)
 			draw_string(font, alert_pos + Vector2(-10.0, -2.0), "!", HORIZONTAL_ALIGNMENT_CENTER, 20.0, 18, Color(1.0, 0.88, 0.25))
@@ -257,7 +281,7 @@ class SafariTeamBattleCanvas extends Control:
 			var b_sz: float = clampf(minf(w, h) * 0.16, 26.0, 38.0)
 			if phase == TeamPhase.THROWING:
 				var u: float = clampf(phase_t, 0.0, 1.0)
-				var start_p: Vector2 = trainer_pad + Vector2(20.0, -28.0)
+				var start_p: Vector2 = trainer_pad + Vector2(24.0, -42.0)
 				var end_p: Vector2 = enemy_pad + Vector2(0.0, -16.0)
 				var arc_y: float = -sin(u * PI) * (h * 0.24)
 				var cur_p: Vector2 = start_p.lerp(end_p, u) + Vector2(0.0, arc_y)
@@ -292,26 +316,59 @@ class SafariTeamBattleCanvas extends Control:
 			dlg_col = Color(0.75, 0.78, 0.88)
 		draw_string(font, Vector2(dlg_r.position.x + 8.0, dlg_r.position.y + 22.0), dlg_txt, HORIZONTAL_ALIGNMENT_CENTER, dlg_w - 16.0, 13, dlg_col)
 
-		# 8. Begegnungs-Flash & Balken beim Kampfeintritt
+		# 8. Sanfter Begegnungs-Übergang & Balken beim Kampfeintritt
 		if phase == TeamPhase.ENCOUNTER_ANIM:
-			if phase_t < 0.34:
-				var blink: float = abs(sin(phase_t * 28.0)) * 0.65
-				draw_rect(Rect2(0.0, 0.0, w, h), Color(1.0, 1.0, 1.0, blink), true)
+			if phase_t < 0.30:
+				var flash_a: float = sin((phase_t / 0.30) * PI) * 0.22
+				draw_rect(Rect2(0.0, 0.0, w, h), Color(1.0, 0.98, 0.90, flash_a), true)
 			var wipe_a: float = clampf(1.0 - (phase_t / 0.55), 0.0, 1.0)
 			if wipe_a > 0.01:
 				var bar_h: float = h * 0.14 * wipe_a
 				draw_rect(Rect2(0.0, 0.0, w, bar_h), Color(0.04, 0.05, 0.08, 0.95), true)
 				draw_rect(Rect2(0.0, h - bar_h, w, bar_h), Color(0.04, 0.05, 0.08, 0.95), true)
 
-	func _draw_grass_oval(center: Vector2, rx: float, ry: float, fill_col: Color, rim_col: Color):
+	func _make_ellipse_points(center: Vector2, rx: float, ry: float, segments: int = 32) -> PackedVector2Array:
 		var pts: PackedVector2Array = PackedVector2Array()
-		for k in range(28):
-			var a: float = TAU * float(k) / 28.0
+		for k in range(segments):
+			var a: float = TAU * float(k) / float(segments)
 			pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+		return pts
+
+	func _draw_filled_ellipse(center: Vector2, rx: float, ry: float, fill_col: Color):
+		var pts: PackedVector2Array = _make_ellipse_points(center, rx, ry, 28)
 		draw_colored_polygon(pts, fill_col)
-		var line_pts: PackedVector2Array = pts.duplicate()
-		line_pts.append(pts[0])
-		draw_polyline(line_pts, rim_col, 2.5, true)
+
+	func _draw_grass_oval(center: Vector2, rx: float, ry: float):
+		# Weicher Bodenschatten unter der Plattform
+		_draw_filled_ellipse(center + Vector2(0.0, ry * 0.24), rx * 1.04, ry * 0.96, Color(0.10, 0.26, 0.12, 0.34))
+
+		# 3D-Unterkante (GBA-Stil Tiefe)
+		var lip_offset: Vector2 = Vector2(0.0, maxf(3.0, ry * 0.17))
+		var lip_pts: PackedVector2Array = _make_ellipse_points(center + lip_offset, rx, ry, 32)
+		draw_colored_polygon(lip_pts, Color(0.24, 0.52, 0.23, 1.0))
+		var lip_outline: PackedVector2Array = lip_pts.duplicate()
+		lip_outline.append(lip_pts[0])
+		draw_polyline(lip_outline, Color(0.13, 0.32, 0.15, 0.92), 2.0, true)
+
+		# Äußerer satter Grasring
+		var outer_pts: PackedVector2Array = _make_ellipse_points(center, rx, ry, 32)
+		draw_colored_polygon(outer_pts, Color(0.45, 0.80, 0.36, 1.0))
+
+		# Sonnenbeschienene helle Innenfläche (klassischer FireRed/LeafGreen-Look)
+		_draw_filled_ellipse(center + Vector2(0.0, -ry * 0.03), rx * 0.84, ry * 0.78, Color(0.68, 0.92, 0.46, 1.0))
+		_draw_filled_ellipse(center + Vector2(0.0, -ry * 0.07), rx * 0.56, ry * 0.48, Color(0.80, 0.97, 0.58, 0.72))
+
+		# Dezente Umrandung der oberen Fläche
+		var outer_outline: PackedVector2Array = outer_pts.duplicate()
+		outer_outline.append(outer_pts[0])
+		draw_polyline(outer_outline, Color(0.19, 0.44, 0.19, 0.90), 2.0, true)
+
+		# Kleine Pixel-Grasbüschel am vorderen Rand der Plattform
+		var tuft_angles: Array[float] = [0.22, 0.55, 1.15, 2.05, 2.65, 2.95]
+		for ang in tuft_angles:
+			var base: Vector2 = center + Vector2(cos(ang) * rx * 0.94, sin(ang) * ry * 0.94)
+			draw_line(base, base + Vector2(-2.5, -5.0), Color(0.24, 0.54, 0.23, 0.95), 2.0)
+			draw_line(base + Vector2(2.0, 0.5), base + Vector2(4.0, -4.0), Color(0.56, 0.86, 0.40, 0.95), 2.0)
 
 var match_phase: MatchPhase = MatchPhase.INTRO
 var time_remaining: float = MATCH_DURATION_SEC
@@ -525,7 +582,7 @@ func _populate_pokedex_ui():
 		row.add_child(nm)
 
 		var f_lbl: Label = Label.new()
-		f_lbl.custom_minimum_size = Vector2(46, 0)
+		f_lbl.custom_minimum_size = Vector2(48, 0)
 		f_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		f_lbl.text = "%d %%" % int(entry["find_pct"])
 		f_lbl.add_theme_font_size_override("font_size", 13)
@@ -554,11 +611,19 @@ func _populate_pokedex_ui():
 		pokedex_rows.add_child(row)
 
 func _populate_pokedex_preview_ui():
+	var col_find_w: float = 70.0
+	var col_pts_w: float = 86.0
+	var col_ball_w: float = 62.0
+
 	for col in [preview_left_col, preview_right_col]:
 		if not col:
 			continue
 		for child in col.get_children():
 			child.queue_free()
+
+		var h_wrap: MarginContainer = MarginContainer.new()
+		h_wrap.add_theme_constant_override("margin_left", 10)
+		h_wrap.add_theme_constant_override("margin_right", 10)
 
 		var hrow: HBoxContainer = HBoxContainer.new()
 		hrow.add_theme_constant_override("separation", 10)
@@ -571,29 +636,30 @@ func _populate_pokedex_preview_ui():
 
 		var h_find: Label = Label.new()
 		h_find.text = "Fund"
-		h_find.custom_minimum_size = Vector2(64, 0)
-		h_find.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		h_find.custom_minimum_size = Vector2(col_find_w, 0)
+		h_find.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		h_find.add_theme_font_size_override("font_size", 18)
 		h_find.add_theme_color_override("font_color", Color(0.78, 0.86, 0.98))
 		hrow.add_child(h_find)
 
 		var h_pts: Label = Label.new()
 		h_pts.text = "Pkt"
-		h_pts.custom_minimum_size = Vector2(54, 0)
-		h_pts.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		h_pts.custom_minimum_size = Vector2(col_pts_w, 0)
+		h_pts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		h_pts.add_theme_font_size_override("font_size", 18)
 		h_pts.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
 		hrow.add_child(h_pts)
 
 		for bk in ["pokeball", "superball", "hyperball"]:
 			var bi: TextureRect = TextureRect.new()
-			bi.custom_minimum_size = Vector2(56, 26)
+			bi.custom_minimum_size = Vector2(col_ball_w, 26)
 			bi.texture = BALL_TEXTURES.get(bk)
 			bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			bi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			bi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			hrow.add_child(bi)
-		col.add_child(hrow)
+		h_wrap.add_child(hrow)
+		col.add_child(h_wrap)
 
 		var sep: HSeparator = HSeparator.new()
 		col.add_child(sep)
@@ -642,16 +708,16 @@ func _populate_pokedex_preview_ui():
 		row.add_child(nm)
 
 		var f_lbl: Label = Label.new()
-		f_lbl.custom_minimum_size = Vector2(64, 0)
-		f_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		f_lbl.custom_minimum_size = Vector2(col_find_w, 0)
+		f_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		f_lbl.text = "%d %%" % int(entry["find_pct"])
 		f_lbl.add_theme_font_size_override("font_size", 20)
 		f_lbl.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98))
 		row.add_child(f_lbl)
 
 		var p_lbl: Label = Label.new()
-		p_lbl.custom_minimum_size = Vector2(54, 0)
-		p_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		p_lbl.custom_minimum_size = Vector2(col_pts_w, 0)
+		p_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		p_lbl.text = "%d Pkt" % int(entry["points"])
 		p_lbl.add_theme_font_size_override("font_size", 20)
 		p_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.30))
@@ -661,7 +727,7 @@ func _populate_pokedex_preview_ui():
 		for bk in ["pokeball", "superball", "hyperball"]:
 			var ch: int = _compute_catch_chance(base_c, bk)
 			var c_lbl: Label = Label.new()
-			c_lbl.custom_minimum_size = Vector2(56, 0)
+			c_lbl.custom_minimum_size = Vector2(col_ball_w, 0)
 			c_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			c_lbl.text = "%d%%" % ch
 			c_lbl.add_theme_font_size_override("font_size", 20)
@@ -759,6 +825,7 @@ func _build_arenas_grid():
 
 	var count: int = team_order.size()
 	arenas_grid.columns = 1 if count <= 1 else (2 if count <= 4 else 3)
+	var battle_bg_tex: Texture2D = _load_texture_safe("res://assets/minigames/safari_zone/safari_battle_bg.png")
 
 	for t_name in team_order:
 		var st: Dictionary = team_states[t_name]
@@ -822,6 +889,7 @@ func _build_arenas_grid():
 		# Kampf-Canvas mit echtem AnimatedSprite2D Trainer-Duo
 		var canvas: SafariTeamBattleCanvas = SafariTeamBattleCanvas.new()
 		canvas.team_state = st
+		canvas.battle_bg_tex = battle_bg_tex
 		canvas.ball_textures = BALL_TEXTURES
 		canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1338,6 +1406,7 @@ func _update_scoreboard_ui():
 		var col: Color = st["team"].get("color", Color.WHITE)
 
 		var badge: PanelContainer = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = col

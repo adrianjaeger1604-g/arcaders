@@ -106,13 +106,14 @@ text = "WEITER"
 
 [node name="ScoreContainer" type="HBoxContainer" parent="."]
 visible = false
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 100.0
 offset_top = 18.0
 offset_right = -100.0
-offset_bottom = 66.0
+offset_bottom = 64.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 16

@@ -3,8 +3,50 @@ extends Control
 const POINTS_TO_WIN: int = 2
 const MAX_LIVES: int = 2
 const CARD_WIDTH: int = 104
-const CARD_HEIGHT: int = 158
-const CARD_IMG_SIZE: int = 92
+const CARD_HEIGHT: int = 176
+const CARD_IMG_SIZE: int = 84
+const CARD_LABEL_OVERRIDES: Dictionary = {
+	"Tischtennisball": "Tisch-\ntennisball",
+	"Bowlingkugel": "Bowling-\nkugel",
+	"Waschmaschine": "Wasch-\nmaschine",
+	"Konzertflügel": "Konzert-\nflügel",
+	"Afrikanischer Elefant": "Afrikani-\nscher\nElefant",
+	"Afrikanischer Strauß": "Afrikani-\nscher\nStrauß",
+	"Freiheitsstatue (o. Sockel)": "Freiheits-\nstatue\n(o. Sockel)",
+	"Freiheitsstatue (m. Sockel)": "Freiheits-\nstatue\n(m. Sockel)",
+	"Weinbergschnecke": "Weinberg-\nschnecke",
+	"ICE 3 (Regelbetrieb)": "ICE 3\n(Regel-\nbetrieb)",
+	"Passagierflugzeug (Reiseflug)": "Passagier-\nflugzeug\n(Reiseflug)",
+	"Schallgeschwindigkeit (Luft)": "Schall-\ngeschwin-\ndigkeit\n(Luft)",
+	"Feldberg (Schwarzwald)": "Feldberg\n(Schwarz-\nwald)",
+	"Kilimandscharo": "Kiliman-\ndscharo",
+	"Vaduz (Liechtenstein)": "Vaduz\n(Liechten-\nstein)",
+	"Eintagsfliege (erwachsen)": "Eintags-\nfliege\n(erwachsen)",
+	"Fruchtfliege": "Frucht-\nfliege",
+	"Galápagos Riesenschildkröte": "Galápagos\nRiesen-\nschildkröte",
+	"Islandmuschel (Ming)": "Island-\nmuschel\n(Ming)",
+	"Vatikanstadt": "Vatikan-\nstadt",
+	"Liechtenstein": "Liechten-\nstein",
+	"Großbritannien (UK)": "Groß-\nbritannien\n(UK)",
+	"Mensch (Sprint Weltrekord)": "Mensch\n(Sprint\nWeltrekord)",
+	"Bugatti Chiron Super Sport": "Bugatti\nChiron\nSuper Sport",
+	"Rothenburg ob der Tauber": "Rothenburg\nob der\nTauber",
+	"Wolfgang Amadeus Mozart": "Wolfgang\nAmadeus\nMozart",
+	"One World Trade Center": "One World\nTrade Center",
+	"Schiefer Turm von Pisa": "Schiefer\nTurm von\nPisa",
+	"Grand Theft Auto III": "Grand Theft\nAuto III",
+	"The Legend of Zelda": "The Legend\nof Zelda",
+	"Fortnite Battle Royale": "Fortnite\nBattle\nRoyale",
+	"Sonic the Hedgehog": "Sonic the\nHedgehog",
+	"Empire State Building": "Empire State\nBuilding",
+	"Wanderfalke (Sturzflug)": "Wanderfalke\n(Sturzflug)",
+	"Concorde (Überschall)": "Concorde\n(Überschall)",
+	"Hund (Mittelwert)": "Hund\n(Mittelwert)",
+	"Berliner Fernsehturm": "Berliner\nFernsehturm",
+	"Koi Karpfen (Rekord)": "Koi Karpfen\n(Rekord)",
+	"Pokémon Rot & Grün": "Pokémon\nRot & Grün",
+	"Olympus Mons (Mars)": "Olympus\nMons (Mars)"
+}
 const ITEMS_BASE_DIR: String = "res://assets/minigames/in_reih_und_glied/items"
 const HEART_ICON: Texture2D = preload("res://assets/ui/icons/pixel/heart.svg")
 const PLACEHOLDER_ICON: Texture2D = preload("res://assets/ui/icons/pixel/question.svg")
@@ -33,7 +75,7 @@ const CATEGORY_POOL: Array[Dictionary] = [
 			{"name": "Afrikanischer Elefant", "image": "afrikanischer_elefant", "value": 5800.0, "display": "5,8 t"},
 			{"name": "Schulbus", "image": "schulbus", "value": 12000.0, "display": "12 t"},
 			{"name": "Blauwal", "image": "blauwal", "value": 140000.0, "display": "140 t"},
-			{"name": "Freiheitsstatue (ohne Sockel)", "image": "freiheitsstatue_ohne_sockel", "value": 204000.0, "display": "204 t"},
+			{"name": "Freiheitsstatue (o. Sockel)", "image": "freiheitsstatue_ohne_sockel", "value": 204000.0, "display": "204 t"},
 			{"name": "Eiffelturm", "image": "eiffelturm", "value": 10100000.0, "display": "10.100 t"}
 		]
 	},
@@ -144,7 +186,7 @@ const CATEGORY_POOL: Array[Dictionary] = [
 		"high_label": "HOCH",
 		"items": [
 			{"name": "Schiefer Turm von Pisa", "image": "schiefer_turm_pisa", "value": 56.0, "display": "56 m"},
-			{"name": "Freiheitsstatue (mit Sockel)", "image": "freiheitsstatue_mit_sockel", "value": 93.0, "display": "93 m"},
+			{"name": "Freiheitsstatue (m. Sockel)", "image": "freiheitsstatue_mit_sockel", "value": 93.0, "display": "93 m"},
 			{"name": "Big Ben", "image": "big_ben", "value": 96.0, "display": "96 m"},
 			{"name": "Kölner Dom", "image": "koelner_dom", "value": 157.0, "display": "157 m"},
 			{"name": "Ulmer Münster", "image": "ulmer_muenster", "value": 161.5, "display": "161,5 m"},
@@ -717,7 +759,10 @@ func _attempt_place_item(slot_idx: int, forced_item_name: String = ""):
 			team_states[w_name]["score"] += 1
 			win_names.append(w_name)
 		var win_text: String = "%s überlebt als einziges Team (+1 Punkt)!" % win_names[0] if not win_names.is_empty() else "Kein Team überlebt!"
-		_enter_round_reveal("%s %s Alle 17 Werte im Strahl aufgedeckt!" % [outcome_msg, win_text])
+		var end_summary: String = win_text
+		if not is_correct:
+			end_summary = "'%s' war falsch (%s scheidet aus). %s" % [card_name, active_name, win_text]
+		_enter_round_reveal(end_summary)
 		return
 
 	if remaining_pool.is_empty():
@@ -735,7 +780,7 @@ func _attempt_place_item(slot_idx: int, forced_item_name: String = ""):
 			win_line = "%s hat die meisten Leben (%d) und erhält +1 Punkt!" % [winners[0], max_lives]
 		else:
 			win_line = "Gleichstand mit %d Leben: %s erhalten je +1 Punkt!" % [max_lives, ", ".join(winners)]
-		_enter_round_reveal("%s %s Alle 17 Werte im Strahl aufgedeckt!" % [outcome_msg, win_line])
+		_enter_round_reveal("%s %s" % [outcome_msg, win_line])
 		return
 
 	# Nächstes noch lebendes Team ist dran
@@ -771,7 +816,7 @@ func _enter_round_reveal(summary_text: String):
 		else:
 			pending_next_action = "next_round"
 
-	feedback_label.text = round_summary
+	feedback_label.text = "Alle 17 Werte im Strahl aufgedeckt!"
 	feedback_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.45))
 
 	_scroll_target_x = 0.0
@@ -861,6 +906,7 @@ func _update_scoreboard_ui():
 		var score: int = int(st["score"])
 
 		var badge = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = col
@@ -1049,6 +1095,11 @@ func _create_insert_button(slot_idx: int, slot_w: int, slot_h: int) -> TimelineS
 
 	return btn
 
+func _format_card_item_name(raw_name: String) -> String:
+	if CARD_LABEL_OVERRIDES.has(raw_name):
+		return str(CARD_LABEL_OVERRIDES[raw_name])
+	return raw_name
+
 func _create_item_visual_vbox(item_name: String, folder: String, image_key: String, value_text: String, value_color: Color, name_font_size: int = 15, val_font_size: int = 13) -> VBoxContainer:
 	var vbox = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 2)
@@ -1103,17 +1154,22 @@ func _create_item_visual_vbox(item_name: String, folder: String, image_key: Stri
 
 	vbox.add_child(img_panel)
 
+	var display_name: String = _format_card_item_name(item_name)
+	var line_cnt: int = display_name.count("\n") + 1
+	var eff_name_font: int = 12 if line_cnt >= 4 else (13 if (line_cnt >= 3 or display_name.length() > 16) else mini(name_font_size, 14))
+
 	var name_lbl = Label.new()
-	name_lbl.text = item_name
-	name_lbl.custom_minimum_size = Vector2(0, 34)
+	name_lbl.text = display_name
+	name_lbl.custom_minimum_size = Vector2(0, 62)
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_lbl.max_lines_visible = 2
-	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_lbl.max_lines_visible = 4
+	name_lbl.clip_text = false
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	name_lbl.add_theme_constant_override("line_spacing", -2)
-	name_lbl.add_theme_font_size_override("font_size", name_font_size)
+	name_lbl.add_theme_font_size_override("font_size", eff_name_font)
 	name_lbl.add_theme_color_override("font_color", Color.WHITE)
 	name_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.05, 0.98))
 	name_lbl.add_theme_constant_override("outline_size", 3)
@@ -1151,8 +1207,8 @@ func _create_timeline_card(card_data: Dictionary, folder: String, card_idx: int,
 
 	var style = StyleBoxFlat.new()
 	style.set_corner_radius_all(7)
-	style.content_margin_left = 4.0
-	style.content_margin_right = 4.0
+	style.content_margin_left = 3.0
+	style.content_margin_right = 3.0
 	style.content_margin_top = 4.0
 	style.content_margin_bottom = 4.0
 	style.anti_aliasing = false
@@ -1275,8 +1331,8 @@ func _build_drag_preview(item_name: String) -> Control:
 	style.border_color = Color(1.0, 0.88, 0.3)
 	style.set_border_width_all(3)
 	style.set_corner_radius_all(7)
-	style.content_margin_left = 4.0
-	style.content_margin_right = 4.0
+	style.content_margin_left = 3.0
+	style.content_margin_right = 3.0
 	style.content_margin_top = 4.0
 	style.content_margin_bottom = 4.0
 	style.anti_aliasing = false

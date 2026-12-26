@@ -128,9 +128,9 @@ var locked_teams_this_image: Array[String] = []
 @onready var btn_close_round_unblur = $GameplayContainer/BottomPanel/Margin/VBox/UnblurControls/Center/BtnCloseRound
 
 @onready var buzzed_controls = $GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls
-@onready var buzzed_char_icon = $GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/PlayerBox/CharIcon
-@onready var buzzed_player_label = $GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/PlayerBox/VBox/PlayerNameLabel
-@onready var buzzed_team_badge = $GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/PlayerBox/VBox/TeamBadge
+@onready var buzzed_char_icon = $GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center/VBox/CharIcon
+@onready var buzzed_player_label = $GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center/VBox/PlayerNameLabel
+@onready var buzzed_team_badge = $GameplayContainer/CenterBoard/ImageFrame/BuzzedShieldOverlay/Center/VBox/TeamBadge
 @onready var btn_correct = $GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons/BtnCorrect
 @onready var btn_wrong = $GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons/BtnWrong
 @onready var btn_close_round_buzzed = $GameplayContainer/BottomPanel/Margin/VBox/BuzzedControls/EvalButtons/BtnCloseRoundBuzzed
@@ -246,6 +246,7 @@ func _update_score_ui():
 		var score = team_scores.get(team_name, 0)
 		
 		var badge = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var badge_style = StyleBoxFlat.new()
 		badge_style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		badge_style.set_border_width_all(2)
@@ -333,6 +334,7 @@ func _on_start_game_pressed():
 	intro_container.visible = false
 	gameplay_container.visible = true
 	current_round = 1
+	available_images = image_pool.duplicate()
 	_start_new_round()
 
 func _hide_countdown_overlay():
@@ -441,7 +443,6 @@ func _begin_unblur_phase():
 func _select_next_image():
 	if available_images.is_empty():
 		available_images = image_pool.duplicate()
-		available_images.shuffle()
 		
 	current_image_item = available_images.pop_front()
 	var img_path = current_image_item.get("path", "")
@@ -539,6 +540,7 @@ func _handle_buzz(player_id: int, team: Dictionary):
 	
 	# Bild sofort wieder unscharf maskieren und Sichtschutz aktivieren
 	_set_shader_blur(1.0)
+	image_rect.visible = false
 	buzzed_shield_overlay.visible = true
 	
 	# Handys informieren und sperren
@@ -553,9 +555,11 @@ func _handle_buzz(player_id: int, team: Dictionary):
 	buzzed_controls.visible = true
 	resolved_controls.visible = false
 	
+	var team_color: Color = team.get("color", Color.WHITE)
 	buzzed_player_label.text = p_name
 	buzzed_team_badge.text = buzzed_team_name
-	buzzed_team_badge.modulate = team.get("color", Color.WHITE)
+	buzzed_team_badge.modulate = Color.WHITE
+	buzzed_team_badge.add_theme_color_override("font_color", team_color)
 	
 	if p_char != "" and NetworkManager.character_textures.has(p_char):
 		buzzed_char_icon.texture = NetworkManager.character_textures[p_char]
@@ -596,6 +600,7 @@ func _on_eval_wrong_pressed():
 	current_phase = GamePhase.UNBLURRING
 	is_timer_running = true
 	buzzed_shield_overlay.visible = false
+	image_rect.visible = true
 	_set_shader_blur(current_blur_amount)
 	
 	unblur_controls.visible = true
@@ -764,6 +769,9 @@ func _get_player_id(player_dict: Dictionary) -> int:
 		return int(player_dict["id"])
 	elif player_dict.has("peer_id"):
 		return int(player_dict["peer_id"])
+	for pid in NetworkManager.player_sessions.keys():
+		if NetworkManager.player_sessions[pid].get("name") == player_dict.get("name"):
+			return int(pid)
 	return -1
 
 func _connect_buttons_sfx(node: Node):

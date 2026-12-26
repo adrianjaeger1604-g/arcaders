@@ -68,7 +68,6 @@ var pending_winning_team: Dictionary = {}
 @onready var btn_rescan_videos = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/EmptyFolderOverlay/Center/VBox/BtnRescanVideos
 @onready var ready_overlay: ColorRect = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay
 @onready var ready_title_label: Label = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay/Center/VBox/ReadyTitle
-@onready var ready_subtitle_label: Label = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay/Center/VBox/ReadySubtitle
 @onready var btn_start_video: Button = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/ReadyOverlay/Center/VBox/BtnStartVideo
 @onready var buzzed_shield_overlay = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/BuzzedShieldOverlay
 
@@ -79,9 +78,9 @@ var pending_winning_team: Dictionary = {}
 @onready var btn_close_round = $GameplayContainer/MainVBox/BottomPanel/Margin/PlayingControls/BtnCloseRound
 
 @onready var buzzed_controls = $GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls
-@onready var buzzed_char_icon = $GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BuzzedInfo/BuzzedCharIcon
-@onready var buzzed_player_label = $GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BuzzedInfo/VBox/BuzzedPlayerLabel
-@onready var buzzed_team_label = $GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BuzzedInfo/VBox/BuzzedTeamLabel
+@onready var buzzed_char_icon = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/BuzzedShieldOverlay/Center/VBox/BuzzedCharIcon
+@onready var buzzed_player_label = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/BuzzedShieldOverlay/Center/VBox/BuzzedPlayerLabel
+@onready var buzzed_team_label = $GameplayContainer/MainVBox/CenterBoard/VideoFrame/ClipArea/BuzzedShieldOverlay/Center/VBox/BuzzedTeamLabel
 @onready var btn_correct = $GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BtnCorrect
 @onready var btn_wrong = $GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BtnWrong
 @onready var btn_buzzed_close_round = $GameplayContainer/MainVBox/BottomPanel/Margin/BuzzedControls/BtnBuzzedCloseRound
@@ -140,7 +139,6 @@ func _ready():
 		cache_service.start_prewarm_all(3)
 		video_pool = cache_service.scan_videos()
 		available_videos = video_pool.duplicate()
-		available_videos.shuffle()
 
 	NetworkManager.broadcast({
 		"type": "state_change",
@@ -239,6 +237,7 @@ func _update_score_ui():
 		var score = team_scores.get(team_name, 0)
 
 		var badge = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var badge_style = StyleBoxFlat.new()
 		badge_style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		badge_style.set_border_width_all(2)
@@ -331,6 +330,8 @@ func _start_or_show_pool():
 	if video_pool.is_empty():
 		_reload_and_start()
 		return
+	if current_round == 1:
+		available_videos = video_pool.duplicate()
 	empty_folder_overlay.visible = false
 	_start_new_round()
 
@@ -339,7 +340,6 @@ func _reload_and_start():
 	cache_service.start_prewarm_all(3)
 	video_pool = cache_service.scan_videos()
 	available_videos = video_pool.duplicate()
-	available_videos.shuffle()
 
 	if video_pool.is_empty():
 		_show_empty_folder_state()
@@ -390,15 +390,9 @@ func _show_empty_folder_state():
 # RUNDENSTEUERUNG & VIDEO-ABLAUF
 # ==============================================================================
 
-func _pop_next_video_item(cache_service: Node) -> Dictionary:
+func _pop_next_video_item(_cache_service: Node) -> Dictionary:
 	if available_videos.is_empty():
 		available_videos = video_pool.duplicate()
-		available_videos.shuffle()
-	for i in range(available_videos.size()):
-		var candidate: Dictionary = available_videos[i]
-		if cache_service.is_cached(candidate):
-			available_videos.remove_at(i)
-			return candidate
 	return available_videos.pop_front()
 
 func _start_new_round():
@@ -508,8 +502,6 @@ func _enter_ready_to_play(playable_path: String):
 		ready_overlay.visible = true
 	if ready_title_label:
 		ready_title_label.text = "VIDEO %d BEREIT" % current_round
-	if ready_subtitle_label:
-		ready_subtitle_label.text = "Klicke auf Video starten, sobald alle Teams bereit sind."
 
 	playing_controls.visible = true
 	buzzed_controls.visible = false
@@ -704,6 +696,7 @@ func _handle_buzz(player_id: int, team: Dictionary):
 
 	buzzed_player_label.text = p_name
 	buzzed_team_label.text = buzzed_team_name
+	buzzed_team_label.modulate = Color.WHITE
 	buzzed_team_label.add_theme_color_override("font_color", team.get("color", Color.WHITE))
 
 	if p_char != "" and NetworkManager.character_textures.has(p_char):
@@ -951,6 +944,9 @@ func _get_player_id(player_dict: Dictionary) -> int:
 		return int(player_dict["id"])
 	elif player_dict.has("peer_id"):
 		return int(player_dict["peer_id"])
+	for pid in NetworkManager.player_sessions.keys():
+		if NetworkManager.player_sessions[pid].get("name") == player_dict.get("name"):
+			return int(pid)
 	return -1
 
 func _connect_buttons_sfx(node: Node):

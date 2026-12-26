@@ -36,11 +36,16 @@ func _ready():
 	minigames_option.get_popup().add_theme_font_size_override("font_size", 24)
 	quiz_option.get_popup().add_theme_font_size_override("font_size", 24)
 	
-	# Initialisiere Minigames Option (Standard: 24)
+	# Initialisiere Minigames Option (Standard: 20)
+	var found_mg: bool = false
 	for i in range(minigames_option.item_count):
 		if minigames_option.get_item_id(i) == NetworkManager.minigames_count:
 			minigames_option.select(i)
+			found_mg = true
 			break
+	if not found_mg and minigames_option.item_count > 0:
+		minigames_option.select(minigames_option.item_count - 1)
+		NetworkManager.minigames_count = minigames_option.get_selected_id()
 			
 	# Initialisiere Quiz Option (Standard: 5)
 	for i in range(quiz_option.item_count):
@@ -149,7 +154,7 @@ func _update_team_mode_ui():
 		team_mode_desc.text = "Manuelle Teams: Teams werden vorab manuell festgelegt. Das Qualifikationsquiz vergibt Bonuspunkte (+3, +2, +1) an die Teams."
 		team_mode_desc.modulate = Color(1.0, 0.85, 0.4, 1.0)
 	else:
-		team_mode_desc.text = "Quiz-Ranking: Teams werden automatisch anhand der Punkte im Qualifikationsquiz gebildet."
+		team_mode_desc.text = "Ranking: Teams werden automatisch anhand der Punkte im Qualifikationsquiz gebildet."
 		team_mode_desc.modulate = Color(1.0, 0.85, 0.4, 1.0)
 		
 	# Quiz-Option ist in beiden Modi aktiv, da in beiden das Qualifikationsquiz gespielt wird

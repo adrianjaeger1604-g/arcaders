@@ -327,7 +327,6 @@ func load_mainboard_tracks():
 	if mainboard_tracks.is_empty():
 		var fallback_files = [
 			dir_path + "/C418 - Haggstrom - Minecraft Volume Alpha.mp3",
-			dir_path + "/C418 - Living Mice - Minecraft Volume Alpha.mp3",
 			dir_path + "/C418 - Mice on Venus - Minecraft Volume Alpha.mp3",
 			dir_path + "/C418 - Minecraft - Minecraft Volume Alpha.mp3",
 			dir_path + "/C418 - Subwoofer Lullaby - Minecraft Volume Alpha.mp3",

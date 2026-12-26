@@ -48,7 +48,7 @@ mouse_filter = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1389332262]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
 [node name="InstructionLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=1486802344]
 layout_mode = 2
@@ -84,13 +84,13 @@ theme_override_styles/panel = ExtResource("6_panel_side")
 [node name="Margin" type="MarginContainer" parent="CenterContainer/VBoxContainer/PlayersPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 14
+theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_bottom = 12
 
 [node name="PlayersScroll" type="ScrollContainer" parent="CenterContainer/VBoxContainer/PlayersPanel/Margin"]
 clip_contents = true
-custom_minimum_size = Vector2(836, 236)
+custom_minimum_size = Vector2(836, 166)
 layout_mode = 2
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 1
@@ -109,7 +109,7 @@ theme_override_constants/v_separation = 10
 columns = 2
 
 [node name="Spacer" type="Control" parent="CenterContainer/VBoxContainer" unique_id=1723306521]
-custom_minimum_size = Vector2(0, 12)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
 [node name="GameButton" parent="CenterContainer/VBoxContainer" unique_id=2004210722 instance=ExtResource("2_button")]

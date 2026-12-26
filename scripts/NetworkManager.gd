@@ -14,7 +14,7 @@ var qr_is_fetching: bool = false
 var cached_local_ip: String = ""
 
 const PORT = 8080
-const CONTROLLER_WEB_VERSION = 105
+const CONTROLLER_WEB_VERSION = 142
 const KahlungVideoCacheScript = preload("res://scripts/minigames/KahlungVideoCache.gd")
 const QUIET_PACKET_TYPES: Array[String] = [
 	"fw_input",
@@ -66,7 +66,7 @@ var game_locked = false
 
 # Globale Einstellungen (Spieloptionen)
 var quiz_questions_count = 5
-var minigames_count = 24
+var minigames_count = 20
 var team_assignment_mode: String = "quiz_ranking" # "quiz_ranking" oder "manual"
 var quiz_anonymous_answers: bool = false
 
@@ -76,9 +76,13 @@ var character_textures = {
 	"Anna": preload("res://assets/characters/sprites/spr_anna_idle_1.png"),
 	"Cedi": preload("res://assets/characters/sprites/spr_cedric_idle_1.png"),
 	"Cedric": preload("res://assets/characters/sprites/spr_cedric_idle_1.png"),
+	"Fenna": preload("res://assets/characters/sprites/spr_fenna_idle_1.png"),
 	"Finnja": preload("res://assets/characters/sprites/spr_finnja_idle_1.png"),
+	"Halank": preload("res://assets/characters/sprites/spr_halank_idle_1.png"),
+	"Ida": preload("res://assets/characters/sprites/spr_ida_idle_1.png"),
 	"Jan": preload("res://assets/characters/sprites/spr_jan_idle_1.png"),
 	"Janek": preload("res://assets/characters/sprites/spr_janek_idle_1.png"),
+	"Joshua": preload("res://assets/characters/sprites/spr_joshua_idle_1.png"),
 	"Leonie": preload("res://assets/characters/sprites/spr_leonie_idle_1.png"),
 	"Lia": preload("res://assets/characters/sprites/spr_lia_idle_1.png"),
 	"Luca": preload("res://assets/characters/sprites/spr_luca_idle_1.png"),
@@ -86,7 +90,10 @@ var character_textures = {
 	"Mikka": preload("res://assets/characters/sprites/spr_mikka_idle_1.png"),
 	"Miles": preload("res://assets/characters/sprites/spr_miles_idle_1.png"),
 	"Paul": preload("res://assets/characters/sprites/spr_paul_idle_1.png"),
-	"Simon": preload("res://assets/characters/sprites/spr_simon_idle_1.png")
+	"Philippe": preload("res://assets/characters/sprites/spr_philippe_idle_1.png"),
+	"Simon": preload("res://assets/characters/sprites/spr_simon_idle_1.png"),
+	"Timo": preload("res://assets/characters/sprites/spr_timo_idle_1.png"),
+	"Yannick": preload("res://assets/characters/sprites/spr_yannick_idle_1.png")
 }
 
 # Phase 2 Status

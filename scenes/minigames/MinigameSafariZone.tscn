@@ -149,7 +149,7 @@ layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_bottom = 8
 
 [node name="VBox" type="VBoxContainer" parent="PokedexPreviewContainer/Panel/Margin"]
 layout_mode = 2
@@ -184,6 +184,11 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
+
+[node name="StartBtnSpacer" type="Control" parent="PokedexPreviewContainer/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="BtnStartCountdown" parent="PokedexPreviewContainer/Panel/Margin/VBox" instance=ExtResource("2_btn")]
 custom_minimum_size = Vector2(360, 60)

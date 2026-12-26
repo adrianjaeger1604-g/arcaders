@@ -8,7 +8,7 @@ extends Control
 @onready var player_list_container = $CenterContainer/VBoxContainer/PlayersPanel/Margin/PlayersScroll/ListMargin/PlayerListContainer
 @onready var start_button = $CenterContainer/VBoxContainer/GameButton
 
-const FIXED_PLAYERS_SCROLL_HEIGHT: float = 236.0
+const FIXED_PLAYERS_SCROLL_HEIGHT: float = 166.0
 
 # Dies wäre später die echte gehostete Adresse, z.B. https://arcaders.vercel.app
 const CONTROLLER_URL = "http://arcaders-controller.vercel.app/"
@@ -48,13 +48,9 @@ func _update_player_list_text():
 		child.queue_free()
 		
 	var player_count: int = NetworkManager.player_sessions.size()
-	if players_title:
-		if player_count > 0:
-			players_title.text = "Beigetretene (%d):" % player_count
-		else:
-			players_title.text = "Beigetretene:"
-			
 	if player_count == 0:
+		if players_title:
+			players_title.text = "Beigetretene:"
 		player_list_container.columns = 1
 		var empty_lbl: Label = Label.new()
 		empty_lbl.text = "Warte auf Spielende..."
@@ -73,6 +69,15 @@ func _update_player_list_text():
 	player_list_container.columns = 2
 	var sorted_ids: Array = NetworkManager.player_sessions.keys().duplicate()
 	sorted_ids.sort_custom(func(a, b): return int(a) < int(b))
+
+	var online_count: int = 0
+	for sid in sorted_ids:
+		var session_data: Dictionary = NetworkManager.player_sessions[sid]
+		if bool(session_data.get("connected", false)):
+			online_count += 1
+
+	if players_title:
+		players_title.text = "Beigetretene (%d / %d online):" % [online_count, player_count]
 	
 	var row_style: StyleBoxFlat = StyleBoxFlat.new()
 	row_style.bg_color = Color(0.04, 0.05, 0.08, 0.55)
@@ -82,6 +87,16 @@ func _update_player_list_text():
 	row_style.content_margin_right = 10.0
 	row_style.content_margin_bottom = 6.0
 	row_style.anti_aliasing = false
+
+	var online_dot_style: StyleBoxFlat = StyleBoxFlat.new()
+	online_dot_style.bg_color = Color(0.22, 0.85, 0.42, 1.0)
+	online_dot_style.set_corner_radius_all(6)
+	online_dot_style.anti_aliasing = false
+
+	var offline_dot_style: StyleBoxFlat = StyleBoxFlat.new()
+	offline_dot_style.bg_color = Color(0.88, 0.32, 0.32, 1.0)
+	offline_dot_style.set_corner_radius_all(6)
+	offline_dot_style.anti_aliasing = false
 
 	var has_players: bool = false
 	for idx in range(sorted_ids.size()):
@@ -110,12 +125,10 @@ func _update_player_list_text():
 		hbox.add_child(idx_lbl)
 		
 		var label: Label = Label.new()
-		var is_conn: bool = bool(player.get("connected", true))
-		if is_conn:
-			label.text = p_name
-		else:
-			label.text = p_name + " (offline)"
-			label.modulate = Color(0.75, 0.75, 0.75, 0.8)
+		var is_conn: bool = bool(player.get("connected", false))
+		label.text = p_name
+		if not is_conn:
+			label.modulate = Color(0.75, 0.75, 0.75, 0.85)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -125,6 +138,29 @@ func _update_player_list_text():
 		label.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.06, 0.96))
 		label.add_theme_constant_override("outline_size", 6)
 		hbox.add_child(label)
+
+		var status_box: HBoxContainer = HBoxContainer.new()
+		status_box.add_theme_constant_override("separation", 6)
+		status_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		status_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+		var status_dot: PanelContainer = PanelContainer.new()
+		status_dot.custom_minimum_size = Vector2(12, 12)
+		status_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		status_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		status_dot.add_theme_stylebox_override("panel", online_dot_style if is_conn else offline_dot_style)
+		status_box.add_child(status_dot)
+
+		var status_lbl: Label = Label.new()
+		status_lbl.text = "Online" if is_conn else "Offline"
+		status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		status_lbl.add_theme_font_size_override("font_size", 20)
+		status_lbl.add_theme_color_override("font_color", Color(0.35, 0.92, 0.52, 1.0) if is_conn else Color(0.95, 0.45, 0.45, 1.0))
+		status_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.06, 0.96))
+		status_lbl.add_theme_constant_override("outline_size", 4)
+		status_box.add_child(status_lbl)
+
+		hbox.add_child(status_box)
 		
 		var kick_btn: Button = Button.new()
 		kick_btn.text = "X"
@@ -140,7 +176,7 @@ func _update_player_list_text():
 		btn_normal.corner_radius_top_right = 4
 		btn_normal.corner_radius_bottom_right = 4
 		btn_normal.corner_radius_bottom_left = 4
-		btn_normal.content_margin_left = 0
+		btn_normal.content_margin_left = 2
 		btn_normal.content_margin_top = 0
 		btn_normal.content_margin_right = 0
 		btn_normal.content_margin_bottom = 0

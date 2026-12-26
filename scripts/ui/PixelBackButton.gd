@@ -9,7 +9,6 @@ signal back_requested
 ## Wenn true, wird vor dem Abbruch eines Minispiels ein Bestätigungs-Dialog eingeblendet.
 @export var require_confirmation: bool = true
 
-var _hover_tween: Tween = null
 var _is_cancelling: bool = false
 
 @onready var confirm_layer: CanvasLayer = get_node_or_null("ConfirmLayer")
@@ -18,12 +17,9 @@ var _is_cancelling: bool = false
 
 func _ready():
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	pivot_offset = size / 2.0 if size != Vector2.ZERO else Vector2(32, 32)
-	resized.connect(_on_resized)
+	scale = Vector2.ONE
 	
 	pressed.connect(_on_pressed)
-	mouse_entered.connect(_on_mouse_entered)
-	mouse_exited.connect(_on_mouse_exited)
 	
 	if confirm_layer:
 		confirm_layer.visible = false
@@ -31,21 +27,6 @@ func _ready():
 		cancel_btn.pressed.connect(_on_cancel_pressed)
 	if confirm_btn:
 		confirm_btn.pressed.connect(_on_confirm_pressed)
-
-func _on_resized():
-	pivot_offset = size / 2.0
-
-func _on_mouse_entered():
-	if _hover_tween:
-		_hover_tween.kill()
-	_hover_tween = create_tween()
-	_hover_tween.tween_property(self, "scale", Vector2(1.08, 1.08), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-func _on_mouse_exited():
-	if _hover_tween:
-		_hover_tween.kill()
-	_hover_tween = create_tween()
-	_hover_tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _on_pressed():
 	AudioManager.play_sfx("button_press")

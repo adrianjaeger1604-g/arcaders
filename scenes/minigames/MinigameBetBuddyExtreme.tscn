@@ -161,6 +161,7 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="ScoreContainer" type="HBoxContainer" parent="GameMargin/GameContainer"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1

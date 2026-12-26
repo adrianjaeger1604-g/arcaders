@@ -226,8 +226,7 @@ var reveal_ui_refs: Dictionary = {} # { team_name: { "points_lbl": Label, "toggl
 @onready var cards_grid = $GameplayContainer/GameMargin/MainVBox/ActivePhaseBox/CardsScroll/CardsCenter/CardsGrid
 
 @onready var reveal_phase_box = $GameplayContainer/GameMargin/MainVBox/RevealPhaseBox
-@onready var original_question_label = $GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/QuestionPanel/Margin/VBox/OriginalQuestionLabel
-@onready var correct_answer_label = $GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/QuestionPanel/Margin/VBox/CorrectAnswerLabel
+@onready var correct_answer_label = $GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/CorrectAnswerLabel
 @onready var results_grid = $GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/ResultsScroll/ResultsGrid
 @onready var btn_next_round = $GameplayContainer/GameMargin/MainVBox/RevealPhaseBox/RevealBottomRow/BtnNextRound
 @onready var countdown_label = get_node_or_null("GameplayContainer/CountdownLabel")
@@ -618,8 +617,7 @@ func _begin_reveal_phase():
 	active_phase_box.visible = false
 	reveal_phase_box.visible = true
 
-	original_question_label.text = "Originalfrage: %s" % str(current_question.get("question", ""))
-	correct_answer_label.text = "Richtige Antwort: %s" % str(current_question.get("answer", ""))
+	correct_answer_label.text = "Lösung: %s" % str(current_question.get("answer", ""))
 
 	_build_reveal_cards()
 
@@ -792,28 +790,36 @@ func _build_reveal_cards():
 				word_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 			words_flow.add_child(word_lbl)
 
-		var short_lbl: Label = Label.new()
-		short_lbl.text = "Gekürzte Frage: %s" % str(td.get("shortened_question", ""))
-		short_lbl.add_theme_font_size_override("font_size", 17)
-		short_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45, 1.0))
-		short_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		inner_v.add_child(short_lbl)
-
 		# Antwort + Spielleiter-Korrektur-Button
 		var foot_row: HBoxContainer = HBoxContainer.new()
-		foot_row.add_theme_constant_override("separation", 10)
+		foot_row.add_theme_constant_override("separation", 12)
 		vbox.add_child(foot_row)
+
+		var ans_vbox: VBoxContainer = VBoxContainer.new()
+		ans_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ans_vbox.add_theme_constant_override("separation", 2)
+		foot_row.add_child(ans_vbox)
+
+		var ans_meta_lbl: Label = Label.new()
+		ans_meta_lbl.text = "Antwort von %s:" % str(td["answerer_name"])
+		ans_meta_lbl.add_theme_font_size_override("font_size", 15)
+		ans_meta_lbl.add_theme_color_override("font_color", Color(0.75, 0.80, 0.90))
+		ans_vbox.add_child(ans_meta_lbl)
 
 		var ans_lbl: Label = Label.new()
 		ans_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ans_lbl.text = "Antwort (%s): %s" % [str(td["answerer_name"]), ans_txt]
-		ans_lbl.add_theme_font_size_override("font_size", 19)
+		ans_lbl.text = ans_txt
+		ans_lbl.add_theme_font_size_override("font_size", 32)
 		ans_lbl.add_theme_color_override("font_color", Color.WHITE)
+		ans_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.06, 0.96))
+		ans_lbl.add_theme_constant_override("outline_size", 8)
 		ans_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		foot_row.add_child(ans_lbl)
+		ans_vbox.add_child(ans_lbl)
 
 		var toggle_btn: Button = Button.new()
-		toggle_btn.custom_minimum_size = Vector2(180, 36)
+		toggle_btn.custom_minimum_size = Vector2(150, 36)
+		toggle_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		toggle_btn.add_theme_font_size_override("font_size", 16)
 		toggle_btn.pressed.connect(_on_toggle_team_correct.bind(t_name))
 		_apply_override_btn_style(toggle_btn, is_ok, cut_count)
 		foot_row.add_child(toggle_btn)
@@ -827,12 +833,13 @@ func _build_reveal_cards():
 	_connect_buttons_sfx(results_grid)
 
 func _apply_override_btn_style(btn: Button, is_ok: bool, cut_count: int):
+	btn.theme_type_variation = &"SmallButton"
 	if is_ok:
-		btn.theme_type_variation = &"DangerButton"
 		btn.text = "Als Falsch (0)"
+		btn.add_theme_color_override("font_color", Color(1.0, 0.68, 0.70))
 	else:
-		btn.theme_type_variation = &"SuccessButton"
 		btn.text = "Als Richtig (+%d)" % cut_count
+		btn.add_theme_color_override("font_color", Color(0.62, 0.96, 0.72))
 
 func _on_toggle_team_correct(t_name: String):
 	if current_phase != GamePhase.REVEAL or not round_team_data.has(t_name):
@@ -981,6 +988,7 @@ func _update_scoreboard_ui():
 		var is_active: bool = (t_name in active_team_names)
 
 		var badge: PanelContainer = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if is_deathmatch and not is_active:
 			badge.modulate = Color(0.4, 0.4, 0.4, 0.45)

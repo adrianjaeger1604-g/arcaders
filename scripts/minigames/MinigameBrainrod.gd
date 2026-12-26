@@ -258,6 +258,7 @@ func _update_scoreboard_ui():
 		var pts: int = team_scores.get(t_name, 0)
 		
 		var badge = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = t_color

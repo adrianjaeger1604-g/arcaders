@@ -9,6 +9,7 @@ var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 
 # Schalter: Cutscene oder spielbar?
 @export var is_in_cutscene: bool = true
+@export var cutscene_gravity_enabled: bool = true
 @export var character_name: String = "Cedric"
 
 signal pipe_entered
@@ -72,6 +73,9 @@ func _physics_process(delta):
 
 	# Spiel-Logik (Jump and Run)
 	if is_in_cutscene:
+		if not cutscene_gravity_enabled:
+			velocity = Vector2.ZERO
+			return
 		if not is_on_floor():
 			velocity.y += gravity * delta
 			# Automatischer Jump-Sprite in der Luft (außer bei speziellen Cutscene-Overrides)
@@ -154,18 +158,22 @@ func face_right():
 	drip_sprite.position.x = 5
 
 func jump_on_pipe(y_multiplier: float = 1.6, x_multiplier: float = 0.4):
+	cutscene_gravity_enabled = true
 	is_playing_special = true
 	# Gib dem Charakter einen anpassbaren physikalischen Impuls nach oben
 	velocity.y = JUMP_VELOCITY * y_multiplier
 	# Schiebe ihn leicht nach rechts auf die Röhre
 	velocity.x = SPEED * x_multiplier
-	AudioManager.play_sfx("jump")
+	if not mute_sfx:
+		AudioManager.play_sfx("jump")
 
 func jump_to_target(target_global_pos: Vector2, arc_height: float = 150.0):
+	cutscene_gravity_enabled = true
 	is_playing_special = true
 	animated_sprite.play("jump")
 	drip_sprite.visible = false
-	AudioManager.play_sfx("jump")
+	if not mute_sfx:
+		AudioManager.play_sfx("jump")
 	
 	var displacement_x = target_global_pos.x - global_position.x
 	if displacement_x < 0:
@@ -193,7 +201,9 @@ func jump_to_target(target_global_pos: Vector2, arc_height: float = 150.0):
 		velocity.x = 0
 
 func jump_into_pipe(pipe_name: String = "Pipe", arc_height: float = 120.0):
-	var pipe = get_parent().find_child(pipe_name)
+	var pipe = get_parent().find_child(pipe_name) if get_parent() else null
+	if pipe == null and get_tree() and get_tree().current_scene:
+		pipe = get_tree().current_scene.find_child(pipe_name)
 	if pipe:
 		# Die Röhre ist zentriert, Skalierung ist oft 4x, Sprite-Größe 32x32 -> 128 Höhe
 		# Das obere Ende ist also ca. -64 von der Mitte der Röhre.
@@ -217,8 +227,10 @@ func enter_pipe(target_depth_y: float = 180.0, speed: float = 120.0, wait_for_fl
 			timeout += get_process_delta_time()
 			
 		# Richte den Charakter exakt auf die Mitte der Röhre aus, falls eine Röhre in der Nähe ist
-		var pipe = get_parent().find_child("Pipe")
-		if pipe and abs(global_position.x - pipe.global_position.x) < 80.0:
+		var pipe = get_parent().find_child("Pipe") if get_parent() else null
+		if pipe == null and get_tree() and get_tree().current_scene:
+			pipe = get_tree().current_scene.find_child("Pipe")
+		if pipe and abs(global_position.x - pipe.global_position.x) < 110.0:
 			global_position.x = pipe.global_position.x
 		
 	velocity = Vector2.ZERO
@@ -238,7 +250,8 @@ func enter_pipe(target_depth_y: float = 180.0, speed: float = 120.0, wait_for_fl
 	animated_sprite.play("idle") 
 	animated_sprite.stop()
 	
-	AudioManager.play_sfx("super-mario-pipe")
+	if not mute_sfx:
+		AudioManager.play_sfx("super-mario-pipe")
 	
 	# Die Pipe selbst wurde auf z_index = 1 gesetzt.
 	# Cedric bleibt auf z_index = 0, dadurch rutscht er in die Röhre (dahinter), aber bleibt vor dem blauen Hintergrund!

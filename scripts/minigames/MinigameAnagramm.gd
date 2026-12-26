@@ -207,6 +207,7 @@ func _update_score_ui():
 		var pts: int = team_scores.get(t_name, 0)
 		
 		var badge = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
 		style.border_color = t_color
@@ -426,6 +427,8 @@ func _handle_player_buzz(player_id: int, team: Dictionary):
 	
 	# Anagramm sofort verdecken!
 	buzzed_shield_overlay.visible = true
+	if anagram_vbox:
+		anagram_vbox.visible = false
 	
 	# Smartphones informieren und sperren
 	NetworkManager.broadcast({
@@ -476,6 +479,8 @@ func _on_eval_wrong_pressed():
 	buzzed_player_name = ""
 	current_phase = GamePhase.GUESSING
 	buzzed_shield_overlay.visible = false
+	if anagram_vbox:
+		anagram_vbox.visible = true
 	
 	active_controls.visible = true
 	buzzed_controls.visible = false
@@ -496,6 +501,8 @@ func _on_close_round_pressed():
 func _resolve_current_word(summary_text: String):
 	current_phase = GamePhase.RESOLVED
 	buzzed_shield_overlay.visible = false
+	if anagram_vbox:
+		anagram_vbox.visible = true
 	
 	var scrambled: String = str(current_item.get("anagram", "")).to_upper()
 	var sol: String = str(current_item.get("solution", "")).to_upper()

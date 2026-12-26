@@ -1,4 +1,4 @@
-const CLIENT_WEB_VERSION = 105;
+const CLIENT_WEB_VERSION = 142;
 
 const screens = {
     connection: document.getElementById('connection-screen'),
@@ -1190,9 +1190,13 @@ function getCharSpritePath(charId) {
         Anna: "sprites/spr_anna_idle_1.png",
         Cedi: "sprites/spr_cedric_idle_1.png",
         Cedric: "sprites/spr_cedric_idle_1.png",
+        Fenna: "sprites/spr_fenna_idle_1.png",
         Finnja: "sprites/spr_finnja_idle_1.png",
+        Halank: "sprites/spr_halank_idle_1.png",
+        Ida: "sprites/spr_ida_idle_1.png",
         Jan: "sprites/spr_jan_idle_1.png",
         Janek: "sprites/spr_janek_idle_1.png",
+        Joshua: "sprites/spr_joshua_idle_1.png",
         Leonie: "sprites/spr_leonie_idle_1.png",
         Lia: "sprites/spr_lia_idle_1.png",
         Luca: "sprites/spr_luca_idle_1.png",
@@ -1200,9 +1204,12 @@ function getCharSpritePath(charId) {
         Mikka: "sprites/spr_mikka_idle_1.png",
         Miles: "sprites/spr_miles_idle_1.png",
         Paul: "sprites/spr_paul_idle_1.png",
-        Simon: "sprites/spr_simon_idle_1.png"
+        Philippe: "sprites/spr_philippe_idle_1.png",
+        Simon: "sprites/spr_simon_idle_1.png",
+        Timo: "sprites/spr_timo_idle_1.png",
+        Yannick: "sprites/spr_yannick_idle_1.png"
     };
-    return "assets/characters/" + (map[charId] || map["Cedi"]);
+    return `assets/characters/${map[charId] || map["Cedi"]}?v=${CLIENT_WEB_VERSION}`;
 }
 
 function setupFireEmblemTurn(msg) {
@@ -2062,9 +2069,13 @@ const availableCharacters = [
     { id: "Aaron", file: "sprites/spr_aaron_idle_1.png" },
     { id: "Anna", file: "sprites/spr_anna_idle_1.png" },
     { id: "Cedi", file: "sprites/spr_cedric_idle_1.png" },
+    { id: "Fenna", file: "sprites/spr_fenna_idle_1.png" },
     { id: "Finnja", file: "sprites/spr_finnja_idle_1.png" },
+    { id: "Halank", file: "sprites/spr_halank_idle_1.png" },
+    { id: "Ida", file: "sprites/spr_ida_idle_1.png" },
     { id: "Jan", file: "sprites/spr_jan_idle_1.png" },
     { id: "Janek", file: "sprites/spr_janek_idle_1.png" },
+    { id: "Joshua", file: "sprites/spr_joshua_idle_1.png" },
     { id: "Leonie", file: "sprites/spr_leonie_idle_1.png" },
     { id: "Lia", file: "sprites/spr_lia_idle_1.png" },
     { id: "Luca", file: "sprites/spr_luca_idle_1.png" },
@@ -2072,7 +2083,10 @@ const availableCharacters = [
     { id: "Mikka", file: "sprites/spr_mikka_idle_1.png" },
     { id: "Miles", file: "sprites/spr_miles_idle_1.png" },
     { id: "Paul", file: "sprites/spr_paul_idle_1.png" },
-    { id: "Simon", file: "sprites/spr_simon_idle_1.png" }
+    { id: "Philippe", file: "sprites/spr_philippe_idle_1.png" },
+    { id: "Simon", file: "sprites/spr_simon_idle_1.png" },
+    { id: "Timo", file: "sprites/spr_timo_idle_1.png" },
+    { id: "Yannick", file: "sprites/spr_yannick_idle_1.png" }
 ];
 
 if (charGrid) {
@@ -2083,7 +2097,7 @@ if (charGrid) {
         btn.dataset.char = char.id;
 
         const img = document.createElement('img');
-        img.src = `assets/characters/${char.file}`;
+        img.src = `assets/characters/${char.file}?v=${CLIENT_WEB_VERSION}`;
         img.alt = char.id;
         img.className = 'char-img';
 
@@ -2114,12 +2128,18 @@ if (charGrid) {
                 audio.play().catch(e => fallback());
             };
 
-            // Try _select.wav -> _select.mp3 -> generic jump
-            tryPlay(`assets/audio/sfx/characters/${charNameLower}_select.wav`, () => {
-                tryPlay(`assets/audio/sfx/characters/${charNameLower}_select.mp3`, () => {
-                    playJumpFallback();
+            // Vorerst deaktivierte Charakter-Auswahlstimmen nutzen den Standard-Sprungsound
+            const disabledSelectVoices = new Set(["jan"]);
+            if (disabledSelectVoices.has(charNameLower)) {
+                playJumpFallback();
+            } else {
+                // Try _select.wav -> _select.mp3 -> generic jump
+                tryPlay(`assets/audio/sfx/characters/${charNameLower}_select.wav`, () => {
+                    tryPlay(`assets/audio/sfx/characters/${charNameLower}_select.mp3`, () => {
+                        playJumpFallback();
+                    });
                 });
-            });
+            }
 
             sendMessage({
                 type: "select_character",
@@ -3150,8 +3170,8 @@ function setupSudokuControls() {
 // WANTED (FIND LUIGI PRINZIP MIT PIXEL CHARAKTEREN)
 // =========================================================================
 const WANTED_CHARACTERS = [
-    "Aaron", "Anna", "Cedric", "Finnja", "Jan", "Janek", "Leonie",
-    "Lia", "Luca", "Marius", "Mikka", "Miles", "Paul", "Simon"
+    "Aaron", "Anna", "Cedric", "Fenna", "Finnja", "Halank", "Ida", "Jan", "Janek", "Joshua", "Leonie",
+    "Lia", "Luca", "Marius", "Mikka", "Miles", "Paul", "Philippe", "Simon", "Timo", "Yannick"
 ];
 const wantedSpriteCache = {};
 
@@ -3275,6 +3295,7 @@ function setupWantedScreen(msg) {
         wantedLockUntilMs = 0;
     }
 
+    const miniPoster = document.getElementById('wanted-mini-poster');
     const miniImg = document.getElementById('wanted-mini-img');
     const targetText = document.getElementById('wanted-target-text');
     const statusEl = document.getElementById('wanted-status');
@@ -3288,15 +3309,16 @@ function setupWantedScreen(msg) {
     if (miniImg) miniImg.src = spritePath;
     if (posterImg) posterImg.src = spritePath;
     if (posterName) posterName.textContent = wantedTargetChar;
+    if (targetText) targetText.textContent = wantedTargetChar;
 
     if (wantedSubphase === "poster") {
         wantedHideCountdownImmediate();
-        if (targetText) targetText.textContent = `GESUCHT: ${wantedTargetChar}`;
+        if (miniPoster) miniPoster.style.visibility = 'hidden';
         if (statusEl) statusEl.textContent = "Merke dir diese Person!";
         if (posterOverlay) posterOverlay.style.display = 'flex';
         if (foundBanner) foundBanner.style.display = 'none';
     } else if (wantedSubphase === "countdown") {
-        if (targetText) targetText.textContent = `GESUCHT: ${wantedTargetChar}`;
+        if (miniPoster) miniPoster.style.visibility = 'visible';
         if (statusEl) statusEl.textContent = "Bereithalten! Gleich geht es los...";
         if (posterOverlay) posterOverlay.style.display = 'none';
         if (foundBanner) foundBanner.style.display = 'none';
@@ -3311,7 +3333,7 @@ function setupWantedScreen(msg) {
             cdOverlay.style.display = 'flex';
         }
     } else if (wantedSubphase === "hunting") {
-        if (targetText) targetText.textContent = `FINDE: ${wantedTargetChar}`;
+        if (miniPoster) miniPoster.style.visibility = 'visible';
         if (statusEl) statusEl.textContent = "Tippe die gesuchte Person im Schwarm an!";
         if (posterOverlay) posterOverlay.style.display = 'none';
         if (foundBanner) foundBanner.style.display = 'none';
@@ -3322,8 +3344,8 @@ function setupWantedScreen(msg) {
         }
     } else if (wantedSubphase === "found") {
         wantedHideCountdownImmediate();
-        if (targetText) targetText.textContent = `GEFUNDEN: ${wantedTargetChar}`;
-        if (statusEl) statusEl.textContent = "Runde beendet!";
+        if (miniPoster) miniPoster.style.visibility = 'visible';
+        if (statusEl) statusEl.textContent = "Gefunden! Runde beendet.";
         if (posterOverlay) posterOverlay.style.display = 'none';
         if (foundBanner) {
             const fName = msg.finder_name || "Spieler";
@@ -3343,6 +3365,10 @@ function handleWantedCountdown(msg) {
     if (msg.round_id !== undefined && Number(msg.round_id) !== wantedRoundId) return;
     if (wantedSubphase === "hunting" || wantedSubphase === "found") return;
     wantedSubphase = "countdown";
+    const miniPoster = document.getElementById('wanted-mini-poster');
+    if (miniPoster) miniPoster.style.visibility = 'visible';
+    const statusEl = document.getElementById('wanted-status');
+    if (statusEl) statusEl.textContent = "Bereithalten! Gleich geht es los...";
     const posterOverlay = document.getElementById('wanted-poster-overlay');
     if (posterOverlay) posterOverlay.style.display = 'none';
     if (wantedCountdownFadeTimer !== null) {
@@ -3378,14 +3404,16 @@ function handleWantedRoundFound(msg) {
     wantedTargetChar = msg.target_char || wantedTargetChar;
     wantedFoundColor = msg.team_color || "#ffd866";
 
+    const miniPoster = document.getElementById('wanted-mini-poster');
     const targetText = document.getElementById('wanted-target-text');
     const statusEl = document.getElementById('wanted-status');
     const posterOverlay = document.getElementById('wanted-poster-overlay');
     const lockOverlay = document.getElementById('wanted-lock-overlay');
     const foundBanner = document.getElementById('wanted-found-banner');
 
-    if (targetText) targetText.textContent = `GEFUNDEN: ${wantedTargetChar}`;
-    if (statusEl) statusEl.textContent = "Runde beendet!";
+    if (miniPoster) miniPoster.style.visibility = 'visible';
+    if (targetText) targetText.textContent = wantedTargetChar;
+    if (statusEl) statusEl.textContent = "Gefunden! Runde beendet.";
     if (posterOverlay) posterOverlay.style.display = 'none';
     if (lockOverlay) lockOverlay.style.display = 'none';
     if (foundBanner) {
@@ -3736,17 +3764,17 @@ function fwEnsureAnimSprites(charName) {
     if (fwAnimSpriteCache[key]) return fwAnimSpriteCache[key];
     const entry = {
         idle: [
-            fwLoadAnimImg(`assets/characters/${key}/idle/spr_${key}_idle_1.png`),
-            fwLoadAnimImg(`assets/characters/${key}/idle/spr_${key}_idle_2.png`)
+            fwLoadAnimImg(`assets/characters/${key}/idle/spr_${key}_idle_1.png?v=${CLIENT_WEB_VERSION}`),
+            fwLoadAnimImg(`assets/characters/${key}/idle/spr_${key}_idle_2.png?v=${CLIENT_WEB_VERSION}`)
         ],
         run: [
-            fwLoadAnimImg(`assets/characters/${key}/run/spr_${key}_run_1.png`),
-            fwLoadAnimImg(`assets/characters/${key}/run/spr_${key}_run_2.png`),
-            fwLoadAnimImg(`assets/characters/${key}/run/spr_${key}_run_3.png`),
+            fwLoadAnimImg(`assets/characters/${key}/run/spr_${key}_run_1.png?v=${CLIENT_WEB_VERSION}`),
+            fwLoadAnimImg(`assets/characters/${key}/run/spr_${key}_run_2.png?v=${CLIENT_WEB_VERSION}`),
+            fwLoadAnimImg(`assets/characters/${key}/run/spr_${key}_run_3.png?v=${CLIENT_WEB_VERSION}`),
             null
         ],
         jump: [
-            fwLoadAnimImg(`assets/characters/${key}/jump/spr_${key}_jump.png`)
+            fwLoadAnimImg(`assets/characters/${key}/jump/spr_${key}_jump.png?v=${CLIENT_WEB_VERSION}`)
         ]
     };
     entry.run[3] = entry.run[1];
@@ -5659,7 +5687,27 @@ const TM_CATALOG_CATS = [
 ];
 
 function tmIconHtml(iconName, alt) {
-    return `<img class="tm-inline-icon" src="assets/icons/${iconName}.svg" alt="${alt || ''}">`;
+    return `<img class="tm-inline-icon" src="assets/icons/${iconName}.svg?v=${CLIENT_WEB_VERSION}" alt="${alt || ''}">`;
+}
+
+function tmCardArtUrl(cardId) {
+    const safeId = String(cardId || '').replace(/[^a-z0-9_]/gi, '');
+    return safeId ? `assets/cards/${safeId}.jpg?v=${CLIENT_WEB_VERSION}` : '';
+}
+
+function tmCardCategoryClass(card) {
+    const ck = String((card && (card.kind || card.card_kind)) || 'event').toLowerCase();
+    const tag = String((card && (card.tag || card.card_tag)) || '').toUpperCase();
+    if (ck === 'engine') return 'tm-cat-engine';
+    if (ck === 'ocean') return 'tm-cat-ocean';
+    if (ck === 'forest') return 'tm-cat-forest';
+    if (ck === 'city') return 'tm-cat-city';
+    if (ck === 'special') return 'tm-cat-special';
+    if (ck === 'save' || ck === 'redraw') return 'tm-cat-action';
+    if (tag === 'WIRTSCHAFT') return 'tm-cat-economy';
+    if (tag === 'WERTUNG') return 'tm-cat-scoring';
+    if (tag === 'TERRAFORM') return 'tm-cat-temp';
+    return 'tm-cat-economy';
 }
 
 function tmCardKindIconName(card) {
@@ -5688,12 +5736,14 @@ function tmRenderEffectChipsHtml(card) {
     const eg = String(card.endgame_bonus || '');
 
     if (oc > 0) chips.push(`<span class="tm-eff-chip tm-eff-ocean">+${oc} ${tmIconHtml('mars_ocean', 'Ozean')}</span>`);
-    if (tp > 0) chips.push(`<span class="tm-eff-chip tm-eff-temp">+${tp * 2}°C ${tmIconHtml('mars_temp', 'Temp')}</span>`);
-    if (ox > 0) chips.push(`<span class="tm-eff-chip tm-eff-oxy">+${ox}% ${tmIconHtml('mars_oxygen', 'O2')}</span>`);
-    const tw = oc + tp + ox;
-    if (tw > 0) chips.push(`<span class="tm-eff-chip tm-eff-tr">+${tw} ${tmIconHtml('mars_tr', 'TW')}</span>`);
-    if (ck === 'forest') chips.push(`<span class="tm-eff-chip tm-eff-forest">+1 ${tmIconHtml('mars_forest', 'Wald')}</span>`);
-    else if (ck === 'city') chips.push(`<span class="tm-eff-chip tm-eff-city">+1 ${tmIconHtml('mars_city', 'Stadt')}</span>`);
+    if (tp > 0) chips.push(`<span class="tm-eff-chip tm-eff-temp">+${tp}°C ${tmIconHtml('mars_temp', 'Temp')}</span>`);
+    if (ck === 'forest') {
+        chips.push(`<span class="tm-eff-chip tm-eff-forest">+1 ${tmIconHtml('mars_forest', 'Wald')}</span>`);
+        if (ox > 1) chips.push(`<span class="tm-eff-chip tm-eff-oxy">+${ox - 1}% ${tmIconHtml('mars_oxygen', 'O2')}</span>`);
+    } else {
+        if (ox > 0) chips.push(`<span class="tm-eff-chip tm-eff-oxy">+${ox}% ${tmIconHtml('mars_oxygen', 'O2')}</span>`);
+        if (ck === 'city') chips.push(`<span class="tm-eff-chip tm-eff-city">+1 ${tmIconHtml('mars_city', 'Stadt')}</span>`);
+    }
     if (inc > 0) chips.push(`<span class="tm-eff-chip tm-eff-income">+${inc} ${tmIconHtml('mars_income', 'Einkommen')}</span>`);
     if (vp > 0) chips.push(`<span class="tm-eff-chip tm-eff-vp">+${vp} ${tmIconHtml('star', 'Pkt')}</span>`);
     if (gvp > 0) chips.push(`<span class="tm-eff-chip tm-eff-vp">+${gvp} ${tmIconHtml('star', 'Pkt')}/Gen</span>`);
@@ -5709,8 +5759,8 @@ function tmRenderEffectChipsHtml(card) {
     else if (eg === 'per_forest_1') chips.push(`<span class="tm-eff-chip tm-eff-vp">Ende +1 ${tmIconHtml('star', 'Pkt')}/${tmIconHtml('mars_forest', 'Wald')}</span>`);
     else if (eg === 'per_3_income_1') chips.push(`<span class="tm-eff-chip tm-eff-vp">Ende +1 ${tmIconHtml('star', 'Pkt')}/3${tmIconHtml('mars_income', 'Eink')}</span>`);
 
-    if (card.id === 'save') chips.push(`<span class="tm-eff-chip tm-eff-mc">+3 ${tmIconHtml('mars_credits', 'MC')} Hand behalten</span>`);
-    else if (card.id === 'redraw') chips.push(`<span class="tm-eff-chip tm-eff-mc">+1 ${tmIconHtml('mars_credits', 'MC')} 4 neue Karten</span>`);
+    if (card.id === 'save') chips.push(`<span class="tm-eff-chip tm-eff-mc">+3 ${tmIconHtml('mars_credits', 'MC')}</span>`);
+    else if (card.id === 'redraw') chips.push(`<span class="tm-eff-chip tm-eff-mc">+1 ${tmIconHtml('mars_credits', 'MC')}</span>`);
 
     return chips.length > 0 ? `<div class="tm-effect-chips">${chips.join('')}</div>` : '';
 }
@@ -5772,23 +5822,28 @@ function tmRenderCatalogModal() {
     listEl.innerHTML = '';
     visible.forEach((card) => {
         const div = document.createElement('div');
-        div.className = 'tm-catalog-card';
+        div.className = `tm-catalog-card tm-play-card ${tmCardCategoryClass(card)}`;
         const iconName = tmCardKindIconName(card);
+        const isStd = (card.id === 'save' || card.id === 'redraw');
         let costVal = `${Number(card.cost || 0)}`;
         if (card.id === 'save') costVal = '+3';
         else if (card.id === 'redraw') costVal = '+1';
+        const artUrl = tmCardArtUrl(card.id);
         const chipsHtml = tmRenderEffectChipsHtml(card);
-        const hintTxt = tmShortCardHint(card);
+        const descTxt = String(card.desc || '');
         div.innerHTML = `
-            <div class="tm-card-top">
-                <div class="tm-card-badges">
-                    <span class="tm-card-kind-ico">${tmIconHtml(iconName, '')}</span>
-                    <span class="tm-card-title">${card.name || ''}</span>
-                </div>
-                <span class="tm-card-cost">${costVal}${tmIconHtml('mars_credits', 'MC')}</span>
+            <div class="tm-card-head">
+                <span class="tm-card-cost${isStd ? ' tm-cost-gain' : ''}">${costVal}${tmIconHtml('mars_credits', 'MC')}</span>
+                <span class="tm-card-title">${card.name || ''}</span>
+                <span class="tm-card-kind-ico">${tmIconHtml(iconName, '')}</span>
             </div>
-            ${chipsHtml || (card.effects ? `<div class="tm-catalog-effects">${tmIconizeGainText(card.effects)}</div>` : '')}
-            ${hintTxt ? `<div class="tm-card-desc">${hintTxt}</div>` : ''}
+            <div class="tm-card-art-wrap">
+                ${artUrl ? `<img class="tm-card-art" src="${artUrl}" alt="" loading="lazy">` : ''}
+            </div>
+            <div class="tm-card-body">
+                ${chipsHtml || (card.effects ? `<div class="tm-catalog-effects">${tmIconizeGainText(card.effects)}</div>` : '')}
+                ${descTxt ? `<div class="tm-card-desc">${descTxt}</div>` : ''}
+            </div>
         `;
         listEl.appendChild(div);
     });
@@ -5853,7 +5908,7 @@ function tmDescribeHexBonuses(h) {
     if (adjOc > 0) parts.push(`+${adjOc * 2} MC Ozean-Gold`);
     if (h.bonus_type === 'mc' && Number(h.bonus_val || 0) > 0) parts.push(`+${h.bonus_val} MC Mineralien`);
     else if (h.bonus_type === 'income' && Number(h.bonus_val || 0) > 0) parts.push(`+${h.bonus_val} Einkommen`);
-    else if (h.bonus_type === 'temp' && Number(h.bonus_val || 0) > 0) parts.push(`+${Number(h.bonus_val || 1) * 2} °C Temp (+${h.bonus_val} TW)`);
+    else if (h.bonus_type === 'temp' && Number(h.bonus_val || 0) > 0) parts.push(`+${Number(h.bonus_val || 1)} °C Temp (+${h.bonus_val} TW)`);
     else if (h.bonus_type === 'vp' && Number(h.bonus_val || 0) > 0) parts.push(`+${h.bonus_val} Pkt`);
     return parts.join(', ');
 }
@@ -6015,33 +6070,58 @@ function tmRenderHexSvg() {
         }
 
         if (h.type === 'empty' && (adjOc > 0 || h.bonus_type)) {
-            const sub = document.createElementNS(ns, 'text');
-            sub.setAttribute('x', px.toFixed(1));
-            sub.setAttribute('y', (py + 3.5).toFixed(1));
-            sub.setAttribute('text-anchor', 'middle');
-            sub.setAttribute('font-size', '8.5');
-            sub.setAttribute('font-family', 'sans-serif');
-            sub.setAttribute('font-weight', 'bold');
-            sub.setAttribute('pointer-events', 'none');
-            let bTag = '';
-            let bColor = '#ffd866';
             const totalMc = (h.bonus_type === 'mc' ? Number(h.bonus_val || 0) : 0) + adjOc * 2;
+            const chips = [];
             if (totalMc > 0) {
-                bTag = `+${totalMc}`;
-                bColor = adjOc > 0 ? '#5ce1ff' : '#ffd866';
-            } else if (h.bonus_type === 'income') {
-                bTag = '+E';
-                bColor = '#ffab40';
-            } else if (h.bonus_type === 'temp') {
-                bTag = '+2°';
-                bColor = '#ff8a65';
-            } else if (h.bonus_type === 'vp') {
-                bTag = '+P';
-                bColor = '#e1bee7';
+                chips.push({ text: `+${totalMc}`, icon: 'mars_credits.svg', color: adjOc > 0 ? '#5ce1ff' : '#ffd866' });
             }
-            sub.setAttribute('fill', bColor);
-            sub.textContent = bTag;
-            svg.appendChild(sub);
+            if (h.bonus_type === 'income') {
+                chips.push({ text: '+1', icon: 'mars_income.svg', color: '#ffab40' });
+            } else if (h.bonus_type === 'temp') {
+                chips.push({ text: '+1°', icon: 'mars_temp.svg', color: '#ff8a65' });
+            } else if (h.bonus_type === 'vp') {
+                chips.push({ text: '+1', icon: 'star.svg', color: '#e1bee7' });
+            }
+
+            const drawSvgChip = (chip, cy, iconSz, fontSz) => {
+                const approxCharW = fontSz * 0.56;
+                const textW = chip.text.length * approxCharW;
+                const gap = 1.5;
+                const totalW = textW + gap + iconSz;
+                const startX = px - totalW * 0.5;
+
+                const sub = document.createElementNS(ns, 'text');
+                sub.setAttribute('x', (startX + textW).toFixed(1));
+                sub.setAttribute('y', (cy + fontSz * 0.34).toFixed(1));
+                sub.setAttribute('text-anchor', 'end');
+                sub.setAttribute('font-size', String(fontSz));
+                sub.setAttribute('font-family', 'sans-serif');
+                sub.setAttribute('font-weight', 'bold');
+                sub.setAttribute('pointer-events', 'none');
+                sub.setAttribute('fill', '#ffffff');
+                sub.setAttribute('stroke', '#05060a');
+                sub.setAttribute('stroke-width', '2');
+                sub.setAttribute('paint-order', 'stroke');
+                sub.textContent = chip.text;
+                svg.appendChild(sub);
+
+                const ico = document.createElementNS(ns, 'image');
+                ico.setAttribute('href', `assets/icons/${chip.icon}?v=${CLIENT_WEB_VERSION}`);
+                ico.setAttribute('x', (startX + textW + gap).toFixed(1));
+                ico.setAttribute('y', (cy - iconSz * 0.5).toFixed(1));
+                ico.setAttribute('width', String(iconSz));
+                ico.setAttribute('height', String(iconSz));
+                ico.setAttribute('pointer-events', 'none');
+                ico.style.imageRendering = 'pixelated';
+                svg.appendChild(ico);
+            };
+
+            if (chips.length === 1) {
+                drawSvgChip(chips[0], py, 10, 8.5);
+            } else if (chips.length >= 2) {
+                drawSvgChip(chips[0], py - 5.2, 8, 7);
+                drawSvgChip(chips[1], py + 5.2, 8, 7);
+            }
         }
     }
 }
@@ -6119,31 +6199,43 @@ function tmRenderPlanningUI() {
             if (Number(card.temp_delta || 0) > 0 && tmState.tempFull) fullHints.push(`${tmIconHtml('mars_temp', 'Temp')} voll: 0 ${tmIconHtml('mars_tr', 'TW')}`);
             if (Number(card.oxy_delta || 0) > 0 && tmState.oxyFull) fullHints.push(`${tmIconHtml('mars_oxygen', 'O2')} voll: 0 ${tmIconHtml('mars_tr', 'TW')}`);
             if (Number(card.ocean_delta || 0) > 0 && tmState.oceansFull) fullHints.push(`${tmIconHtml('mars_ocean', 'Ozean')} voll: 0 ${tmIconHtml('mars_tr', 'TW')}`);
-            const hintLine = noHexLeft
+            const warnLine = noHexLeft
                 ? 'Kein passendes Feld mehr frei'
-                : (fullHints.length > 0 ? fullHints.join(', ') : tmShortCardHint(card));
+                : (fullHints.length > 0 ? fullHints.join(', ') : '');
+            const descLine = String(card.desc || '');
 
+            const artUrl = tmCardArtUrl(card.id);
             let orderBadge = '';
-            if (isQueued) orderBadge = `<span class="tm-card-order">#${qIdx + 1}</span>`;
-            else if (isPending) orderBadge = '<span class="tm-card-order">FELD?</span>';
+            if (isQueued) orderBadge = `<span class="tm-card-order tm-art-badge-tl">#${qIdx + 1}</span>`;
+            else if (isPending) orderBadge = '<span class="tm-card-order tm-art-badge-tl">FELD?</span>';
+            const newBadge = card.is_new ? '<span class="tm-card-new tm-art-badge-tr">NEU</span>' : '';
+            let bottomBadge = '';
+            if (!affordable && !noHexLeft) {
+                bottomBadge = `<div class="tm-art-badge-bottom"><span class="tm-art-pill tm-art-pill--need">Noch ${missingMc} ${tmIconHtml('mars_credits', 'MC')}</span></div>`;
+            } else if (warnLine) {
+                bottomBadge = `<div class="tm-art-badge-bottom"><span class="tm-art-pill tm-art-pill--warn">${warnLine}</span></div>`;
+            }
 
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'tm-card-btn' + (isQueued ? ' selected' : '') + (isPending ? ' pending-hex' : '');
+            btn.className = `tm-card-btn tm-play-card ${tmCardCategoryClass(card)}` + (isQueued ? ' selected' : '') + (isPending ? ' pending-hex' : '');
             btn.disabled = !affordable;
             btn.innerHTML = `
-                <div class="tm-card-top">
-                    <div class="tm-card-badges">
-                        ${orderBadge}
-                        <span class="tm-card-kind-ico">${tmIconHtml(iconName, '')}</span>
-                        ${card.is_new ? '<span class="tm-card-new">NEU</span>' : ''}
-                        <span class="tm-card-title">${card.name || ''}</span>
-                    </div>
+                <div class="tm-card-head">
                     <span class="tm-card-cost">${cost}${tmIconHtml('mars_credits', 'MC')}</span>
+                    <span class="tm-card-title">${card.name || ''}</span>
+                    <span class="tm-card-kind-ico">${tmIconHtml(iconName, '')}</span>
                 </div>
-                ${chipsHtml}
-                ${hintLine ? `<div class="tm-card-desc">${hintLine}</div>` : ''}
-                ${(!affordable && !noHexLeft) ? `<div class="tm-card-need">Noch ${missingMc} ${tmIconHtml('mars_credits', 'MC')} benötigt (bleibt auf Hand)</div>` : ''}
+                <div class="tm-card-art-wrap">
+                    ${artUrl ? `<img class="tm-card-art" src="${artUrl}" alt="">` : ''}
+                    ${orderBadge}
+                    ${newBadge}
+                    ${bottomBadge}
+                </div>
+                <div class="tm-card-body">
+                    ${chipsHtml}
+                    ${descLine ? `<div class="tm-card-desc">${descLine}</div>` : ''}
+                </div>
             `;
             btn.addEventListener('click', () => {
                 if (tmState.locked || btn.disabled) return;
@@ -6181,13 +6273,19 @@ function tmRenderPlanningUI() {
             btn.type = 'button';
             btn.className = 'tm-card-btn tm-action-btn' + (isSel ? ' selected' : '');
             const mcGain = (act.id === 'redraw') ? '+1' : '+3';
-            const actChips = tmRenderEffectChipsHtml(act);
+            const actArt = tmCardArtUrl(act.id);
+            const actDesc = (act.id === 'redraw') ? '4 neue Karten' : 'Hand behalten';
             btn.innerHTML = `
-                <div class="tm-card-top">
-                    <span class="tm-card-title">${act.name || ''}</span>
-                    <span class="tm-card-cost">${mcGain}${tmIconHtml('mars_credits', 'MC')}</span>
+                <div class="tm-action-inner">
+                    ${actArt ? `<img class="tm-action-thumb" src="${actArt}" alt="">` : ''}
+                    <div class="tm-action-meta">
+                        <div class="tm-action-top">
+                            <span class="tm-card-title">${act.id === 'redraw' ? 'Neu ziehen' : 'Sparen'}</span>
+                            <span class="tm-card-cost tm-cost-gain">${mcGain}${tmIconHtml('mars_credits', 'MC')}</span>
+                        </div>
+                        <div class="tm-card-desc">${actDesc}</div>
+                    </div>
                 </div>
-                ${actChips || `<div class="tm-card-desc">${act.desc || ''}</div>`}
             `;
             btn.addEventListener('click', () => {
                 if (tmState.locked) return;
@@ -6285,9 +6383,13 @@ function setupTerraformingMarsScreen(msg) {
     }
     if (mcEl) mcEl.textContent = String(Number(msg.mc || 0));
     if (incEl) incEl.textContent = `+${Number(msg.income || 0)}`;
-    if (twEl) twEl.textContent = String(Number(msg.tw || 1));
-    if (vpEl) vpEl.textContent = String(Number(msg.vp || 1));
-    if (tempEl) tempEl.textContent = `${msg.temp_c !== undefined ? Number(msg.temp_c) : -8} °C`;
+    if (twEl) twEl.textContent = String(msg.tw !== undefined ? Number(msg.tw) : 0);
+    if (vpEl) vpEl.textContent = String(msg.vp !== undefined ? Number(msg.vp) : 0);
+    if (tempEl) {
+        const tCur = msg.temp_c !== undefined ? Number(msg.temp_c) : -8;
+        const tGoal = msg.temp_target_c !== undefined ? Number(msg.temp_target_c) : 0;
+        tempEl.textContent = `${tCur} / ${tGoal} °C`;
+    }
     if (oxyEl) oxyEl.textContent = `${Number(msg.oxy_pct || 0)} / ${Number(msg.oxy_target || 8)} %`;
     if (oceanEl) oceanEl.textContent = `${Number(msg.oceans || 0)} / ${Number(msg.oceans_target || 5)}`;
 
@@ -6328,7 +6430,7 @@ function setupTerraformingMarsScreen(msg) {
             if (waitMsg) waitMsg.textContent = 'Schau auf den TV: Alle Züge werden in Zugreihenfolge animiert!';
         } else if (msg.phase === 'result') {
             if (waitTitle) waitTitle.textContent = `Generation ${msg.generation || 1} ausgewertet`;
-            if (waitMsg) waitMsg.textContent = msg.last_summary || 'Alle Konzerne im Überblick:';
+            if (waitMsg) waitMsg.textContent = 'Alle Konzerne im Überblick:';
             if (deltasEl) {
                 const gd = msg.gen_deltas || {};
                 const dParts = [];
@@ -6362,6 +6464,9 @@ function setupTerraformingMarsScreen(msg) {
                         const isLoss = (lp.status === 'Konflikt verloren' || lp.status === 'Feld belegt' || lp.status === 'Ozeane voll');
                         const gainsPrefix = isLoss ? `${lp.status}: ` : '';
                         const chipsHtml = !isLoss ? tmRenderEffectChipsHtml(cDef) : '';
+                        const effectHtml = (!isLoss && chipsHtml)
+                            ? chipsHtml
+                            : (gainsArr.length > 0 ? `<div class="tm-recap-gains ${isLoss ? 'loss' : ''}">${gainsPrefix}${gainsArr.map(tmIconizeGainText).join(', ')}</div>` : '');
                         const innerHtml = `
                             <div class="tm-card-top">
                                 <div class="tm-card-badges">
@@ -6370,8 +6475,7 @@ function setupTerraformingMarsScreen(msg) {
                                 </div>
                                 ${cCost > 0 ? `<span class="tm-card-cost">${cCost}${tmIconHtml('mars_credits', 'MC')}</span>` : ''}
                             </div>
-                            ${chipsHtml}
-                            ${gainsArr.length > 0 ? `<div class="tm-recap-gains ${isLoss ? 'loss' : ''}">${gainsPrefix}${gainsArr.map(tmIconizeGainText).join(', ')}</div>` : ''}
+                            ${effectHtml}
                         `;
                         playsHtml += subIdx > 0 ? `<div class="tm-recap-subplay">${innerHtml}</div>` : innerHtml;
                     });
@@ -6455,9 +6559,45 @@ function resetRhythmusEchoClientState() {
     reState.locked = false;
     reState.roundKey = '';
     const padBtn = document.getElementById('re-pad-btn');
+    const padTitle = document.getElementById('re-pad-title');
     const resetBtn = document.getElementById('btn-re-reset');
-    if (padBtn) padBtn.disabled = false;
-    if (resetBtn) resetBtn.disabled = false;
+    const submitBtn = document.getElementById('btn-re-submit');
+    const rerecordBtn = document.getElementById('btn-re-rerecord');
+    if (padBtn) {
+        padBtn.disabled = false;
+        padBtn.classList.remove('ready');
+    }
+    if (padTitle) padTitle.textContent = 'TIPPEN!';
+    if (resetBtn) resetBtn.disabled = true;
+    if (submitBtn) {
+        submitBtn.disabled = true;
+    }
+    if (rerecordBtn) {
+        rerecordBtn.disabled = false;
+        rerecordBtn.style.display = 'none';
+    }
+}
+
+function reUpdateTapUi() {
+    reUpdateDots();
+    const padBtn = document.getElementById('re-pad-btn');
+    const padTitle = document.getElementById('re-pad-title');
+    const resetBtn = document.getElementById('btn-re-reset');
+    const submitBtn = document.getElementById('btn-re-submit');
+    const isComplete = reState.taps.length >= reState.expectedBeats;
+    if (padBtn) {
+        padBtn.classList.toggle('ready', isComplete);
+        padBtn.disabled = reState.locked || isComplete;
+    }
+    if (padTitle) {
+        padTitle.textContent = isComplete ? 'AUFGENOMMEN!' : 'TIPPEN!';
+    }
+    if (submitBtn) {
+        submitBtn.disabled = reState.locked || !isComplete;
+    }
+    if (resetBtn) {
+        resetBtn.disabled = reState.locked || reState.taps.length === 0;
+    }
 }
 
 function rePlayLocalDrum() {
@@ -6523,6 +6663,7 @@ function setupRhythmusEchoScreen(msg) {
     }
 
     const phase = msg.phase || 'listen';
+    const rerecordBtn = document.getElementById('btn-re-rerecord');
     if (phase === 'tap' && !msg.has_submitted) {
         if (reState.phase !== 'tap' || reState.roundKey !== newKey || reState.locked) {
             reState.taps = [];
@@ -6531,9 +6672,11 @@ function setupRhythmusEchoScreen(msg) {
         reState.phase = 'tap';
         reState.expectedBeats = expectedBeats;
         reState.roundKey = newKey;
-        if (padBtn) padBtn.disabled = reState.locked;
-        if (resetBtn) resetBtn.disabled = reState.locked;
-        reUpdateDots();
+        reUpdateTapUi();
+        if (rerecordBtn) {
+            rerecordBtn.disabled = false;
+            rerecordBtn.style.display = 'none';
+        }
         if (tapView) tapView.style.display = 'flex';
         if (waitView) waitView.style.display = 'none';
     } else {
@@ -6546,6 +6689,7 @@ function setupRhythmusEchoScreen(msg) {
         if (phase === 'listen') {
             if (waitTitle) waitTitle.textContent = msg.is_blind ? 'Ohren auf! Blind-Modus' : 'Zuhören!';
             if (waitMsg) waitMsg.textContent = `Gleich ${expectedBeats} Schläge auf dem Pad nachtippen.`;
+            if (rerecordBtn) rerecordBtn.style.display = 'none';
         } else if (phase === 'reveal') {
             if (waitTitle) waitTitle.textContent = msg.won_round ? 'Rundensieg (+1 Punkt)!' : 'Runde ausgewertet';
             if (msg.own_submitted && Number(msg.team_total_players || 1) > 1) {
@@ -6555,9 +6699,14 @@ function setupRhythmusEchoScreen(msg) {
             } else {
                 waitMsg.textContent = 'Keine Eingabe eingereicht.';
             }
+            if (rerecordBtn) rerecordBtn.style.display = 'none';
         } else {
-            if (waitTitle) waitTitle.textContent = 'Eingeloggt!';
-            if (waitMsg) waitMsg.textContent = 'Deine Eingabe ist gespeichert! Warte auf die anderen Spieler...';
+            if (waitTitle) waitTitle.textContent = 'Eingereicht!';
+            if (waitMsg) waitMsg.textContent = 'Dein Rhythmus ist gespeichert. Warte auf die anderen Spielenden...';
+            if (rerecordBtn) {
+                rerecordBtn.disabled = false;
+                rerecordBtn.style.display = 'flex';
+            }
         }
     }
 
@@ -6567,6 +6716,8 @@ function setupRhythmusEchoScreen(msg) {
 function setupRhythmusEchoControls() {
     const padBtn = document.getElementById('re-pad-btn');
     const resetBtn = document.getElementById('btn-re-reset');
+    const submitBtn = document.getElementById('btn-re-submit');
+    const rerecordBtn = document.getElementById('btn-re-rerecord');
     if (padBtn) {
         padBtn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
@@ -6575,25 +6726,35 @@ function setupRhythmusEchoControls() {
             reState.taps.push(performance.now());
             padBtn.classList.add('hit');
             setTimeout(() => padBtn.classList.remove('hit'), 110);
-            reUpdateDots();
-
-            if (reState.taps.length >= reState.expectedBeats) {
-                const intervalsMs = [];
-                for (let i = 1; i < reState.taps.length; i++) {
-                    intervalsMs.push(Math.round(reState.taps[i] - reState.taps[i - 1]));
-                }
-                reState.locked = true;
-                padBtn.disabled = true;
-                if (resetBtn) resetBtn.disabled = true;
-                sendMessage({ type: 'rhythmus_submit', intervals_ms: intervalsMs });
+            reUpdateTapUi();
+        });
+    }
+    if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+            if (reState.locked || reState.taps.length < reState.expectedBeats) return;
+            const intervalsMs = [];
+            for (let i = 1; i < reState.taps.length; i++) {
+                intervalsMs.push(Math.round(reState.taps[i] - reState.taps[i - 1]));
             }
+            reState.locked = true;
+            reUpdateTapUi();
+            sendMessage({ type: 'rhythmus_submit', intervals_ms: intervalsMs });
         });
     }
     if (resetBtn) {
         resetBtn.addEventListener('click', () => {
             if (reState.locked || resetBtn.disabled) return;
             reState.taps = [];
-            reUpdateDots();
+            reUpdateTapUi();
+        });
+    }
+    if (rerecordBtn) {
+        rerecordBtn.addEventListener('click', () => {
+            if (rerecordBtn.disabled) return;
+            rerecordBtn.disabled = true;
+            reState.taps = [];
+            reState.locked = false;
+            sendMessage({ type: 'rhythmus_rerecord' });
         });
     }
 }

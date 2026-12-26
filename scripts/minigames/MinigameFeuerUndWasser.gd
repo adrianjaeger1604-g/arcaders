@@ -652,8 +652,8 @@ func _load_character_anim_textures():
 	_char_anim_textures.clear()
 	_char_outline_textures.clear()
 	var keys: Array[String] = [
-		"aaron", "anna", "cedric", "finnja", "jan", "janek", "leonie",
-		"lia", "luca", "marius", "mikka", "miles", "paul", "simon"
+		"aaron", "anna", "cedric", "fenna", "finnja", "halank", "ida", "jan", "janek", "joshua", "leonie",
+		"lia", "luca", "marius", "mikka", "miles", "paul", "philippe", "simon", "timo", "yannick"
 	]
 	for k in keys:
 		var base: String = "res://assets/characters/" + k
@@ -1012,6 +1012,7 @@ func _update_scoreboard_ui():
 			cleared = team_sims[i].levels_completed
 
 		var badge: PanelContainer = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)

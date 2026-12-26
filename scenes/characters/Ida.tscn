@@ -1,0 +1,76 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="PackedScene" uid="uid://c66jepc2qsnnk" path="res://scenes/CharacterTemplate.tscn" id="1_xxx"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/idle/spr_ida_idle_1.png" id="2_yyy"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/idle/spr_ida_idle_2.png" id="3_yyy"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/run/spr_ida_run_1.png" id="4_yyy"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/run/spr_ida_run_2.png" id="5_yyy"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/run/spr_ida_run_3.png" id="6_yyy"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/jump/spr_ida_jump.png" id="7_yyy"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/drink/spr_ida_drink_1.png" id="8_yyy"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/drink/spr_ida_drink_2.png" id="9_yyy"]
+[ext_resource type="Texture2D" path="res://assets/characters/ida/surprised/spr_ida_surprised.png" id="10_surpr"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ida"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_yyy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_yyy")
+}],
+"loop": true,
+"name": &"drink",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_yyy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_yyy")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_yyy")
+}],
+"loop": true,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_yyy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_yyy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_yyy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_yyy")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_surpr")
+}],
+"loop": true,
+"name": &"surprised",
+"speed": 5.0
+}]
+
+[node name="Ida" instance=ExtResource("1_xxx")]
+character_name = "Ida"
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+sprite_frames = SubResource("SpriteFrames_ida")

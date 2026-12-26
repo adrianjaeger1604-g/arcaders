@@ -9,9 +9,13 @@ var character_scenes = [
 	preload("res://scenes/characters/Aaron.tscn"),
 	preload("res://scenes/characters/Anna.tscn"),
 	preload("res://scenes/characters/Cedric.tscn"),
+	preload("res://scenes/characters/Fenna.tscn"),
 	preload("res://scenes/characters/Finnja.tscn"),
+	preload("res://scenes/characters/Halank.tscn"),
+	preload("res://scenes/characters/Ida.tscn"),
 	preload("res://scenes/characters/Jan.tscn"),
 	preload("res://scenes/characters/Janek.tscn"),
+	preload("res://scenes/characters/Joshua.tscn"),
 	preload("res://scenes/characters/Leonie.tscn"),
 	preload("res://scenes/characters/Lia.tscn"),
 	preload("res://scenes/characters/Luca.tscn"),
@@ -19,7 +23,10 @@ var character_scenes = [
 	preload("res://scenes/characters/Mikka.tscn"),
 	preload("res://scenes/characters/Miles.tscn"),
 	preload("res://scenes/characters/Paul.tscn"),
-	preload("res://scenes/characters/Simon.tscn")
+	preload("res://scenes/characters/Philippe.tscn"),
+	preload("res://scenes/characters/Simon.tscn"),
+	preload("res://scenes/characters/Timo.tscn"),
+	preload("res://scenes/characters/Yannick.tscn")
 ]
 var active_characters = []
 var spawn_timer: Timer

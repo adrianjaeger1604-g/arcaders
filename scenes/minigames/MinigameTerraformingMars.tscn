@@ -105,13 +105,13 @@ size_flags_horizontal = 3
 theme_type_variation = &"H3"
 theme_override_constants/line_spacing = 8
 text = "1. Mehrere Projektkarten und feste 4er-Hand:
-Ihr startet mit 6 MC und 4 geheimen Handkarten. In jeder Generation dürft ihr so viele bezahlbare Projektkarten gleichzeitig spielen, wie euer Budget reicht! Ungespielte Karten behaltet ihr und eure Hand wird danach wieder auf 4 Karten aufgefüllt. Alternativ könnt ihr Sparen (+3 MC) oder eine komplett neue Hand ziehen (+1 MC).
+Ihr startet mit 6 MC, 3 Geldproduktion und 4 geheimen Handkarten. In jeder Generation dürft ihr so viele bezahlbare Projektkarten gleichzeitig spielen, wie euer Budget reicht! Ungespielte Karten behaltet ihr und eure Hand wird danach wieder auf 4 Karten aufgefüllt. Alternativ könnt ihr Sparen (+3 MC) oder eine komplett neue Hand ziehen (+1 MC).
 
 2. Zugreihenfolge und Boni:
-In jeder Generation gibt es eine feste Zugreihenfolge (#1 bis #N), und der Startspieler (#1) wechselt jede Generation im Uhrzeigersinn. Bei der Auswertung führt zuerst Team #1 alle seine geplanten Karten nacheinander aus, danach Team #2 und so weiter, jeweils direkt animiert auf dem Mars! Ist ein Zielfeld schon belegt, behält das spätere Team MC und Karte. Neben gebauten Ozeanen gibt es +2 MC Ozean-Gold, dazu Mineralien (+2 MC), Einkommen (+1), Hitze (+2 °C) oder Bonuspunkte (+1 Pkt).
+In jeder Generation gibt es eine feste Zugreihenfolge (#1 bis #N), und der Startspieler (#1) wechselt jede Generation im Uhrzeigersinn. Bei der Auswertung führt zuerst Team #1 alle seine geplanten Karten nacheinander aus, danach Team #2 und so weiter, jeweils direkt animiert auf dem Mars! Ist ein Zielfeld schon belegt, behält das spätere Team MC und Karte. Neben gebauten Ozeanen gibt es +2 MC Ozean-Gold, dazu Mineralien (+2 MC), Einkommen (+1), Hitze (+1 °C) oder Bonuspunkte (+1 Pkt).
 
 3. Volle Parameter geben keinen TW:
-Temperatur (+2 °C pro Stufe), Sauerstoff (+1 %) und Ozeane liefern jeweils +1 TW. Ist eine Leiste bereits voll, gibt eine weitere Erhöhung keinen TW und damit auch keinen Punkt mehr! Langzeit-Engines und Spezialkarten bringen dafür bis zum Ende starke Zusatzpunkte.
+Temperatur (+1 °C pro Stufe), Sauerstoff (+1 %) und Ozeane liefern jeweils +1 TW. Jede Generation erhaltet ihr eure Geldproduktion plus euren TW als MC. Ist eine Leiste bereits voll, gibt eine weitere Erhöhung keinen TW und damit auch keinen Punkt mehr! Langzeit-Engines und Spezialkarten bringen dafür bis zum Ende starke Zusatzpunkte.
 
 4. Meilensteine sichern:
 Wer in der Zugreihenfolge zuerst 3 Wälder (Gärtner), 2 Städte (Bürgermeister) oder das TW-Ziel (Terraformer) erreicht, holt jeweils +3 Zusatzpunkte!
@@ -167,7 +167,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
 theme_override_font_sizes/font_size = 18
-text = "Startbudget: 6 MC | Feste 4er-Hand | Beliebig viele bezahlbare Karten pro Runde spielbar"
+text = "Startbudget: 6 MC | 4er-Hand | Jeder Schritt bei Temp, O2 (auch durch Wald) oder Ozean gibt automatisch +1 TW"
 horizontal_alignment = 1
 
 [node name="FilterBar" type="HBoxContainer" parent="CardCatalogContainer/Panel/Margin/VBox"]
@@ -221,7 +221,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 14
 
 [node name="LeftPanel" type="PanelContainer" parent="GameplayContainer/MainVBox/ContentHBox"]
-custom_minimum_size = Vector2(320, 0)
+custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("7_panel_side")
 
@@ -234,7 +234,7 @@ theme_override_constants/margin_bottom = 14
 
 [node name="VBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 9
 
 [node name="GenerationLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
 layout_mode = 2
@@ -267,7 +267,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.62, 0.42, 1)
 theme_override_font_sizes/font_size = 18
-text = "Temperatur: -8 °C / +8 °C"
+text = "Temperatur: -8 °C / 0 °C"
 
 [node name="TempBar" type="ProgressBar" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/TempBox"]
 custom_minimum_size = Vector2(0, 18)
@@ -345,24 +345,30 @@ horizontal_alignment = 1
 
 [node name="MilestonesBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 10
-
-[node name="OceanBonusLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.92, 1, 1)
-theme_override_font_sizes/font_size = 15
-text = "Ozean-Nachbar: +2 MC"
-autowrap_mode = 3
+theme_override_constants/separation = 7
 
 [node name="HSep3" type="HSeparator" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
 layout_mode = 2
 
-[node name="LegendLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+[node name="LegendTitle" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 17
+text = "SYMBOLE"
+horizontal_alignment = 1
+
+[node name="LegendGrid" type="GridContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="IncomeFormulaLabel" type="Label" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.84, 0.96, 1)
-theme_override_font_sizes/font_size = 14
-text = "Wertung: TW + Wälder + Städte + Engines + Meilensteine"
+theme_override_font_sizes/font_size = 13
+text = "Pro Generation: Produktion + TW = MC"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="MarsStagePanel" type="PanelContainer" parent="GameplayContainer/MainVBox/ContentHBox"]
@@ -373,6 +379,7 @@ theme_override_styles/panel = ExtResource("7_panel_side")
 
 [node name="MarsBoardCanvas" type="Control" parent="GameplayContainer/MainVBox/ContentHBox/MarsStagePanel"]
 texture_filter = 1
+clip_contents = true
 layout_mode = 2
 mouse_filter = 2
 

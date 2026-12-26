@@ -358,6 +358,7 @@ func _update_deathmatch_score_bar():
 		var in_dm: bool = t_name in dm_names
 
 		var badge: PanelContainer = PanelContainer.new()
+		badge.custom_minimum_size = Vector2(0, 46)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.09, 0.14, 0.92)
