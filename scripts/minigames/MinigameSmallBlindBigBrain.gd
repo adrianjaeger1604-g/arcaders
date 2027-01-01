@@ -1053,6 +1053,10 @@ func _sync_player_phone(player_id: int):
 # UI AKTUALISIERUNG & TISCH-DARSTELLUNG
 # ==============================================================================
 
+const SEAT_CARD_SIZE: Vector2 = Vector2(256.0, 136.0)
+const SEAT_ACTION_WIDTH: float = 230.0
+const SEAT_ACTION_HEIGHT: float = 42.0
+
 func _build_seat_cards():
 	for child in seats_layer.get_children():
 		child.queue_free()
@@ -1064,11 +1068,12 @@ func _build_seat_cards():
 		var t_dict: Dictionary = st["team"]
 		var t_col: Color = t_dict.get("color", Color.WHITE)
 
-		var card = PanelContainer.new()
-		card.custom_minimum_size = Vector2(246, 0)
-		card.size = Vector2(246, 108)
+		var card: PanelContainer = PanelContainer.new()
+		card.custom_minimum_size = SEAT_CARD_SIZE
+		card.size = SEAT_CARD_SIZE
+		card.clip_contents = true
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var style = StyleBoxFlat.new()
+		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = Color(0.07, 0.09, 0.13, 0.94)
 		style.border_color = t_col
 		style.set_border_width_all(3)
@@ -1076,26 +1081,28 @@ func _build_seat_cards():
 		style.content_margin_left = 10.0
 		style.content_margin_right = 10.0
 		style.content_margin_top = 7.0
-		style.content_margin_bottom = 5.0
+		style.content_margin_bottom = 7.0
 		style.anti_aliasing = false
 		card.add_theme_stylebox_override("panel", style)
 
-		var vbox = VBoxContainer.new()
+		var vbox: VBoxContainer = VBoxContainer.new()
 		vbox.add_theme_constant_override("separation", 3)
+		vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 		# Zeile 1: Sitznummer + Teamname
-		var top_row = HBoxContainer.new()
+		var top_row: HBoxContainer = HBoxContainer.new()
 		top_row.add_theme_constant_override("separation", 6)
 		top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-		var seat_lbl = Label.new()
+		var seat_lbl: Label = Label.new()
 		seat_lbl.text = "#%d" % (i + 1)
 		seat_lbl.add_theme_font_size_override("font_size", 15)
 		seat_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95, 0.9))
 		top_row.add_child(seat_lbl)
 
-		var name_lbl = Label.new()
+		var name_lbl: Label = Label.new()
 		name_lbl.text = t_name
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_lbl.add_theme_font_size_override("font_size", 18)
@@ -1103,26 +1110,29 @@ func _build_seat_cards():
 		name_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.05, 0.96))
 		name_lbl.add_theme_constant_override("outline_size", 5)
 		name_lbl.clip_text = true
+		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		top_row.add_child(name_lbl)
 
 		vbox.add_child(top_row)
 
 		# Zeile 2: Charaktere + Chips + Einsatz
-		var mid_row = HBoxContainer.new()
+		var mid_row: HBoxContainer = HBoxContainer.new()
 		mid_row.add_theme_constant_override("separation", 8)
 		mid_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-		var chars_row = HBoxContainer.new()
+		var players_arr: Array = t_dict.get("players", [])
+		var icon_px: float = 36.0 if players_arr.size() <= 3 else 26.0
+		var chars_row: HBoxContainer = HBoxContainer.new()
 		chars_row.add_theme_constant_override("separation", 4)
 		chars_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for p in t_dict.get("players", []):
+		for p in players_arr:
 			var char_name: String = p.get("character", "Cedric")
 			var tex = NetworkManager.character_textures.get(char_name)
 			if tex == null:
 				tex = NetworkManager.character_textures.get("Cedi")
 			if tex != null:
-				var icon = TextureRect.new()
-				icon.custom_minimum_size = Vector2(36, 36)
+				var icon: TextureRect = TextureRect.new()
+				icon.custom_minimum_size = Vector2(icon_px, icon_px)
 				icon.texture = tex
 				icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1131,19 +1141,21 @@ func _build_seat_cards():
 				chars_row.add_child(icon)
 		mid_row.add_child(chars_row)
 
-		var info_col = VBoxContainer.new()
+		var info_col: VBoxContainer = VBoxContainer.new()
 		info_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info_col.add_theme_constant_override("separation", 2)
 		info_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-		var chips_lbl = Label.new()
+		var chips_lbl: Label = Label.new()
 		chips_lbl.text = "10 Chips"
+		chips_lbl.clip_text = true
 		chips_lbl.add_theme_font_size_override("font_size", 17)
 		chips_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.3))
 		info_col.add_child(chips_lbl)
 
-		var bet_lbl = Label.new()
+		var bet_lbl: Label = Label.new()
 		bet_lbl.text = "Einsatz: 0"
+		bet_lbl.clip_text = true
 		bet_lbl.add_theme_font_size_override("font_size", 14)
 		bet_lbl.add_theme_color_override("font_color", Color(0.72, 0.9, 1.0))
 		info_col.add_child(bet_lbl)
@@ -1151,16 +1163,22 @@ func _build_seat_cards():
 		mid_row.add_child(info_col)
 		vbox.add_child(mid_row)
 
-		# Zeile 3: Aktion / Status / Showdown-Schätzung
-		var action_lbl = Label.new()
+		# Zeile 3: Aktion / Status / Showdown-Schätzung (feste Höhe, immer sichtbar gegen Springen)
+		var action_lbl: Label = Label.new()
 		action_lbl.text = ""
-		action_lbl.visible = false
-		action_lbl.custom_minimum_size = Vector2(226, 0)
-		action_lbl.size = Vector2(226, 20)
+		action_lbl.visible = true
+		action_lbl.custom_minimum_size = Vector2(SEAT_ACTION_WIDTH, SEAT_ACTION_HEIGHT)
+		action_lbl.size = Vector2(SEAT_ACTION_WIDTH, SEAT_ACTION_HEIGHT)
 		action_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		action_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		action_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		action_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		action_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		action_lbl.add_theme_font_size_override("font_size", 15)
+		action_lbl.clip_text = false
+		action_lbl.max_lines_visible = 2
+		action_lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		action_lbl.add_theme_constant_override("line_spacing", 1)
+		action_lbl.add_theme_font_size_override("font_size", 14)
 		action_lbl.add_theme_color_override("font_color", Color.WHITE)
 		vbox.add_child(action_lbl)
 
@@ -1202,14 +1220,14 @@ func _layout_seats_and_redraw():
 
 		var card: PanelContainer = seat_nodes[t_name]["card"]
 		var act_lbl: Label = seat_nodes[t_name]["action_lbl"]
-		if act_lbl != null and act_lbl.size.x < 226.0:
-			act_lbl.size.x = 226.0
-		var c_size: Vector2 = card.get_combined_minimum_size()
-		c_size.x = maxf(c_size.x, 246.0)
+		if act_lbl != null:
+			act_lbl.custom_minimum_size = Vector2(SEAT_ACTION_WIDTH, SEAT_ACTION_HEIGHT)
+		var c_size: Vector2 = SEAT_CARD_SIZE
 
 		var top_left: Vector2 = pos_center - c_size * 0.5
 		top_left.x = clampf(top_left.x, 20.0, stage_size.x - c_size.x - 20.0)
 		top_left.y = clampf(top_left.y, 14.0, stage_size.y - c_size.y - 14.0)
+		card.custom_minimum_size = c_size
 		card.position = top_left
 		card.size = c_size
 		card.pivot_offset = c_size * 0.5
@@ -1411,33 +1429,32 @@ func _update_seat_cards_ui():
 				act_lbl.text = str(st["last_action"])
 				act_lbl.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0))
 
-		act_lbl.visible = not act_lbl.text.strip_edges().is_empty()
+		act_lbl.visible = true
 
-		# Rahmen & Transparenz hervorheben
+		# Rahmen & Transparenz hervorheben (konstante Rahmenbreite 3px, damit sich die Kartengröße nie ändert)
+		style.set_border_width_all(3)
+		style.shadow_size = 0
 		if st["eliminated"] or (is_deathmatch and not st["in_deathmatch"]):
 			card.modulate = Color(0.48, 0.48, 0.52, 0.55)
 			style.border_color = t_col
-			style.set_border_width_all(2)
 			style.bg_color = Color(0.06, 0.07, 0.1, 0.85)
 		elif st["folded"]:
 			card.modulate = Color(0.65, 0.65, 0.7, 0.72)
 			style.border_color = Color(0.35, 0.38, 0.45)
-			style.set_border_width_all(2)
 			style.bg_color = Color(0.06, 0.07, 0.1, 0.88)
 		elif is_turn:
 			card.modulate = Color(1, 1, 1, 1)
-			style.border_color = t_col
-			style.set_border_width_all(5)
+			style.border_color = t_col.lightened(0.28)
 			style.bg_color = Color(t_col.r * 0.24, t_col.g * 0.24, t_col.b * 0.24, 0.96)
+			style.shadow_color = Color(t_col.r, t_col.g, t_col.b, 0.45)
+			style.shadow_size = 8
 		elif is_winner:
 			card.modulate = Color(1, 1, 1, 1)
 			style.border_color = Color(0.35, 1.0, 0.5)
-			style.set_border_width_all(4)
 			style.bg_color = Color(0.07, 0.16, 0.1, 0.96)
 		else:
 			card.modulate = Color(1, 1, 1, 1)
 			style.border_color = t_col
-			style.set_border_width_all(3)
 			style.bg_color = Color(0.07, 0.09, 0.13, 0.94)
 
 func _update_bottom_bar_ui():
@@ -1548,11 +1565,11 @@ func _on_poker_table_draw():
 			var bet_pos: Vector2 = c + Vector2(cos(angle) * (rx * 0.44), sin(angle) * (ry * 0.56))
 			_draw_chip_token(table_canvas, bet_pos, 16.0, t_col, Color(0.08, 0.1, 0.15, 0.95), total_in_pot, font, 15)
 
-		# Verbleibender Chipstapel direkt an der Spielerseite des Tischrands
+		# Verbleibender Chipstapel direkt an der Spielerseite des Tischrands (neutrales Weiß statt Gelb)
 		var stack_chips: int = int(st.get("chips", 0))
 		if not st.get("eliminated", false) and stack_chips > 0:
 			var stack_pos: Vector2 = c + Vector2(cos(angle) * (rx * 0.84), sin(angle) * (ry * 0.83))
-			_draw_chip_token(table_canvas, stack_pos, 17.0, Color(0.95, 0.78, 0.22), Color(0.14, 0.11, 0.04, 0.95), stack_chips, font, 15)
+			_draw_chip_token(table_canvas, stack_pos, 17.0, Color(0.95, 0.96, 0.99, 1.0), Color(0.16, 0.19, 0.24, 0.96), stack_chips, font, 15)
 
 		# Small Blind & Big Blind Chip direkt auf dem Feld neben dem Spieler
 		var is_eligible_blind: bool = not st.get("eliminated", false) and (not is_deathmatch or st.get("in_deathmatch", false))

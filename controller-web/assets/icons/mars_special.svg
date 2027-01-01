@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- Crisp pixel-art hexagonal tile outline -->
+  <rect x="6" y="1" width="4" height="1" fill="#10121a"/>
+  <rect x="4" y="2" width="2" height="1" fill="#10121a"/>
+  <rect x="10" y="2" width="2" height="1" fill="#10121a"/>
+  <rect x="2" y="3" width="2" height="1" fill="#10121a"/>
+  <rect x="12" y="3" width="2" height="1" fill="#10121a"/>
+  <rect x="1" y="4" width="1" height="8" fill="#10121a"/>
+  <rect x="14" y="4" width="1" height="8" fill="#10121a"/>
+  <rect x="2" y="12" width="2" height="1" fill="#10121a"/>
+  <rect x="12" y="12" width="2" height="1" fill="#10121a"/>
+  <rect x="4" y="13" width="2" height="1" fill="#10121a"/>
+  <rect x="10" y="13" width="2" height="1" fill="#10121a"/>
+  <rect x="6" y="14" width="4" height="1" fill="#10121a"/>
+  <!-- Purple special hex fill -->
+  <rect x="6" y="2" width="4" height="1" fill="#ce93d8"/>
+  <rect x="4" y="3" width="8" height="1" fill="#ba68c8"/>
+  <rect x="2" y="4" width="12" height="4" fill="#9c4dcc"/>
+  <rect x="2" y="8" width="12" height="4" fill="#7b1fa2"/>
+  <rect x="4" y="12" width="8" height="1" fill="#6a1b9a"/>
+  <rect x="6" y="13" width="4" height="1" fill="#4a148c"/>
+  <!-- Top-left pixel highlight -->
+  <rect x="5" y="3" width="4" height="1" fill="#e1bee7"/>
+  <rect x="3" y="4" width="2" height="2" fill="#ce93d8"/>
+  <!-- Glowing gold center diamond marker -->
+  <rect x="7" y="5" width="2" height="6" fill="#ffca28"/>
+  <rect x="5" y="7" width="6" height="2" fill="#ffca28"/>
+  <rect x="6" y="6" width="4" height="4" fill="#ffe57f"/>
+  <rect x="7" y="7" width="2" height="2" fill="#ffffff"/>
+</svg>

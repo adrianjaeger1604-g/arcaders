@@ -61,14 +61,22 @@ theme_override_constants/margin_top = 0
 theme_override_constants/margin_bottom = 0
 
 [node name="Instruction" type="Label" parent="CenterContainer/VBox/InstructionContainer"]
-custom_minimum_size = Vector2(900, 0)
+custom_minimum_size = Vector2(1000, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"H3"
 theme_override_constants/line_spacing = 8
-text = "Wenn der Countdown abläuft, tippe so schnell du kannst auf den Cookie!
-Wer nach 15 Sekunden die meisten Klicks hat, gewinnt für sein Team!
-Bei Gleichstand auf Platz 1 entscheidet ein Deathmatch zwischen den führenden Teams!"
+text = "1. Der Countdown:
+Nach dem Start läuft ein Countdown von 3 Sekunden. Erst bei „GO!“ wird der Cookie auf eurem Smartphone freigeschaltet.
+
+2. 15 Sekunden Vollgas:
+Tippt 15 Sekunden lang so schnell wie möglich auf den Cookie auf eurem Smartphone. Jeder einzelne Klick zählt!
+
+3. Höchstwert gewinnt für das Team:
+Nach Ablauf der Zeit werden alle Klickzahlen gemeinsam aufgedeckt. Wer die meisten Klicks schafft, gewinnt das Minispiel für sein gesamtes Team!
+
+4. Deathmatch bei Gleichstand:
+Erreichen mehrere Teams dieselbe höchste Klickzahl auf Platz 1, spielen nur diese führenden Teams eine Zusatzrunde um den Sieg."
 horizontal_alignment = 1
 autowrap_mode = 2
 

@@ -1,0 +1,139 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/FontSizeTest.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dd6a17ffebae1" path="res://resources/global_button_theme.tres" id="2_theme"]
+[ext_resource type="StyleBox" uid="uid://c6f2y8p1n5m4a" path="res://resources/panel_side_style.tres" id="3_panel"]
+
+[node name="FontSizeTest" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.09, 0.14, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 24
+
+[node name="MainVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 44
+text = "SCHRIFTGRÖSSEN-TEST (BOLDPIXELS, 1920 x 1080)"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Rot markiert: unter 14 px | Gold markiert: ab 14 px | Links mit Outline, rechts ohne Outline"
+horizontal_alignment = 1
+
+[node name="PanelsHBox" type="HBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="LeftPanel" type="PanelContainer" parent="Margin/MainVBox/PanelsHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("3_panel")
+
+[node name="Margin" type="MarginContainer" parent="Margin/MainVBox/PanelsHBox/LeftPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Margin/MainVBox/PanelsHBox/LeftPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderLabel" type="Label" parent="Margin/MainVBox/PanelsHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 22
+text = "MIT OUTLINE (6 px, Standard im Spiel ist 6 px)"
+horizontal_alignment = 1
+
+[node name="HSep" type="HSeparator" parent="Margin/MainVBox/PanelsHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Margin/MainVBox/PanelsHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="RightPanel" type="PanelContainer" parent="Margin/MainVBox/PanelsHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("3_panel")
+
+[node name="Margin" type="MarginContainer" parent="Margin/MainVBox/PanelsHBox/RightPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Margin/MainVBox/PanelsHBox/RightPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderLabel" type="Label" parent="Margin/MainVBox/PanelsHBox/RightPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "OHNE OUTLINE (0 px, direkter Vergleich)"
+horizontal_alignment = 1
+
+[node name="HSep" type="HSeparator" parent="Margin/MainVBox/PanelsHBox/RightPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Margin/MainVBox/PanelsHBox/RightPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ControlsHBox" type="HBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="OutlineBar" type="HBoxContainer" parent="Margin/MainVBox/ControlsHBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnToggleBg" type="Button" parent="Margin/MainVBox/ControlsHBox"]
+custom_minimum_size = Vector2(210, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallButton"
+text = "Hintergrund: Dunkel"

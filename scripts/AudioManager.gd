@@ -326,11 +326,15 @@ func load_mainboard_tracks():
 	# Fallback falls DirAccess in exportierter Umgebung leer sein sollte
 	if mainboard_tracks.is_empty():
 		var fallback_files = [
+			dir_path + "/breakfast.mp3",
 			dir_path + "/C418 - Haggstrom - Minecraft Volume Alpha.mp3",
 			dir_path + "/C418 - Mice on Venus - Minecraft Volume Alpha.mp3",
 			dir_path + "/C418 - Minecraft - Minecraft Volume Alpha.mp3",
 			dir_path + "/C418 - Subwoofer Lullaby - Minecraft Volume Alpha.mp3",
-			dir_path + "/intro_music.mp3"
+			dir_path + "/intro_music.mp3",
+			dir_path + "/Lost Woods.mp3",
+			dir_path + "/Nujabes - Other Side of Phase [Official Audio].mp3",
+			dir_path + "/Return.mp3"
 		]
 		for path in fallback_files:
 			var stream = _load_mp3_safe(path)

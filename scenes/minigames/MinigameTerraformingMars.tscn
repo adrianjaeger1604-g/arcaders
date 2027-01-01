@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/minigames/MinigameTerraformingMars.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cax2j4f2e2n4c" path="res://scenes/ui/GameButton.tscn" id="2_btn"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/minigames/terraforming_mars/icons/mars_temp.svg" id="9_icon_temp"]
 [ext_resource type="Texture2D" path="res://assets/minigames/terraforming_mars/icons/mars_oxygen.svg" id="10_icon_oxy"]
 [ext_resource type="Texture2D" path="res://assets/minigames/terraforming_mars/icons/mars_ocean.svg" id="11_icon_ocean"]
+[ext_resource type="StyleBox" uid="uid://d1x8j2n7p9k3q" path="res://resources/panel_modal_style.tres" id="12_panel_modal"]
 
 [node name="MinigameTerraformingMars" type="Control"]
 layout_mode = 3
@@ -104,20 +105,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"H3"
 theme_override_constants/line_spacing = 8
-text = "1. Mehrere Projektkarten und feste 4er-Hand:
-Ihr startet mit 6 MC, 3 Geldproduktion und 4 geheimen Handkarten. In jeder Generation dürft ihr so viele bezahlbare Projektkarten gleichzeitig spielen, wie euer Budget reicht! Ungespielte Karten behaltet ihr und eure Hand wird danach wieder auf 4 Karten aufgefüllt. Alternativ könnt ihr Sparen (+3 MC) oder eine komplett neue Hand ziehen (+1 MC).
+text = "1. Ziel und Spielende:
+Jedes Team versucht die meisten Siegpunkte zu sammeln, während ihr den Mars gemeinsam bewohnbar macht. Sobald alle drei globalen Mars-Parameter (Temperatur, Sauerstoff und Ozeane) am Ende einer Generation voll sind, endet das Spiel und das Team mit den meisten Punkten gewinnt!
 
-2. Zugreihenfolge und Boni:
-In jeder Generation gibt es eine feste Zugreihenfolge (#1 bis #N), und der Startspieler (#1) wechselt jede Generation im Uhrzeigersinn. Bei der Auswertung führt zuerst Team #1 alle seine geplanten Karten nacheinander aus, danach Team #2 und so weiter, jeweils direkt animiert auf dem Mars! Ist ein Zielfeld schon belegt, behält das spätere Team MC und Karte. Neben gebauten Ozeanen gibt es +2 MC Ozean-Gold, dazu Mineralien (+2 MC), Einkommen (+1), Hitze (+1 °C) oder Bonuspunkte (+1 Pkt).
+2. Die drei Parameter und dein Terraformingwert (TW):
+Temperatur (+1 °C pro Stufe bis 0 °C), Sauerstoff (+1 %, auch durch jeden gepflanzten Wald) und Ozeane sind die drei globalen Mars-Leisten. Jeder Schritt auf einer noch nicht vollen Leiste bringt automatisch +1 TW. Dein TW ist besonders wertvoll: Jeder TW zählt als 1 Siegpunkt und erhöht zusätzlich dein Einkommen! Jede Generation erhaltet ihr eure Geldproduktion plus euren TW als MC. Ist eine Leiste voll, gibt es dafür keinen TW mehr.
 
-3. Volle Parameter geben keinen TW:
-Temperatur (+1 °C pro Stufe), Sauerstoff (+1 %) und Ozeane liefern jeweils +1 TW. Jede Generation erhaltet ihr eure Geldproduktion plus euren TW als MC. Ist eine Leiste bereits voll, gibt eine weitere Erhöhung keinen TW und damit auch keinen Punkt mehr! Langzeit-Engines und Spezialkarten bringen dafür bis zum Ende starke Zusatzpunkte.
+3. Gemeinsam im Team planen (erste Eingabe zählt):
+Alle im Team sehen auf ihrem Smartphone dieselben 4 Handkarten und dasselbe Budget (Start: 6 MC und 3 Geldproduktion). Sprecht euch im Team ab, welche bezahlbaren Projektkarten (1 bis 4 gleichzeitig) und Zielfelder ihr spielen wollt! Sobald eine Person im Team auf „EINLOGGEN“ drückt, zählt diese abgeschickte Eingabe verbindlich für das gesamte Team. Ungespielte Karten behaltet ihr und die Hand wird danach wieder auf 4 aufgefüllt. Alternativ könnt ihr Sparen (+3 MC) oder eine neue Hand ziehen (+1 MC).
 
-4. Meilensteine sichern:
-Wer in der Zugreihenfolge zuerst 3 Wälder (Gärtner), 2 Städte (Bürgermeister) oder das TW-Ziel (Terraformer) erreicht, holt jeweils +3 Zusatzpunkte!
+4. Zugreihenfolge und Feldboni:
+Alle Teams planen gleichzeitig, ausgeführt wird jedoch nach fester Zugreihenfolge (#1 bis #N), wobei der Startspieler jede Generation im Uhrzeigersinn wechselt. Ist ein Zielfeld bereits von einem früheren Team belegt, behält das spätere Team MC und Karte. Auf dem Mars geben Felder Extra-Boni (MC, Einkommen, Hitze oder Punkte) sowie +2 MC für jeden Bauplatz direkt neben einem Ozean.
 
-5. Wertung bei vollem Terraforming:
-Sind alle 3 globalen Leisten voll, endet die Partie. Es zählen TW, Wälder, Städte neben Wäldern, Langzeit-Engines, Wertungskarten und Meilensteine."
+5. Meilensteine und Endwertung:
+Wer zuerst 3 Wälder (Gärtner), 2 Städte (Bürgermeister) oder das TW-Ziel (Terraformer) erreicht, erhält +3 Bonuspunkte. Am Ende zählen: euer TW, eigene Wälder (+1 Pkt), Städte (+1 Pkt pro angrenzendem Wald), Langzeit-Engines, Wertungskarten und Meilensteine. Bei Punktegleichstand entscheidet zuerst mehr Geld (MC), danach die höhere Produktion."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -126,71 +127,6 @@ custom_minimum_size = Vector2(360, 60)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "KARTEN-ÜBERSICHT"
-
-[node name="CardCatalogContainer" type="MarginContainer" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 100
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 100
-theme_override_constants/margin_bottom = 22
-
-[node name="Panel" type="PanelContainer" parent="CardCatalogContainer"]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("7_panel_side")
-
-[node name="Margin" type="MarginContainer" parent="CardCatalogContainer/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 16
-
-[node name="VBox" type="VBoxContainer" parent="CardCatalogContainer/Panel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="CatalogTitle" type="Label" parent="CardCatalogContainer/Panel/Margin/VBox"]
-layout_mode = 2
-theme_type_variation = &"H1"
-theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
-theme_override_font_sizes/font_size = 44
-text = "ALLE PROJEKTKARTEN (32)"
-horizontal_alignment = 1
-
-[node name="CatalogSubtitle" type="Label" parent="CardCatalogContainer/Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 18
-text = "Startbudget: 6 MC | 4er-Hand | Jeder Schritt bei Temp, O2 (auch durch Wald) oder Ozean gibt automatisch +1 TW"
-horizontal_alignment = 1
-
-[node name="FilterBar" type="HBoxContainer" parent="CardCatalogContainer/Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="CatalogScroll" type="ScrollContainer" parent="CardCatalogContainer/Panel/Margin/VBox"]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 1
-
-[node name="CatalogContent" type="VBoxContainer" parent="CardCatalogContainer/Panel/Margin/VBox/CatalogScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 14
-
-[node name="BtnStartMatch" parent="CardCatalogContainer/Panel/Margin/VBox" instance=ExtResource("2_btn")]
-custom_minimum_size = Vector2(360, 60)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "MARS BESIEDELN"
 
 [node name="GameplayContainer" type="MarginContainer" parent="."]
 visible = false
@@ -267,12 +203,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.62, 0.42, 1)
 theme_override_font_sizes/font_size = 18
-text = "Temperatur: -8 °C / 0 °C"
+text = "Temperatur: -12 °C / 0 °C"
 
 [node name="TempBar" type="ProgressBar" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/TempBox"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
-max_value = 8.0
+max_value = 12.0
 show_percentage = false
 
 [node name="OxyBox" type="VBoxContainer" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
@@ -371,6 +307,18 @@ text = "Pro Generation: Produktion + TW = MC"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="LeftBottomSpacer" type="Control" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BtnOpenCatalog" type="Button" parent="GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallButton"
+text = "ALLE KARTEN (32)"
+
 [node name="MarsStagePanel" type="PanelContainer" parent="GameplayContainer/MainVBox/ContentHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -403,7 +351,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
 theme_override_font_sizes/font_size = 20
-text = "KONZERNE"
+text = "TEAMS"
 horizontal_alignment = 1
 
 [node name="TeamsScroll" type="ScrollContainer" parent="GameplayContainer/MainVBox/ContentHBox/RightPanel/Margin/VBox"]
@@ -446,6 +394,116 @@ custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 theme_type_variation = &"SmallPrimaryButton"
 text = "AUFLÖSEN"
+
+[node name="CatalogBackdrop" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.07, 0.74)
+
+[node name="CardCatalogContainer" type="MarginContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 22
+
+[node name="Panel" type="PanelContainer" parent="CardCatalogContainer"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("12_panel_modal")
+
+[node name="Margin" type="MarginContainer" parent="CardCatalogContainer/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="CardCatalogContainer/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="CardCatalogContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleSpacer" type="Control" parent="CardCatalogContainer/Panel/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CatalogTitle" type="Label" parent="CardCatalogContainer/Panel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"H1"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 44
+text = "ALLE PROJEKTKARTEN (32)"
+horizontal_alignment = 1
+
+[node name="BtnCloseCatalog" type="Button" parent="CardCatalogContainer/Panel/Margin/VBox/HeaderRow"]
+visible = false
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Schließen"
+mouse_default_cursor_shape = 2
+theme_type_variation = &"SmallButton"
+
+[node name="CloseIcon" type="TextureRect" parent="CardCatalogContainer/Panel/Margin/VBox/HeaderRow/BtnCloseCatalog"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CatalogSubtitle" type="Label" parent="CardCatalogContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Startbudget: 6 MC | 4er-Hand | Jeder Schritt bei Temp, O2 (auch durch Wald) oder Ozean gibt automatisch +1 TW"
+horizontal_alignment = 1
+
+[node name="FilterBar" type="HBoxContainer" parent="CardCatalogContainer/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CatalogScroll" type="ScrollContainer" parent="CardCatalogContainer/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="CatalogContent" type="VBoxContainer" parent="CardCatalogContainer/Panel/Margin/VBox/CatalogScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="BtnStartMatch" parent="CardCatalogContainer/Panel/Margin/VBox" instance=ExtResource("2_btn")]
+custom_minimum_size = Vector2(360, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MARS BESIEDELN"
 
 [node name="PixelBackButton" parent="." instance=ExtResource("5_back")]
 layout_mode = 0

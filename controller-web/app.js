@@ -1,4 +1,4 @@
-const CLIENT_WEB_VERSION = 142;
+const CLIENT_WEB_VERSION = 147;
 
 const screens = {
     connection: document.getElementById('connection-screen'),
@@ -3313,12 +3313,12 @@ function setupWantedScreen(msg) {
 
     if (wantedSubphase === "poster") {
         wantedHideCountdownImmediate();
-        if (miniPoster) miniPoster.style.visibility = 'hidden';
+        if (miniPoster) miniPoster.style.display = 'none';
         if (statusEl) statusEl.textContent = "Merke dir diese Person!";
         if (posterOverlay) posterOverlay.style.display = 'flex';
         if (foundBanner) foundBanner.style.display = 'none';
     } else if (wantedSubphase === "countdown") {
-        if (miniPoster) miniPoster.style.visibility = 'visible';
+        if (miniPoster) miniPoster.style.display = 'flex';
         if (statusEl) statusEl.textContent = "Bereithalten! Gleich geht es los...";
         if (posterOverlay) posterOverlay.style.display = 'none';
         if (foundBanner) foundBanner.style.display = 'none';
@@ -3333,7 +3333,7 @@ function setupWantedScreen(msg) {
             cdOverlay.style.display = 'flex';
         }
     } else if (wantedSubphase === "hunting") {
-        if (miniPoster) miniPoster.style.visibility = 'visible';
+        if (miniPoster) miniPoster.style.display = 'flex';
         if (statusEl) statusEl.textContent = "Tippe die gesuchte Person im Schwarm an!";
         if (posterOverlay) posterOverlay.style.display = 'none';
         if (foundBanner) foundBanner.style.display = 'none';
@@ -3344,7 +3344,7 @@ function setupWantedScreen(msg) {
         }
     } else if (wantedSubphase === "found") {
         wantedHideCountdownImmediate();
-        if (miniPoster) miniPoster.style.visibility = 'visible';
+        if (miniPoster) miniPoster.style.display = 'flex';
         if (statusEl) statusEl.textContent = "Gefunden! Runde beendet.";
         if (posterOverlay) posterOverlay.style.display = 'none';
         if (foundBanner) {
@@ -3366,7 +3366,7 @@ function handleWantedCountdown(msg) {
     if (wantedSubphase === "hunting" || wantedSubphase === "found") return;
     wantedSubphase = "countdown";
     const miniPoster = document.getElementById('wanted-mini-poster');
-    if (miniPoster) miniPoster.style.visibility = 'visible';
+    if (miniPoster) miniPoster.style.display = 'flex';
     const statusEl = document.getElementById('wanted-status');
     if (statusEl) statusEl.textContent = "Bereithalten! Gleich geht es los...";
     const posterOverlay = document.getElementById('wanted-poster-overlay');
@@ -3411,7 +3411,7 @@ function handleWantedRoundFound(msg) {
     const lockOverlay = document.getElementById('wanted-lock-overlay');
     const foundBanner = document.getElementById('wanted-found-banner');
 
-    if (miniPoster) miniPoster.style.visibility = 'visible';
+    if (miniPoster) miniPoster.style.display = 'flex';
     if (targetText) targetText.textContent = wantedTargetChar;
     if (statusEl) statusEl.textContent = "Gefunden! Runde beendet.";
     if (posterOverlay) posterOverlay.style.display = 'none';
@@ -5715,6 +5715,7 @@ function tmCardKindIconName(card) {
     if (ck === 'ocean') return 'mars_ocean';
     if (ck === 'forest') return 'mars_forest';
     if (ck === 'city') return 'mars_city';
+    if (ck === 'special') return 'mars_special';
     if (ck === 'save' || ck === 'redraw') return 'mars_credits';
     if (ck === 'engine') return 'star';
     if (Number((card && card.temp_delta) || 0) > 0) return 'mars_temp';
@@ -5743,6 +5744,7 @@ function tmRenderEffectChipsHtml(card) {
     } else {
         if (ox > 0) chips.push(`<span class="tm-eff-chip tm-eff-oxy">+${ox}% ${tmIconHtml('mars_oxygen', 'O2')}</span>`);
         if (ck === 'city') chips.push(`<span class="tm-eff-chip tm-eff-city">+1 ${tmIconHtml('mars_city', 'Stadt')}</span>`);
+        else if (ck === 'special') chips.push(`<span class="tm-eff-chip tm-eff-special">+1 ${tmIconHtml('mars_special', 'Spezialfeld')}</span>`);
     }
     if (inc > 0) chips.push(`<span class="tm-eff-chip tm-eff-income">+${inc} ${tmIconHtml('mars_income', 'Einkommen')}</span>`);
     if (vp > 0) chips.push(`<span class="tm-eff-chip tm-eff-vp">+${vp} ${tmIconHtml('star', 'Pkt')}</span>`);
@@ -5913,6 +5915,14 @@ function tmDescribeHexBonuses(h) {
     return parts.join(', ');
 }
 
+function tmScrollToMap() {
+    requestAnimationFrame(() => {
+        const mapWrap = document.getElementById('tm-map-wrap');
+        if (!mapWrap || mapWrap.style.display === 'none') return;
+        mapWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+}
+
 function tmRenderHexSvg() {
     const svg = document.getElementById('tm-hex-svg');
     const mapWrap = document.getElementById('tm-map-wrap');
@@ -5920,13 +5930,15 @@ function tmRenderHexSvg() {
     if (!svg || !mapWrap) return;
 
     const card = tmState.pendingHexCard;
-    if (!card || !card.needs_hex) {
+    const plannedHexActions = tmState.plannedActions.filter((a) => Number(a.hex_id || 0) > 0);
+    const isSelecting = Boolean(card && card.needs_hex);
+    if (!isSelecting && plannedHexActions.length === 0) {
         mapWrap.style.display = 'none';
         return;
     }
 
     mapWrap.style.display = 'flex';
-    const validSet = tmGetValidHexSet(card.kind);
+    const validSet = isSelecting ? tmGetValidHexSet(card.kind) : new Set();
     svg.innerHTML = '';
 
     const cx = 160;
@@ -5944,7 +5956,14 @@ function tmRenderHexSvg() {
     svg.appendChild(planet);
 
     if (mapHint) {
-        mapHint.innerHTML = `Zielfeld für ${card.name} (cyan Rand = +2 ${tmIconHtml('mars_credits', 'MC')} neben ${tmIconHtml('mars_ocean', 'Ozean')}):`;
+        if (isSelecting) {
+            mapHint.innerHTML = `Zielfeld für ${card.name} (cyan Rand = +2 ${tmIconHtml('mars_credits', 'MC')} neben ${tmIconHtml('mars_ocean', 'Ozean')}):`;
+        } else {
+            const labels = tmState.plannedActions
+                .map((a, idx) => (Number(a.hex_id || 0) > 0 ? `#${idx + 1} ${(a.card && a.card.name) || ''}` : ''))
+                .filter(Boolean);
+            mapHint.textContent = `Gewähltes Zielfeld: ${labels.join(', ')} (Feld antippen zum Ändern)`;
+        }
     }
 
     for (const h of tmState.hexes) {
@@ -5998,9 +6017,9 @@ function tmRenderHexSvg() {
         }
 
         if (isPlannedHex) {
-            fill = '#7a5212';
-            stroke = '#ffd866';
-            sw = 3.0;
+            fill = '#946212';
+            stroke = '#ffe878';
+            sw = 3.2;
         } else if (isValid) {
             stroke = (adjOc > 0 ? '#5ce1ff' : '#ffd866');
             sw = (adjOc > 0 ? 2.5 : 2.1);
@@ -6012,7 +6031,7 @@ function tmRenderHexSvg() {
         poly.setAttribute('stroke', stroke);
         poly.setAttribute('stroke-width', String(sw));
         if (!isValid && !isPlannedHex && h.type === 'empty') {
-            poly.setAttribute('opacity', '0.40');
+            poly.setAttribute('opacity', isSelecting ? '0.40' : '0.72');
         }
         if (isValid && !tmState.locked) {
             poly.style.cursor = 'pointer';
@@ -6024,29 +6043,52 @@ function tmRenderHexSvg() {
                 tmState.pendingHexCard = null;
                 tmRenderPlanningUI();
             });
+        } else if (isPlannedHex && !isSelecting && !tmState.locked) {
+            poly.style.cursor = 'pointer';
+            poly.addEventListener('click', () => {
+                const act = tmState.plannedActions[plannedIdx];
+                if (!act || !act.card) return;
+                tmState.submitNotice = '';
+                tmState.plannedActions.splice(plannedIdx, 1);
+                tmState.pendingHexCard = act.card;
+                tmRenderPlanningUI();
+            });
         }
         svg.appendChild(poly);
 
         if (isPlannedHex) {
+            const innerPts = [];
+            for (let k = 0; k < 6; k++) {
+                const ang = (60 * k - 30) * Math.PI / 180;
+                innerPts.push(`${(px + Math.cos(ang) * (hexR - 4.4)).toFixed(1)},${(py + Math.sin(ang) * (hexR - 4.4)).toFixed(1)}`);
+            }
+            const innerPoly = document.createElementNS(ns, 'polygon');
+            innerPoly.setAttribute('points', innerPts.join(' '));
+            innerPoly.setAttribute('fill', 'none');
+            innerPoly.setAttribute('stroke', 'rgba(255, 248, 196, 0.75)');
+            innerPoly.setAttribute('stroke-width', '1.2');
+            innerPoly.setAttribute('pointer-events', 'none');
+            svg.appendChild(innerPoly);
+
             const pLbl = document.createElementNS(ns, 'text');
             pLbl.setAttribute('x', px.toFixed(1));
-            pLbl.setAttribute('y', (py + 4.0).toFixed(1));
+            pLbl.setAttribute('y', (py + 4.5).toFixed(1));
             pLbl.setAttribute('text-anchor', 'middle');
-            pLbl.setAttribute('font-size', '10');
+            pLbl.setAttribute('font-size', '11');
             pLbl.setAttribute('font-family', 'sans-serif');
             pLbl.setAttribute('font-weight', 'bold');
             pLbl.setAttribute('pointer-events', 'none');
-            pLbl.setAttribute('fill', '#ffe878');
+            pLbl.setAttribute('fill', '#fff6b8');
             pLbl.textContent = `#${plannedIdx + 1}`;
             svg.appendChild(pLbl);
             continue;
         }
 
         if (h.type !== 'empty') {
-            if (h.type === 'ocean' || h.type === 'forest' || h.type === 'city') {
-                const iconFile = h.type === 'ocean' ? 'mars_ocean.svg' : (h.type === 'forest' ? 'mars_forest.svg' : 'mars_city.svg');
+            if (h.type === 'ocean' || h.type === 'forest' || h.type === 'city' || h.type === 'special') {
+                const iconFile = h.type === 'ocean' ? 'mars_ocean.svg' : (h.type === 'forest' ? 'mars_forest.svg' : (h.type === 'city' ? 'mars_city.svg' : 'mars_special.svg'));
                 const imgEl = document.createElementNS(ns, 'image');
-                imgEl.setAttribute('href', `assets/icons/${iconFile}`);
+                imgEl.setAttribute('href', `assets/icons/${iconFile}?v=${CLIENT_WEB_VERSION}`);
                 imgEl.setAttribute('x', (px - 9.0).toFixed(1));
                 imgEl.setAttribute('y', (py - 9.0).toFixed(1));
                 imgEl.setAttribute('width', '18');
@@ -6075,12 +6117,13 @@ function tmRenderHexSvg() {
             if (totalMc > 0) {
                 chips.push({ text: `+${totalMc}`, icon: 'mars_credits.svg', color: adjOc > 0 ? '#5ce1ff' : '#ffd866' });
             }
+            const bonusVal = Number(h.bonus_val || 1);
             if (h.bonus_type === 'income') {
-                chips.push({ text: '+1', icon: 'mars_income.svg', color: '#ffab40' });
+                chips.push({ text: `+${bonusVal}`, icon: 'mars_income.svg', color: '#ffab40' });
             } else if (h.bonus_type === 'temp') {
-                chips.push({ text: '+1°', icon: 'mars_temp.svg', color: '#ff8a65' });
+                chips.push({ text: `+${bonusVal}°`, icon: 'mars_temp.svg', color: '#ff8a65' });
             } else if (h.bonus_type === 'vp') {
-                chips.push({ text: '+1', icon: 'star.svg', color: '#e1bee7' });
+                chips.push({ text: `+${bonusVal}`, icon: 'star.svg', color: '#e1bee7' });
             }
 
             const drawSvgChip = (chip, cy, iconSz, fontSz) => {
@@ -6250,6 +6293,7 @@ function tmRenderPlanningUI() {
                     tmState.fallbackAction = null;
                     tmState.pendingHexCard = card;
                     tmRenderPlanningUI();
+                    tmScrollToMap();
                 } else {
                     tmState.fallbackAction = null;
                     tmState.pendingHexCard = null;
@@ -6430,7 +6474,7 @@ function setupTerraformingMarsScreen(msg) {
             if (waitMsg) waitMsg.textContent = 'Schau auf den TV: Alle Züge werden in Zugreihenfolge animiert!';
         } else if (msg.phase === 'result') {
             if (waitTitle) waitTitle.textContent = `Generation ${msg.generation || 1} ausgewertet`;
-            if (waitMsg) waitMsg.textContent = 'Alle Konzerne im Überblick:';
+            if (waitMsg) waitMsg.textContent = 'Alle Teams im Überblick:';
             if (deltasEl) {
                 const gd = msg.gen_deltas || {};
                 const dParts = [];
@@ -6500,7 +6544,7 @@ function setupTerraformingMarsScreen(msg) {
                 const hx = msg.chosen_hex_id ? ` auf Feld #${msg.chosen_hex_id}` : '';
                 if (waitTitle) waitTitle.textContent = `Eingeloggt: ${msg.chosen_card_name || 'Projekt'}${hx}`;
             }
-            if (waitMsg) waitMsg.textContent = msg.submitted_by ? `Ausgewählt von ${msg.submitted_by}. Warte auf die anderen Konzerne...` : 'Warte auf die anderen Konzerne...';
+            if (waitMsg) waitMsg.textContent = msg.submitted_by ? `Ausgewählt von ${msg.submitted_by}. Warte auf die anderen Teams...` : 'Warte auf die anderen Teams...';
         }
     }
 

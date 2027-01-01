@@ -138,7 +138,7 @@ var generation_num: int = 0
 var is_deathmatch: bool = false
 var deathmatch_round: int = 0
 
-var target_temp_steps: int = 8
+var target_temp_steps: int = 12
 var target_oxygen: int = 8
 var target_oceans: int = 5
 var milestone_tw_target: int = 6
@@ -184,6 +184,8 @@ var mars_planet_texture: ImageTexture = null
 var mars_space_texture: ImageTexture = null
 var _catalog_filter: String = "all"
 var _sent_catalog_to_peer: Dictionary = {}
+var is_catalog_overlay_open: bool = false
+var icon_special: Texture2D = null
 
 @onready var bg_tilemap = get_node_or_null("BackgroundTileMap")
 @onready var gameplay_bg = get_node_or_null("GameplayBg")
@@ -193,10 +195,16 @@ var _sent_catalog_to_peer: Dictionary = {}
 @onready var intro_container = $IntroContainer
 @onready var start_game_button = $IntroContainer/VBox/StartGameButton
 
+@onready var catalog_backdrop = get_node_or_null("CatalogBackdrop")
 @onready var card_catalog_container = $CardCatalogContainer
+@onready var catalog_panel = $CardCatalogContainer/Panel
+@onready var catalog_scroll = $CardCatalogContainer/Panel/Margin/VBox/CatalogScroll
 @onready var catalog_filter_bar = $CardCatalogContainer/Panel/Margin/VBox/FilterBar
 @onready var catalog_content = $CardCatalogContainer/Panel/Margin/VBox/CatalogScroll/CatalogContent
 @onready var btn_start_match = $CardCatalogContainer/Panel/Margin/VBox/BtnStartMatch
+@onready var btn_close_catalog = $CardCatalogContainer/Panel/Margin/VBox/HeaderRow/BtnCloseCatalog
+@onready var close_catalog_icon = $CardCatalogContainer/Panel/Margin/VBox/HeaderRow/BtnCloseCatalog/CloseIcon
+@onready var btn_open_catalog = $GameplayContainer/MainVBox/ContentHBox/LeftPanel/Margin/VBox/BtnOpenCatalog
 
 @onready var gameplay_container = $GameplayContainer
 @onready var score_container = $GameplayContainer/MainVBox/ScoreContainer
@@ -218,6 +226,7 @@ var _sent_catalog_to_peer: Dictionary = {}
 func _ready():
 	AudioManager.play_music("terraforming_mars")
 	randomize()
+	icon_special = _load_svg_texture_safe("res://assets/minigames/terraforming_mars/icons/mars_special.svg")
 
 	_init_teams()
 	_init_hex_grid()
@@ -237,6 +246,16 @@ func _ready():
 		btn_start_match.pressed.connect(_on_start_match_pressed)
 	if btn_continue:
 		btn_continue.pressed.connect(_on_continue_pressed)
+	if btn_open_catalog:
+		btn_open_catalog.pressed.connect(_open_in_game_catalog_overlay)
+	if btn_close_catalog:
+		btn_close_catalog.pressed.connect(_close_in_game_catalog_overlay)
+	if catalog_backdrop:
+		catalog_backdrop.visible = false
+		catalog_backdrop.gui_input.connect(_on_catalog_backdrop_gui_input)
+	if close_catalog_icon:
+		close_catalog_icon.texture = _load_svg_texture_safe("res://assets/ui/icons/pixel/close.svg")
+		close_catalog_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if board_canvas:
 		board_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		board_canvas.draw.connect(_on_board_canvas_draw)
@@ -266,11 +285,12 @@ func _ready():
 		"type": "state_change",
 		"state": "waiting",
 		"title": "Terraforming Mars",
-		"message": "Lest die Regeln! Gleich starten die Konzerne."
+		"message": "Lest die Regeln! Gleich startet die Partie."
 	})
 
 func _exit_tree():
 	resolve_run_id += 1
+	_close_in_game_catalog_overlay()
 	_hide_card_spotlight()
 	resolve_sub_phase = ResolveSubPhase.NONE
 	if NetworkManager.message_received.is_connected(_on_network_message):
@@ -453,17 +473,17 @@ func _init_hex_grid():
 			if not is_oc:
 				if key in mc_bonus_coords:
 					b_type = "mc"
-					b_val = 2
-					bon_mc = 2
+					b_val = 4
+					bon_mc = 4
 				elif key in inc_bonus_coords:
 					b_type = "income"
-					b_val = 1
+					b_val = 2
 				elif key in temp_bonus_coords:
 					b_type = "temp"
 					b_val = 1
 				elif key in vp_bonus_coords:
 					b_type = "vp"
-					b_val = 1
+					b_val = 2
 
 			var elev: float = float((abs(q * 3 + r * 5) % 5)) * 0.015
 			hexes.append({
@@ -536,17 +556,17 @@ func _configure_targets():
 	if n <= 2:
 		target_oceans = 4
 		target_oxygen = 6
-		target_temp_steps = 6
+		target_temp_steps = 10
 		milestone_tw_target = 5
 	elif n <= 4:
 		target_oceans = 5
 		target_oxygen = 8
-		target_temp_steps = 8
+		target_temp_steps = 12
 		milestone_tw_target = 6
 	else:
 		target_oceans = 6
 		target_oxygen = 10
-		target_temp_steps = 10
+		target_temp_steps = 15
 		milestone_tw_target = 7
 
 	temp_steps = 0
@@ -569,6 +589,15 @@ func _on_start_game_pressed():
 
 	intro_container.visible = false
 	gameplay_container.visible = false
+	is_catalog_overlay_open = false
+	if catalog_backdrop:
+		catalog_backdrop.visible = false
+	if btn_close_catalog:
+		btn_close_catalog.visible = false
+	if btn_start_match:
+		btn_start_match.visible = true
+	if catalog_panel:
+		catalog_panel.add_theme_stylebox_override("panel", load("res://resources/panel_side_style.tres"))
 	if card_catalog_container:
 		card_catalog_container.visible = true
 	if pixel_back_btn:
@@ -578,7 +607,59 @@ func _on_start_game_pressed():
 	_catalog_filter = "all"
 	_sent_catalog_to_peer.clear()
 	_build_card_catalog_ui()
+	if catalog_scroll:
+		catalog_scroll.scroll_vertical = 0
 	_sync_all_phones()
+
+func _load_svg_texture_safe(res_path: String) -> Texture2D:
+	if ResourceLoader.exists(res_path):
+		var loaded: Resource = ResourceLoader.load(res_path)
+		if loaded is Texture2D:
+			return loaded
+	if FileAccess.file_exists(res_path):
+		var svg_str: String = FileAccess.get_file_as_string(res_path)
+		if not svg_str.is_empty():
+			var img: Image = Image.new()
+			if img.load_svg_from_string(svg_str, 2.0) == OK:
+				return ImageTexture.create_from_image(img)
+	return null
+
+func _open_in_game_catalog_overlay():
+	if current_phase == GamePhase.INTRO or current_phase == GamePhase.CARD_CATALOG or current_phase == GamePhase.VICTORY:
+		return
+	is_catalog_overlay_open = true
+	_catalog_filter = "all"
+	_build_card_catalog_ui()
+	if catalog_scroll:
+		catalog_scroll.scroll_vertical = 0
+	if catalog_panel:
+		catalog_panel.add_theme_stylebox_override("panel", load("res://resources/panel_modal_style.tres"))
+	if btn_start_match:
+		btn_start_match.visible = false
+	if btn_close_catalog:
+		btn_close_catalog.visible = true
+	if catalog_backdrop:
+		catalog_backdrop.visible = true
+	if card_catalog_container:
+		card_catalog_container.visible = true
+
+func _close_in_game_catalog_overlay():
+	if not is_catalog_overlay_open:
+		return
+	is_catalog_overlay_open = false
+	if catalog_backdrop:
+		catalog_backdrop.visible = false
+	if card_catalog_container:
+		card_catalog_container.visible = false
+	if btn_close_catalog:
+		btn_close_catalog.visible = false
+
+func _on_catalog_backdrop_gui_input(event: InputEvent):
+	if not is_catalog_overlay_open:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		AudioManager.play_sfx("button_press")
+		_close_in_game_catalog_overlay()
 
 func _on_start_match_pressed():
 	if card_catalog_container:
@@ -706,6 +787,8 @@ func _get_card_kind_icon(card: Dictionary) -> Texture2D:
 		return ICON_FOREST
 	if ck == "city":
 		return ICON_CITY
+	if ck == "special" and icon_special != null:
+		return icon_special
 	if ck == "save" or ck == "redraw":
 		return ICON_CREDITS
 	if ck == "engine":
@@ -782,6 +865,8 @@ func _build_card_effect_chips(card: Dictionary, icon_sz: int = 15, font_sz: int 
 			flow.add_child(_make_effect_chip("+%d%%" % o_d, ICON_OXYGEN, "", Color(0.45, 0.92, 0.52), icon_sz, font_sz))
 		if ck == "city":
 			flow.add_child(_make_effect_chip("+1", ICON_CITY, "", Color(0.62, 0.88, 1.0), icon_sz, font_sz))
+		elif ck == "special" and icon_special != null:
+			flow.add_child(_make_effect_chip("+1", icon_special, "", Color(0.82, 0.56, 1.0), icon_sz, font_sz))
 	if inc_d > 0:
 		flow.add_child(_make_effect_chip("+%d" % inc_d, ICON_INCOME, "", Color(1.0, 0.78, 0.32), icon_sz, font_sz))
 	if vp_d > 0:
@@ -1466,6 +1551,7 @@ func _on_continue_pressed():
 			_start_next_generation()
 
 func _resolve_generation():
+	_close_in_game_catalog_overlay()
 	current_phase = GamePhase.RESOLVING
 	resolve_run_id += 1
 	var my_run_id: int = resolve_run_id
@@ -2444,6 +2530,24 @@ func _build_symbol_legend():
 		parent_vbox.add_child(city_row)
 		parent_vbox.move_child(city_row, legend_grid.get_index() + 1)
 
+		var old_spec_row: Node = parent_vbox.get_node_or_null("SpecialLegendRow")
+		if old_spec_row:
+			old_spec_row.queue_free()
+		if icon_special != null:
+			var spec_row: HBoxContainer = HBoxContainer.new()
+			spec_row.name = "SpecialLegendRow"
+			spec_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			spec_row.add_theme_constant_override("separation", 6)
+			spec_row.add_child(_make_icon_rect(icon_special, 18))
+			var spec_lbl: Label = Label.new()
+			spec_lbl.text = "Spezialfeld (platziert + Feldboni)"
+			spec_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			spec_lbl.add_theme_font_size_override("font_size", 13)
+			spec_lbl.add_theme_color_override("font_color", Color(0.86, 0.68, 1.0))
+			spec_row.add_child(spec_lbl)
+			parent_vbox.add_child(spec_row)
+			parent_vbox.move_child(spec_row, city_row.get_index() + 1)
+
 func _get_team_production(t_name: String) -> int:
 	var st: Dictionary = team_states[t_name]
 	return BASE_GEN_INCOME + int(st["income_bonus"])
@@ -2483,7 +2587,7 @@ func _get_team_total_vp(t_name: String) -> int:
 
 func _get_leading_team_names() -> Array[String]:
 	var best_vp: int = -1
-	var leaders: Array[String] = []
+	var vp_leaders: Array[String] = []
 	for t_name in team_order:
 		var st: Dictionary = team_states[t_name]
 		if is_deathmatch and not bool(st["in_deathmatch"]):
@@ -2491,10 +2595,59 @@ func _get_leading_team_names() -> Array[String]:
 		var vp: int = _get_team_total_vp(t_name)
 		if vp > best_vp:
 			best_vp = vp
-			leaders = [t_name]
+			vp_leaders = [t_name]
 		elif vp == best_vp:
-			leaders.append(t_name)
-	return leaders
+			vp_leaders.append(t_name)
+
+	if vp_leaders.size() <= 1:
+		return vp_leaders
+
+	# Tiebreaker 1: Meistes Geld (MC)
+	var best_mc: int = -1
+	var mc_leaders: Array[String] = []
+	for t_name in vp_leaders:
+		var mc: int = int(team_states[t_name]["mc"])
+		if mc > best_mc:
+			best_mc = mc
+			mc_leaders = [t_name]
+		elif mc == best_mc:
+			mc_leaders.append(t_name)
+
+	if mc_leaders.size() <= 1:
+		return mc_leaders
+
+	# Tiebreaker 2: Höchste Geldproduktion
+	var best_prod: int = -1
+	var prod_leaders: Array[String] = []
+	for t_name in mc_leaders:
+		var prod: int = _get_team_production(t_name)
+		if prod > best_prod:
+			best_prod = prod
+			prod_leaders = [t_name]
+		elif prod == best_prod:
+			prod_leaders.append(t_name)
+
+	return prod_leaders
+
+func _get_tiebreaker_note(win_name: String) -> String:
+	var win_vp: int = _get_team_total_vp(win_name)
+	var win_mc: int = int(team_states[win_name]["mc"])
+	var win_prod: int = _get_team_production(win_name)
+	var tied_vp_others: Array[String] = []
+	for t_name in team_order:
+		if t_name == win_name:
+			continue
+		var st: Dictionary = team_states[t_name]
+		if is_deathmatch and not bool(st["in_deathmatch"]):
+			continue
+		if _get_team_total_vp(t_name) == win_vp:
+			tied_vp_others.append(t_name)
+	if tied_vp_others.is_empty():
+		return ""
+	for ot in tied_vp_others:
+		if int(team_states[ot]["mc"]) == win_mc:
+			return "Tiebreaker: höhere Produktion (+%d)" % win_prod
+	return "Tiebreaker: meistes Geld (%d MC)" % win_mc
 
 func _check_end_or_deathmatch():
 	var leaders: Array[String] = _get_leading_team_names()
@@ -2507,6 +2660,7 @@ func _check_end_or_deathmatch():
 		_finish_minigame()
 
 func _finish_minigame():
+	_close_in_game_catalog_overlay()
 	current_phase = GamePhase.VICTORY
 	var leaders: Array[String] = _get_leading_team_names()
 	if leaders.is_empty():
@@ -2530,16 +2684,23 @@ func _finish_minigame():
 			if pid != -1 and NetworkManager.player_sessions.has(pid):
 				NetworkManager.player_sessions[pid]["score"] += board_points
 
+	var tb_note: String = _get_tiebreaker_note(win_name)
+	var phone_win_msg: String = "%s hat den Mars erfolgreich begrünt!" % win_name
+	var custom_sub: String = ""
+	if not tb_note.is_empty():
+		phone_win_msg = "%s gewinnt (%s)!" % [win_name, tb_note]
+		custom_sub = "+%d Punkte für das Spielbrett (%s)" % [board_points, tb_note]
+
 	NetworkManager.broadcast({
 		"type": "state_change",
 		"state": "waiting",
 		"title": "Terraforming Mars",
-		"message": "%s hat den Mars erfolgreich begrünt!" % win_name
+		"message": phone_win_msg
 	})
 
 	if winner_overlay:
 		winner_overlay.visible = true
-		winner_overlay.setup_winner(winning_team, board_points)
+		winner_overlay.setup_winner(winning_team, board_points, custom_sub)
 
 func _on_client_connected(player_id: int, _player_name: String = ""):
 	_sent_catalog_to_peer.erase(player_id)
@@ -3958,12 +4119,13 @@ func _on_board_canvas_draw():
 
 			if total_mc_show > 0:
 				chips.append({ "text": "+%d" % total_mc_show, "icon": ICON_CREDITS, "color": Color.WHITE })
+			var b_val_draw: int = int(h["bonus_val"])
 			if b_type_draw == "income":
-				chips.append({ "text": "+1", "icon": ICON_INCOME, "color": Color.WHITE })
+				chips.append({ "text": "+%d" % b_val_draw, "icon": ICON_INCOME, "color": Color.WHITE })
 			elif b_type_draw == "temp":
-				chips.append({ "text": "+%d°" % TEMP_STEP_DEG, "icon": ICON_TEMP, "color": Color.WHITE })
+				chips.append({ "text": "+%d°" % (b_val_draw * TEMP_STEP_DEG), "icon": ICON_TEMP, "color": Color.WHITE })
 			elif b_type_draw == "vp":
-				chips.append({ "text": "+1", "icon": ICON_STAR, "color": Color.WHITE })
+				chips.append({ "text": "+%d" % b_val_draw, "icon": ICON_STAR, "color": Color.WHITE })
 
 			if chips.size() == 1:
 				var c0: Dictionary = chips[0]

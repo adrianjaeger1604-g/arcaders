@@ -14,7 +14,7 @@ var qr_is_fetching: bool = false
 var cached_local_ip: String = ""
 
 const PORT = 8080
-const CONTROLLER_WEB_VERSION = 142
+const CONTROLLER_WEB_VERSION = 147
 const KahlungVideoCacheScript = preload("res://scripts/minigames/KahlungVideoCache.gd")
 const QUIET_PACKET_TYPES: Array[String] = [
 	"fw_input",

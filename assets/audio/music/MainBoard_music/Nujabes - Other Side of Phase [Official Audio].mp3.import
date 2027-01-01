@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://clqs4xhcops0m"
+path="res://.godot/imported/Nujabes - Other Side of Phase [Official Audio].mp3-b2b2cdcd7d776ee7e43816f5c8c383d8.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/MainBoard_music/Nujabes - Other Side of Phase [Official Audio].mp3"
+dest_files=["res://.godot/imported/Nujabes - Other Side of Phase [Official Audio].mp3-b2b2cdcd7d776ee7e43816f5c8c383d8.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
